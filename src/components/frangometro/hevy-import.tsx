@@ -1,0 +1,13 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { parseHevy,mergeWorkouts,type Workout } from './complete-data';
+import { useComplete } from './complete-state';
+import { useFrango } from './state';
+import { dayLabel } from './day-labels';
+import { pl } from '@/lib/plural';
+export function HevyImport(){
+ const c=useComplete();const s=useFrango();const [text,setText]=useState('');const [preview,setPreview]=useState<Workout[]>([]);const [error,setError]=useState('');
+ const parse=(value:string)=>{setText(value);setError('');try{setPreview(parseHevy(value));}catch(e){setPreview([]);setError(e instanceof Error?e.message:'CSV inválido');}};
+ const fresh=mergeWorkouts(c.history,preview).slice(c.history.length);
+ return <section><h3>Colar CSV do Hevy</h3><p className="e-muted">Hevy → Perfil → Configurações → Exportar &amp; importar dados → Exportar dados. Sem API ou chave.</p><label className="e-field">Arquivo CSV<input type="file" accept=".csv,text/csv" onChange={async e=>{const f=e.target.files?.[0];if(f)parse(await f.text());}}/></label><label className="e-field">Ou cole o CSV<textarea value={text} onChange={e=>setText(e.target.value)} placeholder="title,start_time,end_time,exercise_title,set_type,weight_kg,reps"/></label><Button variant="tool" size="touch" className="e-outline" onClick={()=>parse(text)}>Conferir importação</Button>{error&&<p role="alert" className="e-muted">{error}</p>}{preview.length>0&&<><p className="e-muted">{pl(preview.length,'treino encontrado','treinos encontrados')} · {pl(fresh.length,'novo','novos')} · {preview.length-fresh.length} já importados · {pl(new Set(fresh.map(w=>w.name)).size,'rotina sugerida','rotinas sugeridas')}.</p>{preview.map(w=><p key={w.id} className="e-muted">{w.name} · {pl(w.exercises.length,'exercício','exercícios')} · {dayLabel(w.start)}</p>)}<Button variant="app" size="touch" className="e-wide" disabled={!fresh.length} onClick={()=>{c.setHistory(mergeWorkouts(c.history,preview));s.setNotice(`${pl(fresh.length,'treino','treinos')} do Hevy importados.`);}}>Importar {pl(fresh.length,'treino','treinos')}</Button><Button variant="tool" size="touch" className="e-wide e-outline" onClick={()=>{const names=new Set(c.routines.map(r=>r.name));const latest=[...preview].sort((a,b)=>b.start-a.start);const made=latest.filter(w=>{if(names.has(w.name)||/^(treino|cardio|workout)$/i.test(w.name))return false;names.add(w.name);return true;}).map(w=>({id:`routine-${w.id}`,name:w.name,exercises:w.exercises.map(e=>({...e,sets:e.sets.map(s=>({...s,done:false}))}))}));c.setRoutines([...c.routines,...made]);s.setNotice(`${pl(made.length,'rotina','rotinas')} criadas sem duplicar.`);}}>Criar rotinas</Button></>}</section>;
+}

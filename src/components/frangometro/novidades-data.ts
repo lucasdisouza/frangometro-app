@@ -1,0 +1,37 @@
+// Novidades do Rael: aparece UMA vez por pessoa a cada versão (a marca sincroniza entre aparelhos).
+// Regra do Lucas: TODA melhoria que muda o uso entra aqui, SEMPRE; ajustes e correções não.
+// Para anunciar: acrescente os itens com uma `versao` nova (maior que a última). A pessoa vê só o que ainda não viu.
+export type Novidade = { id: string; titulo: string; texto: string; onde: string; versao: string };
+const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03';
+const lista: Omit<Novidade, 'versao'>[][] = [[
+  { id: 'falar', titulo: 'Falar a refeição', texto: 'Toca em Falar, diz o que comeu e toca em Parar. A IA separa os itens e você confere antes de lançar.', onde: 'Comer › Adicionar › Descrever ou falar' },
+  { id: 'rotulo', titulo: 'Ler rótulo', texto: 'Foto da tabela nutricional da embalagem vira alimento seu, com os valores certos.', onde: 'Comer › Adicionar › Ler rótulo' },
+  { id: 'codigo', titulo: 'Código de barras', texto: 'Foto do código ou digita os números: puxa os dados do produto de uma base aberta.', onde: 'Comer › Adicionar › Código de barras' },
+  { id: 'taco', titulo: 'Mais de 900 alimentos', texto: 'Agora com a Tabela TACO, e a busca acha enquanto você digita, em qualquer ordem.', onde: 'Comer › Adicionar' },
+  { id: 'trocar', titulo: 'Trocar exercício', texto: 'Aparelho ocupado? Eu mostro 3 que trabalham o mesmo músculo, de preferência com outro equipamento.', onde: 'Treino › ⋯ do exercício › Trocar' },
+  { id: 'arrastar', titulo: 'Arrastar pra reordenar', texto: 'Segura a alça e arrasta. A lista encolhe pra você ver a ordem toda enquanto move.', onde: 'Treino › Editar rotina' },
+  { id: 'plato', titulo: 'Aviso de platô', texto: 'Carga travou por 3 treinos? Eu aviso e sugiro uma semana mais leve pra destravar.', onde: 'Treino em andamento' },
+  { id: 'prontos', titulo: 'Treinos prontos', texto: '5 modelos, de iniciante a ABC e em casa, pra começar com um toque.', onde: 'Treino › Rotina pronta' },
+  { id: 'fotos', titulo: 'Mais fotos nos exercícios', texto: 'Mais 30 exercícios ganharam imagem mostrando o movimento.', onde: 'Treino › Biblioteca' },
+  { id: 'semana', titulo: 'Resumo da semana', texto: 'Treino, comida, água e sono em poucas linhas, com um ajuste pra próxima semana.', onde: 'Evolução › Balanço' },
+], [
+  { id: 'objetivos', titulo: 'Objetivos com prazo e plano', texto: 'Perder 5 kg até março, correr 50 km, ganhar 2 cm de braço. Você diz quanto e até quando; eu acompanho e monto o plano.', onde: 'Hoje › Seus objetivos' },
+  { id: 'fotos-prato', titulo: 'Várias fotos do prato', texto: 'Prato, sobremesa e bebida: até 3 fotos da mesma refeição, e a IA soma tudo.', onde: 'Comer › Adicionar › Foto do prato' },
+  { id: 'sequencias', titulo: 'Sequências e conquistas', texto: 'Semanas seguidas treinando, dias na meta de proteína e água, e conquistas pelo caminho.', onde: 'Evolução › Balanço' },
+  { id: 'comparar', titulo: 'Fotos antes e depois', texto: 'Duas fotos da mesma posição lado a lado, com o peso e as medidas de cada data.', onde: 'Evolução › Fotos › Comparar' },
+  { id: 'compras', titulo: 'Lista de compras', texto: 'Sai do que você comeu na semana. Marca o que já tem e manda pro celular de quem vai ao mercado.', onde: 'Comer › Compras' },
+], [
+  { id: 'carga-padrao', titulo: 'Carga sobe pelo padrão', texto: 'Só sugiro mais peso depois de 2 treinos no topo das repetições, e aviso se travou. Um treino ruim não derruba.', onde: 'Treino em andamento' },
+]];
+const versoes = [v1, v2, v3];
+export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));
+export const NOVIDADES_VERSAO = versoes.at(-1)!;
+/** O que a pessoa ainda não viu: tudo das versões depois da marca dela. */
+export const novidadesNovas = (seen: string) => novidades.filter(n => !seen || n.versao > seen);
+
+// Quem acabou de chegar não vê "novidades": tudo é novo. Marca como visto sem mostrar.
+export function novidadesState(seen: string, onboardedAtStart: boolean, onboarded: boolean, consent: boolean): 'mostrar' | 'marcar' | 'nada' {
+  if (seen === NOVIDADES_VERSAO) return 'nada';
+  if (!onboardedAtStart) return onboarded ? 'marcar' : 'nada';
+  return consent ? 'mostrar' : 'nada';
+}

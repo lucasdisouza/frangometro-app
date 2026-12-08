@@ -1,0 +1,2 @@
+export function unchangedLoad(loads:number[]) {return loads.length===3&&loads[0]!==0&&loads[0]===loads[1]&&loads[1]===loads[2];}
+export function suggestedLoad(current:number,step:number,light:boolean) {return light?Math.round(current*.9*10)/10:current+step;}

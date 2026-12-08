@@ -1,0 +1,101 @@
+import { Novidades } from './novidades';
+import { isTestMode } from '@/lib/test-mode';
+import { shareMeta } from '@/lib/share-meta';
+import { SportsConnections } from './sports-connections';
+import { StravaAutoImport } from './strava-auto-import';
+import { HealthReturn } from './health-send';
+import { BodyGoals } from './body-goals';
+import { DailyTargets } from './daily-targets';
+import { RemindersSettings } from './reminders-settings';
+import { InfoText } from './info-text';
+import { PageDeck } from './page-deck';
+import { CompactToday } from './compact-today';
+import { RaelPageActions } from './rael-chat';
+import { Rael } from './rael-art';
+import { GeminiInvitation,GeminiSettings } from './gemini-settings';
+import { useAvatar } from './avatar';
+import { ProfileHub } from './profile-hub';
+import { SupportNotice } from './mood-journal';
+import { BaseDataEditor,ManualTargets,TargetStatus,WeightTargetSuggestion } from './personal-targets';
+import { useTodayRael } from './today-rael';
+import { TodayHistory } from './today-history';
+import { MealFoodEntry } from './meal-food-entry';
+import { activeMealSlots } from './meal-schedule';
+import { storageNotice } from './test-release';
+import { visibleBalance } from './display-rules';
+const OnboardingQuestions=lazy(()=>import('./onboarding').then(m=>({default:m.OnboardingQuestions})));
+import { MealScheduleEditor } from './meal-schedule-editor';
+import { TodayMeals } from './today-meals';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { Link,useNavigate } from '@tanstack/react-router';
+import { ArrowRight, Bell, Check, ChevronRight, Droplets, Dumbbell, House, Moon, Plus, Smile, Sun, TrendingUp, User, LogIn, Utensils, X, Ruler, Camera, Footprints, Heart, Frown, Meh, Laugh, Play, Settings, Minus, Target } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useFrango } from './state';
+import { trainingHeadline,dailyPick,COMER_LINES,EVOLUCAO_LINES,PERFIL_LINES } from './treino-sub';
+import { MealPicker } from './personal-meals';
+import { MoodPicker } from './mood-journal';
+import { RecordReports } from './record-reports';
+import { FirstUseConsent, PrivacySettings } from './privacy-notices';
+import { useJournal } from './journal-state';
+import {TrainingPlanProgress} from './training-plan-progress';
+import { TodayMeter } from './today-meter';
+import { CrestDial } from './today-meter';
+import { DateSwitch, MacroBars, RaelLine, SectionTitle, Sheet, RowAction } from './electric-parts';
+import { Training } from './electric-training';
+import { useComplete } from './complete-state';
+import { TodayExtras, WorkoutPill } from './today-extras';
+import { workingSets } from './complete-data';
+import { Food, Evolution } from './electric-journal';
+import { useThemeMode } from './theme-mode';
+import { useCloud } from './cloud-provider';
+import { InAppReminderBanner } from './in-app-reminders';
+import { suppliedRaelImages } from './rael-images';
+import { useRaelAssistant } from './rael-assistant';
+import { SleepSheet, WaterSheet } from './water-sleep-sheets';
+import { ActivitySheet } from './activity-sheet';
+import { formatSleep, sleepFor } from './water-sleep-rules';
+export type Page = 'hoje' | 'comer' | 'treino' | 'evolucao' | 'perfil';
+export function pageHead(title: string, description: string) { return { meta: [{ title: `${title} · Frangômetro` }, { name: 'description', content: description }, { property: 'og:title', content: `${title} · Frangômetro` }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, ...shareMeta] }; }
+const nav = [{ page: 'hoje', to: '/', name: 'Hoje', icon: House }, { page: 'comer', to: '/comer', name: 'Comer', icon: Utensils }, { page: 'treino', to: '/treino', name: 'Treino', icon: Dumbbell }, { page: 'evolucao', to: '/evolucao', name: 'Evolução', icon: TrendingUp }, { page:'perfil',to:'/perfil',name:'Perfil',icon:User }] as const;
+const moods = [{name:'Péssimo',Icon:Frown},{name:'Meio bleh',Icon:Meh},{name:'De boa',Icon:Smile},{name:'Bem demais',Icon:Heart},{name:'No auge',Icon:Laugh}];
+const headTitle={hoje:'FRANGÔMETRO',comer:'COMER',treino:'TREINO',evolucao:'EVOLUÇÃO',perfil:'PERFIL'} as const;
+// Subtítulo da Hoje sorteia a cada abertura (nunca a mesma frase fixa). Curtas: o cabeçalho não quebra linha.
+const HOJE_SUBS=['Bom te ver por aqui, frango.','Guardei um cantinho no ninho.','Entra, a granja é sua.','Pode entrar, não bico ninguém.','Meu boné virou. Vem comigo?','Chocando seu dia. Vem junto?','Hoje a crista tá firme. Vem!','Abre o dia comigo?'] as const;
+const headSub={hoje:HOJE_SUBS[0],comer:COMER_LINES[0],treino:'',evolucao:EVOLUCAO_LINES[0],perfil:PERFIL_LINES[0]} as const;
+export function FrangoApp({ page }: { page: Page }) {
+ const navigate=useNavigate();const c=useComplete();const j=useJournal(); const s=useFrango(); const cloud=useCloud();const avatarUrl=useAvatar();const theme=useThemeMode();
+ const syncLabel={'sem-conta':'salvando aqui','buscando':'buscando…','em-dia':'tudo salvo','enviando':'salvando…','erro':'não salvou'}[cloud.syncState];
+ const [hojeSub,setHojeSub]=useState<string>(HOJE_SUBS[0]);useEffect(()=>setHojeSub(HOJE_SUBS[Math.floor(Math.random()*HOJE_SUBS.length)]??HOJE_SUBS[0]),[]);const [testMode,setTestMode]=useState(false);useEffect(()=>setTestMode(isTestMode()),[]); const ai=useRaelAssistant();const [raelSay,setRaelSay]=useState(''); const [modal,setModal]=useState<string|null>(null); const [muscle,setMuscle]=useState(''); const sleepValue=sleepFor(j.records,s.selectedDate);const sleep=sleepValue!==null?formatSleep(sleepValue):'—'; const [weightInput,setWeightInput]=useState(s.weight?String(s.weight):''); const [reminders,setReminders]=useState(true); const [duration,setDuration]=useState('20');
+ useEffect(()=>{document.documentElement.dataset['concept']='electric';document.documentElement.dataset['identity']=s.concept;document.documentElement.dataset['mode']=theme.mode;},[theme.mode,s.concept]);
+ useEffect(()=>{if(!s.notice)return;const t=setTimeout(()=>s.setNotice(''),4000);return()=>clearTimeout(t);},[s.notice,s.setNotice]);
+ const open=(name:string)=>{if(name==='Peso')setWeightInput(s.weight?String(s.weight):'');setModal(name);}; const close=()=>setModal(null);
+ const moment=useTodayRael(open,page==='hoje');
+ const focusWorkout=page==='treino';
+ const calories=s.meals.reduce((n,m)=>n+m.calories,0);const todayRoutine=c.todayRoutine;const trainedToday=c.todayWorkouts.length>0;
+ return <div className="electric-app" data-page={page} data-workout={page==="treino"&&c.session?"active":undefined}><StravaAutoImport/><HealthReturn notify={s.setNotice}/><header className="e-header"><Link to="/" className="e-wordmark" aria-label="Frangômetro, início"><span className="e-logo-avatar"><img src={avatarUrl||suppliedRaelImages['pintinho']} alt="" width={52} height={52} draggable={false} className={avatarUrl?'avatar-photo':undefined}/></span><span className="e-head-text"><b>{headTitle[page]}</b><small>{page==='hoje'?hojeSub:page==='treino'?trainingHeadline(c.todayRoutine,c.plannedFor(c.today),c.today):page==='comer'?dailyPick(COMER_LINES,c.today):page==='evolucao'?dailyPick(EVOLUCAO_LINES,c.today,1):page==='perfil'?dailyPick(PERFIL_LINES,c.today,2):headSub[page]}</small></span></Link><div className="e-header-right"><Button variant="tool" size="touch" aria-label="Lembretes" onClick={()=>open('Lembretes')}><Bell /></Button>{!cloud.session&&<Button asChild variant="tool" size="touch" className="e-account e-account-entrar"><Link to="/auth"><LogIn /><span>Entrar</span></Link></Button>}</div></header>{s.notice&&modal===null&&<div className="e-toast" role="status"><Check/><span>{s.notice}</span><Button variant="tool" size="touch" aria-label="Dispensar mensagem" onClick={()=>s.setNotice('')}><X/></Button></div>}<main className="e-main app-paged-main"><PageDeck><InAppReminderBanner/>{s.showExamples&&<div className="example-ribbon">EXEMPLO · dados ilustrativos, não são seus registros</div>}{!focusWorkout&&page!=='perfil'&&<div className={`e-page-heading ${page==='hoje'?'today-day-heading':''}`}><div className={page==='hoje'?'sr-only':undefined}><span className="e-label">{page==='hoje'?'VOCÊ CHEGOU.':'CUIDADO SEM PERSONAGEM PRINCIPAL.'}</span><h1>{{hoje:<>Hoje</>,comer:<>Comer</>,treino:<>MENOS PAPO.<span>MAIS MOVIMENTO.</span></>,evolucao:<>Evolução</>,perfil:<>Perfil</>}[page]}</h1></div>{page==='hoje'||page==='comer'?<DateSwitch />:<span className="e-page-index">0{page==='evolucao'?4:5}<ArrowRight /></span>}</div>}
+ {page==='treino'&&!c.session&&<h1 className="hv-page-title">Treino</h1>}
+ {page==='hoje'&&<CompactToday open={open} moment={moment}/>}
+ {page==='comer'&&<Food addMeal={()=>open('Refeição')}/>}{page==='treino'&&<Training/>}{page==='evolucao'&&<Evolution weight={()=>open('Peso')}/>}
+ {page==='perfil'&&<ProfileHub open={open} themePref={theme.pref} setThemePref={theme.setPref} fallbackImg={suppliedRaelImages['maos-na-cintura']} testMode={testMode}/>}
+ <footer className="e-footer"><span>{storageNotice}</span></footer></PageDeck></main>{page!=='treino'&&<WorkoutPill/>}<nav className="e-nav" aria-label="Navegação principal">{nav.map(n=><Button asChild variant="nav" size="touch" key={n.page} data-active={page===n.page} data-state={n.page==='perfil'&&cloud.session?cloud.syncState:undefined}><Link to={n.to} aria-current={page===n.page?'page':undefined} aria-label={n.page==='perfil'&&cloud.session?`Perfil · ${syncLabel}`:undefined}><n.icon/>{n.page==='perfil'&&cloud.session&&<i className="sync-dot" aria-hidden="true"/>}<span>{n.name}</span></Link></Button>)}</nav>
+ <Sheet className={modal==='Dados base'?'base-data-sheet':''} title={modal==='Dados base'?'Dados base (opcional)':modal==='Humor'?'Como tá aí dentro?':modal==='Refeição'?'O prato não depõe. Só registra.':modal||''} open={modal!==null} close={close}>
+ {modal==='Aplicativos conectados'&&<SportsConnections/>}
+ {modal==='IA'&&<GeminiSettings onDone={close}/>}
+ {modal==='Dados base'&&<BaseDataEditor onSaved={close}/>}
+ {modal==='Metas corporais'&&<BodyGoals/>}
+ {modal==='Metas diárias'&&<DailyTargets openBase={()=>setModal('Dados base')}/>}
+ {modal==='Refeição'&&<MealPicker close={close}/>}
+ {modal==='Refeição rápida'&&(()=>{const slots=activeMealSlots(j.slots);const first=slots[0];if(!first)return <InfoText>Nenhuma refeição ativa. Ajuste em Comer → Plano.</InfoText>;const now=new Date().getHours()*60+new Date().getMinutes();const minutes=(t:string)=>{const [h=0,m=0]=t.split(':').map(Number);return h*60+m;};const nearest=slots.reduce((best,slot)=>Math.abs(minutes(slot.time)-now)<Math.abs(minutes(best.time)-now)?slot:best,first);return <MealFoodEntry slot={nearest} close={close}/>;})()}
+ {modal==='Treino feito'&&<><InfoText>Anote a duração real e o grupo principal. Este registro rápido não inventa séries, cargas ou recordes.</InfoText><label className="e-field">Duração · minutos<input type="number" min="1" value={duration} onChange={e=>setDuration(e.target.value)}/></label><span className="e-label">GRUPO MUSCULAR PRINCIPAL</span><div className="e-chips" role="radiogroup" aria-label="Grupo muscular principal">{['Peito','Costas','Pernas','Ombros','Braços','Abdômen','Glúteos','Panturrilhas','Corpo todo'].map(g=><Button key={g} variant="tool" size="touch" role="radio" aria-checked={muscle===g} data-active={muscle===g} onClick={()=>setMuscle(g)}>{g}</Button>)}</div>{!muscle&&<InfoText>Escolha um grupo para o treino contar no mapa do corpo.</InfoText>}<Button variant="app" size="touch" className="e-wide" disabled={!muscle} onClick={()=>{const minutes=Number(duration);if(!Number.isFinite(minutes)||minutes<=0||!muscle)return;const end=Date.now();c.setHistory(v=>[{id:crypto.randomUUID(),name:'Treino registrado rápido',start:end-minutes*60000,end,origin:'App',exercises:[],muscles:[muscle],note:'Duração informada pela pessoa; sem séries registradas.'},...v]);j.record('workout','Treino registrado rápido',minutes,'min');s.setNotice('Treino anotado. Meu sofá protocolou uma reclamação.');setMuscle('');close();}}>Registrar treino feito</Button></>}
+ {modal==='Minhas refeições'&&<MealScheduleEditor/>}
+ {modal==='Humor'&&<MoodPicker close={close}/>}
+ {modal==='Sono'&&<SleepSheet close={close}/>}
+ {modal==='Água'&&<WaterSheet/>}
+ {modal==='Peso'&&<><div className="weight-sheet-rael"><Rael pose="balanca"/></div><label className="e-field">Peso · kg<input inputMode="decimal" value={weightInput} onChange={e=>setWeightInput(e.target.value)}/></label><Button variant="app" size="touch" className="e-wide" onClick={()=>{const value=Number(weightInput.replace(',','.'));if(Number.isFinite(value)&&value>0){s.setWeight(value);close();s.setNotice('Anotado. A balança entregou o dado e saiu de fininho.');}}}><Check/>Usar {weightInput} kg</Button></>}
+ {modal==='Atividade'&&<ActivitySheet close={close}/>}
+ {modal==='Lembretes'&&<RemindersSettings/>}
+ {modal==='Privacidade'&&<PrivacySettings/>}
+ {modal==='Meus registros'&&<RecordReports/>}
+ {modal&&!['Aplicativos conectados','IA','Dados base','Metas corporais','Metas diárias','Treino feito','Refeição rápida','Minhas refeições','Privacidade','Meus registros','Refeição','Humor','Sono','Água','Peso','Atividade','Lembretes'].includes(modal)&&<><InfoText>Ajuste rápido do seu perfil.</InfoText><label className="e-field">{modal==='Meus dados'?'Nome':'Objetivo'}<input value={modal==='Meus dados'?c.profile.name:c.profile.goal} onChange={e=>c.setProfile({...c.profile,[modal==='Meus dados'?'name':'goal']:e.target.value})}/></label><Button variant="app" size="touch" className="e-wide" onClick={close}><Check/>Confirmar</Button></>}
+ </Sheet><FirstUseConsent/><Suspense fallback={null}><OnboardingQuestions/></Suspense><WeightTargetSuggestion/><Novidades/></div>;
+}

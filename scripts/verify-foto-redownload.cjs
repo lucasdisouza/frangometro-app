@@ -1,0 +1,31 @@
+// Baixar de novo a imagem do treino a partir do detalhe/histórico; o modelo (frase, formato) volta depois de recarregar.
+const { chromium } = require('playwright'); const url = process.argv[2] || 'http://127.0.0.1:5199/';
+const csv = ['title,start_time,end_time,exercise_title,set_type,weight_kg,reps'];
+const st = new Date(Date.now() - 864e5).toISOString(), en = new Date(Date.now() - 864e5 + 3600e3).toISOString();
+for (let s = 0; s < 3; s++) csv.push(`Push A,${st},${en},Supino Reto (Barra),normal,40,10`);
+let fail = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) fail++; };
+(async () => { const b = await chromium.launch();
+ for (const [W, H] of [[390, 844], [360, 640]]) { const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true, acceptDownloads: true }); const p = await ctx.newPage();
+  await p.addInitScript(() => { localStorage.setItem('frangometro:device-consent', 'termos-2026-11-14-e'); localStorage.setItem('frangometro:v2:onboarded', 'true'); localStorage.setItem('frangometro:dismiss-banner', '1'); });
+  p.setDefaultTimeout(8000); p.setDefaultNavigationTimeout(60000);
+  const boot = async () => { await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(1500); const d = p.locator('.rael-pop button:has-text("Depois")'); if (await d.count()) await d.first().click().catch(() => {}); await p.getByRole('link', { name: /Treino/ }).first().click(); await p.waitForTimeout(500); };
+  await boot();
+  await p.locator('.e-tabs button', { hasText: /Importar Hevy/ }).first().click(); await p.getByLabel(/cole o CSV/i).fill(csv.join('\n')); await p.getByRole('button', { name: /Conferir importação/ }).click(); await p.waitForTimeout(500);
+  await p.getByRole('button', { name: /^Importar \d/ }).last().click(); await p.waitForTimeout(500);
+  const open = async () => { await p.getByRole('button', { name: /Histórico/ }).first().click(); await p.waitForTimeout(400); await p.getByRole('button', { name: /Push A/ }).first().click(); await p.waitForTimeout(500); await p.getByRole('button', { name: /Imagem do treino \(baixar de novo\)/ }).click(); await p.waitForTimeout(800); };
+  await p.locator('.e-tabs button').first().click().catch(() => {});
+  await open();
+  await p.getByRole('tab', { name: /Frase/ }).click(); await p.locator('.wp-text').fill('Frase salva de teste');
+  await p.getByRole('radio', { name: /Story/ }).click(); await p.waitForTimeout(300);
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Baixar', exact: true }).click()]);
+  ok(/\.jpg$/.test(dl.suggestedFilename()), `${W} baixou pelo detalhe do treino (${dl.suggestedFilename()})`);
+  const sw = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(sw <= 0, `${W}x${H} sem corte horizontal no editor`);
+  await p.waitForTimeout(400);
+  await boot(); await open();
+  await p.getByRole('tab', { name: /Frase/ }).click();
+  ok(await p.locator('.wp-text').inputValue() === 'Frase salva de teste', `${W} frase voltou depois de recarregar`);
+  ok(await p.getByRole('radio', { name: /Story/ }).getAttribute('aria-checked') === 'true', `${W} formato Story voltou depois de recarregar`);
+  const [dl2] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Baixar', exact: true }).click()]);
+  ok(/9x16\.jpg$/.test(dl2.suggestedFilename()), `${W} baixou de novo no mesmo formato (${dl2.suggestedFilename()})`);
+  await ctx.close(); }
+ await b.close(); console.log(fail ? `\n${fail} falha(s)` : '\nTudo certo'); process.exit(fail ? 1 : 0); })();

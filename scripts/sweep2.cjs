@@ -1,0 +1,27 @@
+// Varredura nível 2: abre cada folha/tela e clica nos botões de dentro. Uso: node scripts/sweep2.cjs <aba> [w] [h] [url]
+const { chromium } = require('playwright');
+const TAB = process.argv[2]; const W = +process.argv[3] || 390, H = +process.argv[4] || 844; const url = process.argv[5] || 'http://127.0.0.1:5199/';
+const SKIP = /Sair da conta|Excluir|Apagar|Deletar|Limpar|Fechar|Close|Dispensar|Entrar|Hoje$|Comer$|Treino$|Evolução$|Perfil$/i;
+const seen = new Set(); const out = (s, w, m) => { const k = s + w + m; if (!seen.has(k)) { seen.add(k); console.log(`[${s}] ${W}x${H} ${w}: ${m}`); } };
+const prep = async b => { const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = [];
+  p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text().slice(0, 160)); }); p.on('pageerror', e => errs.push('PAGEERROR ' + String(e).slice(0, 160)));
+  await p.addInitScript(() => { localStorage.setItem('frangometro:device-consent', 'termos-2026-11-14-e'); localStorage.setItem('frangometro:v2:onboarded', 'true'); localStorage.setItem('frangometro:dismiss-banner', '1'); });
+  p.setDefaultTimeout(3000); p.setDefaultNavigationTimeout(45000); await p.goto(url, { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
+  const r = p.locator('.rael-pop button:has-text("Depois")'); if (await r.count()) await r.first().click().catch(() => {});
+  await p.getByRole('link', { name: new RegExp(TAB) }).first().click().catch(() => {}); await p.waitForTimeout(600); return { ctx, p, errs }; };
+const names = p => p.evaluate(() => { const root = document.querySelector('[role=dialog]:last-of-type,.topic-screen') || document.body; return [...document.querySelectorAll('button:not(:disabled),a[href]')].filter(b => b.getBoundingClientRect().width > 0 && !b.closest('nav')).map((b, i) => [i, (b.getAttribute('aria-label') || b.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)]); });
+const audit = p => p.evaluate(() => { const o = []; const vw = document.documentElement.clientWidth; const sh = document.querySelector('.topic-screen,[role=dialog]'); if (document.documentElement.scrollWidth > vw) o.push('rolagem horizontal +' + (document.documentElement.scrollWidth - vw)); if (sh) { const body = sh.querySelector('.topic-screen-body') || sh; if (body.innerText.replace(/\s+/g, '').length < 8 && !body.querySelector('input,select,img,canvas')) o.push('tela/folha VAZIA'); for (const e of sh.querySelectorAll('*')) { const r = e.getBoundingClientRect(); if (r.width && r.right > vw + 1 && !e.closest('svg')) { o.push('estoura direita: ' + e.tagName + '.' + String(e.className).slice(0, 25)); break; } } } const t = document.body.innerText; const m = t.match(/.{0,25}(undefined|NaN|\[object|Infinity).{0,15}/); if (m) o.push('texto ruim: ' + m[0]); for (const i of document.querySelectorAll('input:not([type=checkbox]):not([type=radio]),textarea,select')) { if (!i.offsetWidth) continue; const l = i.getAttribute('aria-label') || i.closest('label')?.textContent || i.placeholder || ''; if (!l.trim()) o.push('campo sem rótulo'); } return [...new Set(o)]; });
+(async () => { const b = await chromium.launch(); let { ctx, p } = await prep(b); const l1 = (await names(p)).filter(([, n]) => n && !SKIP.test(n)); await ctx.close();
+  for (const [i1, n1] of l1) { ({ ctx, p, errs: _e } = await prep(b)); let errs = _e;
+    const all = await p.locator('button:not(:disabled):visible, a[href]:visible'); const el = (await p.evaluateHandle(i => [...document.querySelectorAll('button:not(:disabled),a[href]')].filter(b => b.getBoundingClientRect().width > 0 && !b.closest('nav'))[i], i1)).asElement();
+    if (!el) { await ctx.close(); continue; } const h0 = await p.evaluate(() => document.body.innerHTML.length); await el.click({ timeout: 2500 }).catch(() => {}); await p.waitForTimeout(700); const h1 = await p.evaluate(() => document.body.innerHTML.length); if (h0 === h1) { await ctx.close(); continue; }
+    for (const m of await audit(p)) out('M', `${TAB} > ${n1}`, m); for (const e of errs) out('ALTA', `${TAB} > ${n1}`, 'console: ' + e);
+    const l2 = (await names(p)).filter(([, n]) => !SKIP.test(n)); await ctx.close();
+    for (const [i2, n2] of l2) { if (i2 === i1 && n2 === n1) continue; ({ ctx, p, errs } = await prep(b));
+      try { const e1 = (await p.evaluateHandle(i => [...document.querySelectorAll('button:not(:disabled),a[href]')].filter(b => b.getBoundingClientRect().width > 0 && !b.closest('nav'))[i], i1)).asElement(); await e1.click({ timeout: 2500 }); await p.waitForTimeout(700);
+        const e2 = (await p.evaluateHandle(i => [...document.querySelectorAll('button:not(:disabled),a[href]')].filter(b => b.getBoundingClientRect().width > 0 && !b.closest('nav'))[i], i2)).asElement(); if (!e2) { await ctx.close(); continue; }
+        const k0 = await p.evaluate(() => document.body.innerHTML.length + location.pathname); await e2.click({ timeout: 2500 }).catch(() => {}); await p.waitForTimeout(600); const k1 = await p.evaluate(() => document.body.innerHTML.length + location.pathname);
+        const w = `${TAB} > ${n1} > ${n2}`; if (k0 === k1 && !/Salvar|Confirmar|Voltar|Todos|dia|Peso|Série/.test(n2)) out('B', w, 'não muda nada');
+        for (const m of await audit(p)) out('M', w, m); for (const e of errs) out('ALTA', w, 'console: ' + e); } catch (e) { }
+      await ctx.close(); } }
+  await b.close(); })();

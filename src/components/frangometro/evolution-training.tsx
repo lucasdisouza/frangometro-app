@@ -1,0 +1,15 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { useComplete } from './complete-state';
+import { exercises,workingVolume } from './complete-data';
+import { exerciseStats,uniqueWorkouts,type ExerciseMetric } from './workout-analysis';
+import { ValueChart } from './value-chart';
+import {TrainingPlanProgress} from './training-plan-progress';
+import {planWorkouts,type PlanId} from './plan-progress-rules';
+import { dateKey } from './training-plan';
+export function EvolutionTraining(){
+ const c=useComplete();const library=[...exercises,...c.customExercises];const [id,setId]=useState(library[0]?.id??'');const [metric,setMetric]=useState<ExerciseMetric>('1RM estimado');const [weekly,setWeekly]=useState(false);const [planId,setPlanId]=useState<PlanId|'all'>('all');
+ const all=uniqueWorkouts(c.history).filter(w=>w.origin!=='Painel');const history=planId==='all'?all:planWorkouts(all,planId);const week=history.filter(w=>w.start>=Date.now()-7*86400000);const rows=exerciseStats(history,id);
+ const grouped=new Map<string,number>();for(const row of rows){const d=new Date(row.w.start);d.setDate(d.getDate()-((d.getDay()+6)%7));const key=dateKey(d);grouped.set(key,metric==='Volume'?(grouped.get(key)??0)+row.values.Volume:Math.max(grouped.get(key)??0,row.values[metric]));}
+ return <section className="section-space"><TrainingPlanProgress planId="primary" editable/><div className="action-row" role="group" aria-label="Filtrar evolução dos treinos">{(['all','primary'] as const).map(p=><Button key={p} variant="tool" size="touch" className="e-outline" aria-pressed={planId===p} onClick={()=>setPlanId(p)}>{p==='all'?'Todos':'Principal'}</Button>)}</div><h2>Treino · últimos 7 dias</h2><div className="metric-strip"><span>Treinos<strong>{week.length}</strong></span><span>Volume<strong>{week.reduce((n,w)=>n+(w.countInVolume===false?0:workingVolume(w.exercises)),0).toLocaleString('pt-BR')} kg</strong></span><span>Séries<strong>{week.reduce((n,w)=>n+w.exercises.reduce((m,e)=>m+e.sets.filter(s=>s.done&&s.type!=='W').length,0),0)}</strong></span></div><h3 className="section-space">Evolução por exercício</h3><label className="e-field">Exercício<select value={id} onChange={e=>setId(e.target.value)}>{library.map(e=><option value={e.id} key={e.id}>{e.nome}</option>)}</select></label><div className="action-row">{(['1RM estimado','Volume','Carga','Repetições'] as const).map(m=><Button key={m} variant="tool" size="touch" className="e-outline" aria-pressed={metric===m} onClick={()=>setMetric(m)}>{m}</Button>)}<Button variant="tool" size="touch" className="e-outline" aria-pressed={weekly} onClick={()=>setWeekly(v=>!v)}>{weekly?'Por semana':'Por treino'}</Button></div><ValueChart label={`${metric} · ${weekly?'por semana':'por treino'}`} unit={metric==='Repetições'?'repetições':'kg'} points={weekly?[...grouped].map(([at,value])=>({at:`${at}T12:00:00`,value})):rows.map(row=>({at:new Date(row.w.start).toISOString(),value:row.values[metric]}))}/><p className="e-muted">1RM estimado não é uma carga recomendada. Séries concluídas, sem aquecimento.</p></section>;
+}

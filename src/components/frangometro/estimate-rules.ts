@@ -1,0 +1,2 @@
+import type { MealEstimateItem } from './rael-ai.types';
+export function scaleEstimate(row:MealEstimateItem,grams:number){if(!Number.isFinite(grams)||grams<=0||row.grams<=0)return row;const ratio=grams/row.grams;return {...row,grams,calories:Math.round(row.calories*ratio),protein:Math.round(row.protein*ratio*10)/10,carbs:Math.round(row.carbs*ratio*10)/10,fat:Math.round(row.fat*ratio*10)/10,fiber:Math.round(row.fiber*ratio*10)/10};}

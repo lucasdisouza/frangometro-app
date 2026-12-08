@@ -1,0 +1,26 @@
+// Descanso atrasado não pode "acumular": depois de um aviso atrasado, um descanso novo que termina em dia não reaproveita o tempo antigo.
+const { chromium } = require('playwright'); const url = process.argv[2] || 'http://127.0.0.1:5199/';
+const csv = ['title,start_time,end_time,exercise_title,set_type,weight_kg,reps']; const st = new Date(Date.now() - 864e5).toISOString(), en = new Date(Date.now() - 864e5 + 3600e3).toISOString();
+for (let s = 0; s < 4; s++) csv.push(`Push A,${st},${en},Supino Reto (Barra),normal,40,10`);
+let fail = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) fail++; };
+(async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
+ await p.addInitScript(() => { localStorage.setItem('frangometro:device-consent', 'termos-2026-11-14-e'); localStorage.setItem('frangometro:v2:onboarded', 'true'); localStorage.setItem('frangometro:dismiss-banner', '1'); });
+ p.setDefaultTimeout(8000); p.setDefaultNavigationTimeout(60000);
+ await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(1500); const d = p.locator('.rael-pop button:has-text("Depois")'); if (await d.count()) await d.first().click().catch(() => {});
+ await p.getByRole('link', { name: /Treino/ }).first().click(); await p.locator('.e-tabs button', { hasText: /Importar Hevy/ }).first().click(); await p.getByLabel(/cole o CSV/i).fill(csv.join('\n')); await p.getByRole('button', { name: /Conferir importação/ }).click(); await p.waitForTimeout(400);
+ await p.getByRole('button', { name: /^Importar \d/ }).last().click(); await p.getByRole('button', { name: /Criar rotinas/ }).click(); await p.waitForTimeout(400);
+ await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(1500); const d2 = p.locator('.rael-pop button:has-text("Depois")'); if (await d2.count()) await d2.first().click().catch(() => {}); await p.getByRole('link', { name: /Treino/ }).first().click(); await p.getByRole('button', { name: /Minhas rotinas/ }).click(); await p.getByRole('button', { name: 'Começar rotina' }).first().click(); await p.waitForTimeout(600);
+ await p.clock.install(); await p.clock.resume();
+ const done = () => p.locator('.hv-sets tbody tr button[aria-pressed], .hv-sets tbody tr .hv-check, .hv-sets tbody tr td:nth-child(5) button').first();
+ const cnt = await p.locator('.hv-sets tbody tr td:nth-child(5) button').count(); console.log('     botões de série feita:', cnt);
+ await p.locator('.hv-sets tbody tr td:nth-child(5) button').nth(0).click(); await p.waitForTimeout(300);
+ ok(await p.locator('.rest-panel').count() > 0, 'descanso começou ao marcar a série');
+ await p.clock.fastForward(5 * 60 * 1000); await p.waitForTimeout(300);
+ const late1 = await p.locator('.rest-panel-late').innerText().catch(() => ''); console.log('     aviso 1:', late1.replace(/\s+/g, ' '));
+ ok(/[34] min/.test(late1), 'volta depois de 5 min: avisa "há ~4 min" (verdade: 5 min menos os 90 s de descanso)');
+ await p.locator('.hv-sets tbody tr td:nth-child(5) button').nth(1).click(); await p.waitForTimeout(300);
+ ok(await p.locator('.rest-panel:not(.rest-panel-late)').count() > 0 && await p.locator('.rest-panel-late').count() === 0, 'novo descanso substitui o aviso antigo');
+ await p.clock.runFor(91 * 1000); await p.waitForTimeout(300);
+ const late2 = await p.locator('.rest-panel-late').innerText().catch(() => ''); console.log('     aviso 2:', JSON.stringify(late2));
+ ok(late2 === '', 'descanso que terminou em dia NÃO mostra "acabou há X min" acumulado');
+ await b.close(); console.log(fail ? `\n${fail} falha(s)` : '\nTudo certo'); process.exit(fail ? 1 : 0); })();

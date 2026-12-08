@@ -1,0 +1,28 @@
+import { useEffect,useState } from 'react';
+import { Plus,Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { exercises,estimatedRM,type Exercise } from './complete-data';
+import { useComplete } from './complete-state';
+import { Sheet } from './electric-parts';
+import { ExerciseProgress } from './exercise-progress';
+const pointers=import.meta.glob<{default:{url:string}}>('../../assets/exercises/*.asset.json',{eager:true});
+// Fotos do Free Exercise DB (domínio público) vêm do repositório público; as curadas ficam nos assets do app.
+const imageUrl=(file:string|undefined)=>!file?null:pointers[`../../assets/exercises/${file}.asset.json`]?.default.url??(file.includes('/')?`https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${file}`:null);
+const fold=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/** Todas as palavras da busca precisam aparecer (em qualquer ordem) no nome em português ou inglês, músculos, grupo ou equipamento. */
+/** Um nome aparece uma vez só na lista: o catálogo vem antes dos próprios; os repetidos continuam valendo no histórico pelo id. */
+export function uniqueByName<T extends {nome:string}>(list:T[]):T[]{const seen=new Set<string>();return list.filter(e=>{const k=fold(e.nome).replace(/\s+/g,' ').trim();if(seen.has(k))return false;seen.add(k);return true;});}
+export function matchesExercise(e:Exercise,query:string){const hay=fold(`${e.nome} ${e.nome_en??''} ${e.musculos} ${e.grupo_muscular} ${e.equipamento}`);return fold(query).split(/\s+/).filter(Boolean).every(w=>hay.includes(w));}
+export function ExerciseThumb({exercise}:{exercise:Exercise|undefined}) {const thumb=imageUrl(exercise?.imagens?.[0]);return thumb?<img className="hv-thumb" src={thumb} alt="" loading="lazy" width={48} height={48} draggable={false}/>:<span className="hv-thumb hv-thumb-empty" aria-hidden="true">{(exercise?.nome??'?').slice(0,1)}</span>;}
+export function ExerciseImage({exercise}:{exercise:Exercise|undefined}) {
+ const [frame,setFrame]=useState(0);const [play,setPlay]=useState(false);
+ useEffect(()=>{if(!play||!exercise?.imagens?.length||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t=setInterval(()=>setFrame(f=>f+1),900);return()=>clearInterval(t);},[play,exercise]);
+ const src=imageUrl(exercise?.imagens?.[frame%(exercise?.imagens?.length||1)]);
+ return src?<div className="exercise-media"><img src={src} alt={`${exercise?.nome} · posição ${frame% (exercise?.imagens?.length||1)+1}`} loading="lazy" width={320} height={320}/>{(exercise?.imagens?.length??0)>1&&<Button variant="tool" size="touch" onClick={()=>setPlay(v=>!v)}>{play?'Pausar execução':'Ver execução'}</Button>}</div>:<p className="exercise-no-image">Sem ilustração para este exercício.</p>;
+}
+export function ExerciseLibrary({onSelect}:{onSelect?:(exercise:Exercise)=>void}) {
+ const c=useComplete();const [query,setQuery]=useState('');const [group,setGroup]=useState('Todos');const [equipment,setEquipment]=useState('Todos');const [detail,setDetail]=useState<Exercise|null>(null);const [limit,setLimit]=useState(24);
+ const library=uniqueByName([...exercises,...c.customExercises]);const list=library.filter(e=>matchesExercise(e,query)&&(group==='Todos'||e.grupo_muscular===group)&&(equipment==='Todos'||e.equipamento===equipment));
+ return <><div className="library-filters"><label className="e-field">Buscar nos {library.length} exercícios<input value={query} placeholder="Nome, músculo ou equipamento" onChange={e=>{setQuery(e.target.value);setLimit(24);}}/></label><label className="e-field">Grupo muscular<select value={group} onChange={e=>setGroup(e.target.value)}><option>Todos</option>{[...new Set(exercises.map(e=>e.grupo_muscular))].map(g=><option key={g}>{g}</option>)}</select></label><label className="e-field">Equipamento<select value={equipment} onChange={e=>setEquipment(e.target.value)}><option>Todos</option>{[...new Set(exercises.map(e=>e.equipamento))].map(g=><option key={g}>{g}</option>)}</select></label></div><p className="e-muted">{list.length} resultados de {library.length} exercícios.</p><div className="exercise-list">{list.slice(0,limit).map(e=><Button variant="tool" size="touch" className="e-library-row" key={e.id} onClick={()=>onSelect?onSelect(e):setDetail(e)}><span><strong>{e.nome}</strong><small>{e.grupo_muscular} · {e.equipamento}</small></span>{onSelect?<Plus/>:<Search/>}</Button>)}</div>{list.length>limit&&<Button variant="tool" size="touch" className="e-wide e-outline" onClick={()=>setLimit(v=>v+24)}>Mostrar mais</Button>}
+ <Sheet title={detail?.nome??'Exercício'} open={!!detail} close={()=>setDetail(null)}>{detail&&<><ExerciseImage exercise={detail}/><p className="e-muted">{detail.musculos} · {detail.equipamento}</p>{detail.como_fazer.length>0?<><h3>Como fazer</h3><ol className="exercise-steps">{detail.como_fazer.map((step,i)=><li key={i}>{step}</li>)}</ol></>:<p className="e-muted">Passo a passo em português ainda não escrito para este exercício. Siga as fotos de início e fim do movimento.</p>}{detail.dica&&<p className="e-muted"><strong>Dica:</strong> {detail.dica}</p>}{detail.erro_comum&&<p className="e-muted"><strong>Evite:</strong> {detail.erro_comum}</p>}{detail.tipo==='carga'?<ExerciseProgress id={detail.id} weighted={detail.equipamento!=='Peso corporal'}/>:<p className="e-muted">Recordes de carga e 1RM não se aplicam a exercícios por tempo ou cardio.</p>}</>}</Sheet></>;
+}

@@ -1,0 +1,11 @@
+import {describe,it,expect} from 'vitest';
+import {parseQuickMeal,quickMealValues,quickMealTotal} from '@/components/frangometro/quick-meal-rules';
+describe('Quick text meal calculation',()=>{
+ it('separates the supplied eggs, rice and chicken phrase, requesting only ambiguous preparation and quantity',()=>{const rows=parseQuickMeal('2 ovos e 100 g de arroz e frango');expect(rows.map(r=>r.text)).toEqual(['2 ovos','100 g de arroz','frango']);expect(rows[0]?.grams).toBe(100);expect(rows[0]?.foodId).toBe('');expect(rows[1]?.grams).toBe(100);expect(rows[2]?.grams).toBe(0);});
+ it('separates foods and calculates each item macros',()=>{const rows=parseQuickMeal('100 g arroz branco cozido + 80 g feijão carioca cozido');expect(rows).toHaveLength(2);expect(quickMealValues(rows[0] as typeof rows[number])).toEqual({calories:128,protein:2.5,carbs:28.1,fat:0.2,fiber:1.6});expect(quickMealValues(rows[1] as typeof rows[number])).toEqual({calories:61,protein:3.8,carbs:10.9,fat:0.4,fiber:6.8});expect(quickMealTotal(rows)).toEqual({calories:189,protein:6.3,carbs:39,fat:0.6,fiber:8.4});});
+ it('uses table nutrients without manual input and permits overrides',()=>{const row=parseQuickMeal('100 g arroz branco cozido')[0];if(!row)throw new Error('Missing row');expect(quickMealValues(row)?.protein).toBe(2.5);expect(quickMealValues({...row,overrides:{protein:4,fiber:3}})).toEqual({calories:128,protein:4,carbs:28.1,fat:0.2,fiber:3});expect(quickMealTotal([{...row,overrides:{protein:4,fiber:3}}]).fiber).toBe(3);});
+ it('does not invent quantities for unspecified portions',()=>{const rows=parseQuickMeal('arroz branco cozido');expect(rows[0]?.grams).toBe(0);expect(quickMealValues(rows[0] as typeof rows[number])).toBeNull();});
+ it('does not guess ambiguous foods',()=>{expect(parseQuickMeal('100 g arroz')[0]?.foodId).toBe('');});
+ it('does not calculate unrecognized items',()=>{const row=parseQuickMeal('100 g xyzalimento')[0];expect(row?.foodId).toBe('');if(row)expect(quickMealValues(row)).toBeNull();});
+ it('accepts decimal commas and kilograms',()=>{const row=parseQuickMeal('0,1 kg arroz branco cozido')[0];expect(row?.grams).toBe(100);});
+});

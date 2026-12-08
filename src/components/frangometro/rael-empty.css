@@ -1,0 +1,10 @@
+/* Rael + mensagem curta. Arquivo próprio para não competir com o styles.css (muito disputado). */
+.rael-empty{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:12px;padding:12px 0;color:var(--muted-foreground)}
+.rael-empty-art{width:72px;height:72px}
+.rael-empty-art .rael-art{width:100%;height:100%}
+.rael-empty-text{min-width:0}
+.rael-empty-text>p{margin:0;font-size:14px;line-height:1.45}
+.rael-empty-text>strong{display:block;color:var(--foreground);font-size:15px;margin-bottom:2px}
+.rael-empty[data-size=lg]{grid-template-columns:1fr;justify-items:center;text-align:center;gap:8px}
+.rael-empty[data-size=lg] .rael-empty-art{width:160px;height:160px}
+@media(max-height:700px){.rael-empty{grid-template-columns:56px minmax(0,1fr)}.rael-empty-art{width:56px;height:56px}.rael-empty[data-size=lg] .rael-empty-art{width:112px;height:112px}}

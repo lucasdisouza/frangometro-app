@@ -1,0 +1,5 @@
+import { useJournal } from './journal-state';
+import { Button } from '@/components/ui/button';
+import { Trash2 } from 'lucide-react';
+import { ValueChart } from './value-chart';
+export function RaelAnswers(){const j=useJournal();return <section><h3>Meus dados do Rael</h3><p className="e-muted">Só respostas que você deu. Apagar remove esta resposta, não outros registros do dia.</p>{!j.raelAnswers.length&&<p className="c-empty">Nenhuma resposta registrada.</p>}{j.raelAnswers.slice().reverse().map(a=><article className="c-record" key={a.id}><div><small>{new Date(a.at).toLocaleString('pt-BR')}</small><h3>{a.field.replaceAll('_',' ')}</h3><p>{a.label} · {a.value}</p></div><Button variant="tool" size="touch" aria-label={`Apagar resposta ${a.field}`} onClick={()=>j.setRaelAnswers(v=>v.filter(x=>x.id!==a.id))}><Trash2/></Button></article>)}<ValueChart label="Sono informado ao Rael" unit="h" points={j.raelAnswers.filter(a=>a.field==='sono_horas'&&typeof a.value==='number').map(a=>({at:a.at,value:Number(a.value)}))}/></section>;}

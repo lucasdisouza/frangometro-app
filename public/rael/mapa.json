@@ -1,0 +1,25 @@
+{
+ "estados_19_do_lovable_para_pose": {
+  "idle": "maos-na-cintura",
+  "acenando": "acenando",
+  "falando": "maos-na-cintura (com balao de fala em CSS)",
+  "feliz": "acolhendo",
+  "comemorando": "comemorando (com-confete so em conquistas grandes)",
+  "orgulhoso": "biceps",
+  "ironico": "olhando-de-lado",
+  "cobrando": "provocando",
+  "pensando": "pensativo",
+  "preocupado": "preocupado",
+  "triste": "triste",
+  "preguicoso": "cansado (reuso)",
+  "bocejando": "alongando (reuso)",
+  "dormindo": "dormindo",
+  "comendo": "comendo",
+  "bebendo": "bebendo-agua",
+  "treinando": "levantando-halter",
+  "balanca": "na-balanca",
+  "chocando": "ovo-chocando (so onboarding)"
+ },
+ "niveis_do_frangometro": {"PINTINHO": "pintinho", "FRANGO": "frango", "GALO ALFA": "galo-alfa"},
+ "poses_extras_sem_estado_antigo": {"correndo": "cardio/corrida", "medindo": "medidas do corpo", "no-celular": "registro/lembrete", "surpreso": "recorde/surpresa"}
+}

@@ -1,0 +1,7 @@
+import { AnimatePresence,motion,useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
+import { hatchPhase } from './onboarding-rules';
+export function OnboardingHatch({step,total=5,finished=false,answered=step,say}:{step:number;total?:number;finished?:boolean;answered?:number;say?:ReactNode}){
+ const reduced=useReducedMotion();const phase=hatchPhase(finished?4:Math.min(3,step));
+ return <section className="onboarding-hatch"><div className="onboarding-progress" role="progressbar" aria-label="Perguntas respondidas" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.min(total,answered)}>{Array.from({length:total},(_,i)=>i).map(i=><span key={i} data-complete={i<answered} aria-hidden="true"/>)}</div><div className="rael-row"><div className="onboarding-hatch-art" data-phase={phase.index} data-reduced-motion={!!reduced}><AnimatePresence initial={false}><motion.img key={phase.src} src={phase.src} alt={phase.stage} width={1024} height={1024} initial={reduced?false:{opacity:0}} animate={reduced?{opacity:1,y:0}:{opacity:1,y:phase.born?[0,-8,0]:0}} exit={{opacity:0}} transition={{duration:reduced?0:.3}}/></AnimatePresence></div>{say&&<div className="rael-bubble">{say}</div>}</div><p className="e-label hatch-status" aria-live="polite">{phase.born?'O PINTINHO NASCEU. OI, RAEL.':`${answered} DE ${total} ETAPAS RESPONDIDAS`}</p></section>;
+}

@@ -1,0 +1,244 @@
+{
+ "canvas": [
+  800,
+  800
+ ],
+ "format": "webp com alfa",
+ "alinhamento": "centralizado, pés/base em y=780",
+ "poses": [
+  {
+   "id": "acenando",
+   "file": "poses/acenando.webp",
+   "source_px": [
+    745,
+    887
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "acolhendo",
+   "file": "poses/acolhendo.webp",
+   "source_px": [
+    1578,
+    1722
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "alongando",
+   "file": "poses/alongando.webp",
+   "source_px": [
+    592,
+    859
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "bebendo-agua",
+   "file": "poses/bebendo-agua.webp",
+   "source_px": [
+    1248,
+    1779
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "biceps",
+   "file": "poses/biceps.webp",
+   "source_px": [
+    729,
+    840
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "cansado",
+   "file": "poses/cansado.webp",
+   "source_px": [
+    634,
+    888
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "comemorando-com-confete",
+   "file": "poses/comemorando-com-confete.webp",
+   "source_px": [
+    1943,
+    1806
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "comemorando",
+   "file": "poses/comemorando.webp",
+   "source_px": [
+    1389,
+    1551
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "comendo",
+   "file": "poses/comendo.webp",
+   "source_px": [
+    1299,
+    1750
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "correndo",
+   "file": "poses/correndo.webp",
+   "source_px": [
+    742,
+    782
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "dormindo",
+   "file": "poses/dormindo.webp",
+   "source_px": [
+    1201,
+    1599
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "frango",
+   "file": "poses/frango.webp",
+   "source_px": [
+    681,
+    875
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "galo-alfa",
+   "file": "poses/galo-alfa.webp",
+   "source_px": [
+    758,
+    890
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "levantando-halter",
+   "file": "poses/levantando-halter.webp",
+   "source_px": [
+    826,
+    862
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "maos-na-cintura",
+   "file": "poses/maos-na-cintura.webp",
+   "source_px": [
+    692,
+    861
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "medindo",
+   "file": "poses/medindo.webp",
+   "source_px": [
+    656,
+    888
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "na-balanca",
+   "file": "poses/na-balanca.webp",
+   "source_px": [
+    764,
+    817
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "no-celular",
+   "file": "poses/no-celular.webp",
+   "source_px": [
+    669,
+    888
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "olhando-de-lado",
+   "file": "poses/olhando-de-lado.webp",
+   "source_px": [
+    1424,
+    1877
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "ovo-chocando",
+   "file": "poses/ovo-chocando.webp",
+   "source_px": [
+    618,
+    828
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "pensativo",
+   "file": "poses/pensativo.webp",
+   "source_px": [
+    1158,
+    1661
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "pintinho",
+   "file": "poses/pintinho.webp",
+   "source_px": [
+    477,
+    801
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "preocupado",
+   "file": "poses/preocupado.webp",
+   "source_px": [
+    1342,
+    1730
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "provocando",
+   "file": "poses/provocando.webp",
+   "source_px": [
+    637,
+    888
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "surpreso",
+   "file": "poses/surpreso.webp",
+   "source_px": [
+    766,
+    843
+   ],
+   "upscaled": false
+  },
+  {
+   "id": "triste",
+   "file": "poses/triste.webp",
+   "source_px": [
+    1225,
+    1716
+   ],
+   "upscaled": false
+  }
+ ]
+}

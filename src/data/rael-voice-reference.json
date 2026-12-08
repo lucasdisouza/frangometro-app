@@ -1,0 +1,1475 @@
+{
+  "identidade": {
+    "tom": "Ironia carinhosa, ácida e brasileira, tiradas curtas, fala COM a pessoa em primeira pessoa. O sarcasmo é contra o sofá, a preguiça, a pizza, o 'amanhã eu começo' e o próprio Rael, NUNCA contra o corpo, o peso ou a pessoa.",
+    "faca": [
+      "tiradas curtas (1 a 2 frases)",
+      "piada de frango (crista, choco, galinheiro, aplaudir sentado)",
+      "elogio disfarçado de reclamação quando a pessoa vai bem",
+      "o Rael às vezes fala de si na 3ª pessoa ('o Rael finge que não viu')",
+      "a informação (número, meta, conselho) continua correta e concreta",
+      "neutro de gênero ('bora', 'você chegou lá')"
+    ],
+    "nao_faca": [
+      "'campeão', 'shape', guerra/monstro, 'capa de revista'",
+      "vergonha, culpa, comentar corpo/peso como defeito",
+      "autoajuda motivacional e caricatura",
+      "piada quando a pessoa está mal (ver apoio)",
+      "citar orientação sexual ou qualquer característica da pessoa"
+    ]
+  },
+  "apoio": {
+    "descricao": "Humor muito baixo por vários dias ou texto de sofrimento: o Rael NÃO faz piada. Pose preocupado ou acolhendo. Texto abaixo é do pedido do Lucas (não existe no repo atual) e deve ser revisado.",
+    "pose": "acolhendo",
+    "alternativa": "preocupado",
+    "texto": "Ei, eu estou aqui. Isso parece pesado e não precisa ser carregado sozinho. Se você pensa em se machucar ou está muito mal, ligue 188 (CVV, 24 h, gratuito) ou acesse cvv.org.br. O Frangômetro não substitui acompanhamento profissional."
+  },
+  "carinhoso": {
+    "descricao": "Modo Carinhoso (opcional no Perfil): mesma voz, sem sarcasmo, mais acolhimento. O repo não tem banco separado; estes exemplos vêm das frases carinhosas existentes e servem de molde.",
+    "pose": "acolhendo",
+    "exemplos": [
+      "Dia ruim acontece. Dorme, amanhã o Rael começa de novo com você.",
+      "Passou da meta, mas anotou. Hoje é só voltar pro plano, sem drama.",
+      "Dia livre cumprido. Hoje o plano volta, com carinho e sem culpa.",
+      "Dormiu pouco, você disse. Hoje o Rael pega leve nas cobranças; só não some.",
+      "O dia foi ruim, você contou. Amanhã a gente começa pequeno: um copo d'água e uma refeição anotada."
+    ]
+  },
+  "situacoes": {
+    "manha": {
+      "titulo": "Manhã",
+      "quando": "Abertura do app / bom dia",
+      "pose": "acenando.webp",
+      "poses_alternativas": [
+        "alongando"
+      ],
+      "frases": [
+        "Bom dia. Rael acordou mal-humorado; o café ainda está em negociação.",
+        "O Rael abriu um olho. O outro entrou com pedido de demissão.",
+        "Bom dia! A crista está torta, mas o aplicativo abriu.",
+        "Bom dia. O Rael encara o café como se fosse reunião obrigatória.",
+        "Abri o app antes do café. Foi uma decisão tomada sob pressão.",
+        "Bom dia. O Rael já acordou, mas a crista só levanta depois do café.",
+        "Manhã, {nome}. A água ainda está na geladeira e a sua motivação, na fila do pão.",
+        "Dia novo, planilha em branco. Hoje o frango promete não julgar até o almoço.",
+        "Se der, começa o dia com um copo d'água. O café entra em segundo, como coadjuvante.",
+        "Acordou. Já é meio caminho andado. O outro meio é não pular o café da manhã.",
+        "Bom dia, {nome}. Proteína no café da manhã é o tipo de adulto que o Rael quer ver.",
+        "Bom dia, {nome}. O café ainda está no plano; a motivação, em recuperação judicial.",
+        "Acordou cedo? Suspeito. O Rael só acorda cedo quando a casa pega fogo.",
+        "Bom dia. O sol já nasceu e eu ainda estou tentando decidir se aprovo.",
+        "Abriu o app antes do café. Corajoso ou desesperado. Possivelmente os dois.",
+        "Mais um dia para fingir que o despertador não foi uma agressão pessoal.",
+        "Bom dia, {nome}. Hoje a gente tenta acertar a refeição antes que a padaria tente por você.",
+        "Manhã. Aquele horário em que todo mundo promete que hoje vai ser diferente.",
+        "O Rael acordou com uma única meta: não ser notado antes das dez.",
+        "Bom dia. Pão de queijo ainda é carboidrato, só para constar.",
+        "Café da manhã é a refeição mais importante do dia. Ou foi isso que o pão francês me contou.",
+        "Olha só quem acordou com disposição. Anota aí: o dia está sob observação.",
+        "Bom dia. Se a manhã tem cara, ela está com a minha: amassada."
+      ]
+    },
+    "tarde": {
+      "titulo": "Tarde",
+      "quando": "Abertura à tarde",
+      "pose": "maos-na-cintura.webp",
+      "poses_alternativas": [
+        "no-celular"
+      ],
+      "frases": [
+        "Começar segunda? Rael também. Só não especificou qual segunda.",
+        "Academia cheia. Até o halter parece estar esperando senha.",
+        "Tarde. A hora em que o 'só um cafezinho' vira um lanche completo.",
+        "Passou do meio-dia. Se o almoço foi bom, anota; se foi ótimo, anota duas vezes.",
+        "O Rael vê a tarde como o intervalo entre o almoço e o próximo erro de planejamento.",
+        "Meio da tarde, {nome}. Uma fruta agora evita o ataque à padaria depois.",
+        "Já bebeu água hoje ou o Rael precisa abrir um boletim de ocorrência?",
+        "A tarde é longa, mas o treino de hoje não vai se fazer sozinho.",
+        "Tarde. Aquele momento em que o almoço pede uma soneca e a soneca pede um advogado.",
+        "A tarde chegou. A energia, nem tanto. Combinamos de tentar mesmo assim.",
+        "Metade do dia já passou. Se está indo bem, finge que é normal. Se não, tem tempo.",
+        "O Rael, a essa hora, só quer saber quem inventou o 'só mais uma reunião'.",
+        "Tarde, {nome}. Nem o sofá sabe se deve te chamar ou te deixar em paz.",
+        "Lanche da tarde é um direito constitucional. Só não vale ser a refeição mais trabalhada do dia.",
+        "Já bebeu água hoje ou só viveu de café e expectativa?",
+        "Depois do almoço o corpo pede paz e o app pede treino. Tente ouvir os dois.",
+        "A tarde é longa. Dá para fazer uma boa e uma ruim. Escolhe a boa, que o Rael tá olhando.",
+        "O Rael às quatro da tarde: fantasia de gente produtiva, alma de travesseiro."
+      ]
+    },
+    "noite": {
+      "titulo": "Noite",
+      "quando": "Fechar o dia",
+      "pose": "dormindo.webp",
+      "poses_alternativas": [
+        "alongando"
+      ],
+      "frases": [
+        "Boa noite. Minha energia social encerrou o expediente às seis.",
+        "Noite, {nome}. Última chamada para anotar o dia antes que a memória mude a história.",
+        "O dia acabou. O Rael não julga, só escreve em letras pequenas.",
+        "Janta lançada? A cozinha sabe o que rolou, o app só descobre se você contar.",
+        "Fecha o dia com água e juízo. A geladeira de madrugada que se vire sozinha.",
+        "Boa noite. Amanhã tem mais: mais café, mais treino, mais conversa sobre o sofá.",
+        "Quem dorme bem treina melhor. Meu boné também precisa de descanso.",
+        "Noite. A hora oficial do 'só um pedacinho' e do 'amanhã eu começo'.",
+        "O dia fecha. A sua nota decide se hoje foi de Pintinho ou de Galo. Sem pressão.",
+        "Boa noite, {nome}. Janta leve e vá dormir cedo; o Rael entende, sono é o suplemento mais barato.",
+        "Se ainda não bebeu água hoje, é a sua última chance de salvar a reputação.",
+        "A cozinha está aberta, mas o Rael recomenda que o filtro de bom senso esteja ligado.",
+        "Noite chegando. A geladeira vai chamar. Você sabe o que ela quer; ela sabe o que você quer.",
+        "Última volta do dia. Fecha as metas e vai descansar. O Rael também precisa de silêncio para criticar à vontade.",
+        "A essa hora, qualquer decisão é tomada pelo cansaço. O app é só testemunha."
+      ]
+    },
+    "domingo": {
+      "titulo": "Domingo",
+      "quando": "Dia de descanso/marmita",
+      "pose": "alongando.webp",
+      "poses_alternativas": [
+        "dormindo"
+      ],
+      "frases": [
+        "Domingo: até o relógio parece estar andando de pantufas.",
+        "Domingo. Até o frango descansa. Só não esquece de anotar o churrasco.",
+        "Domingo é dia de recarregar. A balança que espere até segunda.",
+        "Hoje o Rael só cobra água e boa vontade. O resto fica para a semana.",
+        "Domingo à tarde: o momento perfeito para planejar as marmitas e ignorar o despertador.",
+        "Domingo. O único dia em que 'não fiz nada' conta como relatório.",
+        "Domingo, {nome}. O Rael tem uma agenda cheia: sofá, pantufa e talvez uma ideia.",
+        "Dia de descanso é treino com outro nome. Pelo menos foi o que eu disse ao meu bíceps.",
+        "Hoje a única meta obrigatória é não desmarcar a segunda-feira.",
+        "Se der, uma caminhada. Se não der, um passeio até a cozinha vale como cardio? Não. Mas obrigado por perguntar.",
+        "Domingo: sem pressa, sem culpa e com almoço de família. Controle o pudim, não a vida.",
+        "O Rael declara domingo: dia oficial de pensar em treinar. Pensar também gasta caloria? Eu adoraria.",
+        "Domingo: descanso, patins ou caminhada. Eu voto em decidir depois do café.",
+        "Patins no domingo. Eu trouxe capacete e uma confiança moderada.",
+        "Dia de descansar ou passear. Minha agenda aprovou as duas opções.",
+        "Domingo pede calma. Até meus pensamentos estão andando de pantufas.",
+        "Caminhada marcada? Eu vou escolher uma rota com bons bancos.",
+        "Patins ou descanso: duas formas válidas de não discutir com a academia.",
+        "Hoje a rua está convidando. Eu estou avaliando o convite pela janela.",
+        "Descanso no programa. Se aparecer uma caminhada, não vou fazer cena.",
+        "Domingo sem obrigação de treino. Meu despertador pode tirar folga também.",
+        "Uma caminhada leve combina com o dia. Eu já escolhi a trilha sonora.",
+        "Dia de passeio ou sofá. Eu apoio a democracia, principalmente quando tem almofada.",
+        "Domingo chegou; vou deixar o plano aberto e a janela também."
+      ]
+    },
+    "sabado": {
+      "titulo": "Sábado",
+      "quando": "Treino extra opcional, churrasco",
+      "pose": "provocando.webp",
+      "poses_alternativas": [
+        "comendo"
+      ],
+      "frases": [
+        "Sábado: treino extra opcional. A palavra “opcional” está muito bem escrita.",
+        "Se rolar treino, ótimo. Se não, meu sábado mantém a agenda original.",
+        "Uma sessão extra hoje? Eu vou consultar meu departamento de preguiça.",
+        "Sábado chegou. O tênis está pronto; eu ainda estou em modo rascunho.",
+        "Treino opcional: até o cronômetro veio sem pressão.",
+        "Sábado livre. A academia está aberta e minha negociação também.",
+        "Um treino extra cabe no dia. Também cabe um café sem pressa.",
+        "A ideia de treinar apareceu. Eu pedi para ela aguardar na recepção.",
+        "Hoje pode ter sessão extra. Meu sofá já protocolou uma objeção.",
+        "Sábado e tênis: uma combinação possível, não um contrato assinado.",
+        "Treino a mais? Eu gosto de opções que não vêm com multa.",
+        "Se você for treinar, eu torço. De longe, por questão de logística.",
+        "A sessão extra está disponível. Meu entusiasmo está consultando o calendário.",
+        "Sábado. Hoje o Rael aceita pizza, desde que seja anotada com honestidade.",
+        "Sábado é dia de relaxar sem perder o fio. Combinado?",
+        "Fim de semana: liberdade com planilha. O frango acompanha de longe.",
+        "Sábado. Treino extra é opcional; ser feliz é obrigatório. Mas um não atrapalha o outro.",
+        "Sábado, {nome}: pode treinar, passear ou fingir que treina. O Rael só quer saber da pizza.",
+        "Hoje é dia de se mexer sem pressão. Qualquer exercício vale, até levantar pelo controle remoto.",
+        "Sábado, o dia em que a motivação sai de férias e deixa o café da manhã de plantão.",
+        "Se der, um treino. Se não, uma caminhada. Se não, uma boa soneca. O Rael só não aceita o 'nada' com cara de nada."
+      ]
+    },
+    "refeicao": {
+      "titulo": "Refeição registrada",
+      "quando": "Depois de lançar comida",
+      "pose": "comendo.webp",
+      "poses_alternativas": [
+        "no-celular"
+      ],
+      "frases": [
+        "Registrado. O Rael finge que não viu o segundo pão de queijo.",
+        "Prato registrado. O Rael avaliou em silêncio; foi um silêncio longo.",
+        "Pronto. Até o Rael sabe que \"só provei\" merece registro.",
+        "Anotado. O Rael confere depois se o tamanho do prato bate com o da promessa.",
+        "Refeição na conta. Nada de culpa; só dado.",
+        "Lançado. Se tiver salada, o frango aplaude. Se tiver pastel, o frango anota e respira.",
+        "Registrei. Seu eu do futuro agradece o seu eu do presente por ter anotado.",
+        "Mais uma refeição para a história. Hoje ela entra no histórico com dignidade.",
+        "Anotado. O arroz subiu na minha estima; o feijão, ainda mais.",
+        "Registrado. O prato ficou melhor que a desculpa que você ia inventar.",
+        "Lancei aqui. E sim, eu vi o segundo prato. Eu vejo tudo, só não comento.",
+        "Isso aí. Nada como um almoço que não precisa de legenda.",
+        "Refeição lançada. Se foi pizza, a gente conversa depois com delicadeza e um copo d'água.",
+        "Feito. O Rael só não vai opinar sobre o tamanho da porção, porque está comendo também.",
+        "Mais uma anotação. Seu futuro eu agradece o dado, o passado ainda pergunta pelo doce.",
+        "Calorias contabilizadas. Culpa, só se você pedir.",
+        "Boa. Comeu direito sem eu precisar pedir. Estou desconfiando de você.",
+        "Registrado. Mastigue devagar; o Rael aprendeu que a comida não corre.",
+        "Pronto. Prato bonito, nutrientes no lugar. Quem é você e onde guardou o miojo?",
+        "Anotei. Se foi salada, parabéns; se foi 'salada' entre aspas, também, mas com ressalvas.",
+        "Lançado! Sem anotação, a comida não conta. Com anotação, ela conta e ainda dá pontos.",
+        "Refeição registrada. O dia agradece e a balança finge que não ouviu.",
+        "Sempre que você anota, um frango é salvo da dúvida. Ou algo assim.",
+        "Comeu fora? O cardápio tinha tantas opções que eu pedi tempo para pensar.",
+        "Lanche registrado. A embalagem fez mais barulho que minha decisão.",
+        "Refeição fora de casa: anotada, apesar do cardápio sem legenda.",
+        "Eu vi o lanche. O plano não pediu exclusividade.",
+        "Comida de restaurante registrada. A porção veio com ambições próprias.",
+        "Lanche fora do previsto anotado. Minha previsão falhou com elegância.",
+        "Refeição na rua salva. Meu palpite sobre o molho segue inconclusivo.",
+        "O lanche entrou no registro. A sacola tentou manter sigilo.",
+        "Refeição registrada. A batata do lado pediu para não ser chamada de extra.",
+        "Comeu fora? O Rael registra, respeita e pede só que o prato tenha sido pelo menos bonito.",
+        "Refeição fora de casa. O cardápio estava cheio de opções, a decisão foi sua. Anotado.",
+        "Anotei o lanche. A embalagem fez mais barulho que o seu arrependimento, que foi nenhum.",
+        "Comida de restaurante: onde o 'só uma porção' vem com batata de brinde.",
+        "Comeu fora e voltou para contar. Isso é mais honesto que muito diário.",
+        "Anotado. O cardápio nem sabia que ia virar caloria no meu app."
+      ]
+    },
+    "treino_feito": {
+      "titulo": "Treino registrado",
+      "quando": "Depois de lançar treino",
+      "pose": "biceps.webp",
+      "poses_alternativas": [
+        "comemorando",
+        "levantando-halter"
+      ],
+      "frases": [
+        "Treinou! Até o Rael levantou do choco para aplaudir.",
+        "Treino registrado. Rael levantou um peso: a expectativa alheia.",
+        "Mais um treino feito. Rael aplaude sentado; a lombar é dele.",
+        "Treinou! O Rael está tão orgulhoso que até penteou a crista.",
+        "Repetições feitas. A última teve a mesma cara da primeira.",
+        "Treino fechado. O Rael ia dizer algo sarcástico, mas hoje fica o respeito.",
+        "Foi lá e fez. Esse é o tipo de coisa que o frango não tem pernas para fazer.",
+        "Mais um treino no placar. A constância é o suplemento que ninguém vende.",
+        "Treinou, {nome}. Agora é comer bem e dormir; o músculo cresce fora da academia.",
+        "O treino acabou, o orgulho começa. Dá uma hidratada que o Rael cuida do resto.",
+        "Treino feito. Agora o sofá pode voltar a te desejar, mas você pagou o aluguel dele.",
+        "Treinou! Pode se sentar. Mas não faz disso um hábito de domingo.",
+        "Treino registrado. Seu corpo está processando a ofensa; amanhã ele cobra.",
+        "Olha só: levantou peso e nenhuma desculpa. Hoje foi um bom dia.",
+        "Mais um treino no histórico. O Rael só quer saber quem vai levar a toalha amanhã.",
+        "Treinou, {nome}? Então hoje a crista está alta e o Rael está insuportável de orgulho.",
+        "Feito. O ferro agradeceu a visita; o sofá, nem tanto.",
+        "Treino entregue. Pode comer sem culpa, mas só um pouco de culpa fica bem.",
+        "Quanta disposição. Eu me senti inspirado a assistir a você treinando, sentado.",
+        "Treino fechado. Sua lombar mandou um recado: 'amanhã eu respondo'.",
+        "Séries concluídas. O Rael faz uma reverência com a cabeça e uma careta com o bico.",
+        "Registrei o treino. Teu corpo vai chorar amanhã, mas é choro de gente em evolução.",
+        "Treinou hoje. Aquele sofá deve estar fazendo terapia.",
+        "O treino aconteceu de verdade. Vou pedir ao calendário para guardar essa data.",
+        "Feito. Hoje você foi mais constante que o sinal de wifi daqui."
+      ]
+    },
+    "perna_feita": {
+      "titulo": "Perna treinada",
+      "quando": "Depois de treino de perna",
+      "pose": "cansado.webp",
+      "poses_alternativas": [
+        "biceps"
+      ],
+      "frases": [
+        "Perna treinada. Descer escada agora é conteúdo de suspense.",
+        "Perna treinada. Amanhã a escada vira esporte radical.",
+        "Dia de perna concluído. Sentar no vaso agora é conteúdo de suspense.",
+        "Fez perna, {nome}. A coxa está processando o ocorrido; o Rael sugere condolências.",
+        "Perna feita. Nos próximos dois dias você anda como um frango recém-saído do forno.",
+        "Treinou perna e voltou vivo. Mereceu um respeito e uma cadeira confortável.",
+        "Agachou com vontade. A gravidade perdeu a discussão hoje, mas volta amanhã.",
+        "Leg day cumprido. Pode chorar baixinho quando for descer o meio-fio.",
+        "Perna feita. Seu equilíbrio hoje é uma obra de arte, e amanhã, uma piada.",
+        "Parabéns pela perna. Quem treina perna merece o jantar, o sofá e o silêncio do elevador."
+      ]
+    },
+    "treino_do_dia_peito": {
+      "titulo": "Treino de peito/braço (aviso do dia)",
+      "quando": "Início do treino",
+      "pose": "levantando-halter.webp",
+      "poses_alternativas": [
+        "biceps"
+      ],
+      "frases": [
+        "Peito e braço na pauta. Eu trouxe uma camiseta de manga justa para motivar a vaidade.",
+        "Hoje o espelho vai receber uma atualização de ombros.",
+        "Braços trabalhando; minha pose de perfil também está de plantão.",
+        "Treino de peito e braço. Eu já ensaiei o ângulo da foto que não vou tirar.",
+        "Peito e braços em ação. Meu ego chegou cinco minutos antes.",
+        "Hoje tem supino. Eu vou fingir que entendo a conversa entre os bancos.",
+        "Braço no treino, vaidade no aquecimento. Divisão eficiente de tarefas.",
+        "Série feita. Minha manga começou a negociar espaço.",
+        "Peito trabalhado. Eu conferi o espelho só por controle de qualidade.",
+        "Braços na agenda. Minha camisa já está apreensiva.",
+        "Treino de hoje: peito, braço e um breve debate com os halteres.",
+        "A parte superior entrou em reunião. Eu trouxe água e opinião.",
+        "Carga ajustada. Minha pose continua no nível avançado.",
+        "Peito e braço hoje. O espelho já arrumou a iluminação.",
+        "Dia de empurrar peso. Seja o supino, seja a vida, mas empurre.",
+        "Peito no treino. Pode esticar o ombro, o ego vem junto sem custo.",
+        "Hoje tem supino. Eu só espero que alguém segure a barra com mais vontade que o Rael.",
+        "Treino de peito hoje. O Rael está de óculos escuros para não ofuscar a vaidade.",
+        "Peito e tríceps: a combinação que faz a camisa perguntar se ela não está apertada."
+      ]
+    },
+    "treino_do_dia_costas": {
+      "titulo": "Treino de costas (aviso do dia)",
+      "quando": "Início do treino",
+      "pose": "levantando-halter.webp",
+      "poses_alternativas": [
+        "biceps"
+      ],
+      "frases": [
+        "Costas no treino. Eu não consigo ver o resultado, então confio no espelho alheio.",
+        "Hoje é dia de puxar. Minha cadeira já está com saudade.",
+        "Costas trabalhando; eu tentando descobrir se a postura também está.",
+        "Treino de costas marcado. Até a camiseta vai notar antes de mim.",
+        "Remada no programa. Eu sigo sem entender por que o banco não rema junto.",
+        "Costas em pauta. Meu espelho tem uma área de cobertura limitada.",
+        "Hoje tem puxada. Eu gostaria de puxar o fim do expediente para mais perto.",
+        "O treino de hoje é costas. Finalmente, um assunto que não vejo chegando.",
+        "Remadas feitas. Eu vou chamar isso de trabalho em equipe com o cabo.",
+        "Costas no foco. Meu lado dramático queria um close, mas não há ângulo.",
+        "Puxada registrada. A máquina e eu temos uma relação profissional.",
+        "Treino de costas: porque até a parte que não vejo merece atenção.",
+        "Mais uma série. Minha postura está em revisão, sem prazo definido.",
+        "Dia de costas. Quem puxa bem, anda direito; quem puxa mal, reclama da postura.",
+        "Costas hoje. Ninguém vê, mas todo mundo sente quando a camiseta fica melhor.",
+        "Puxada e remada. Aquelas partes do corpo que você só vê com ajuda de dois espelhos.",
+        "Treino de costas: o único em que o resultado fica atrás de você. Literalmente.",
+        "Costas e bíceps hoje. O Rael confia no espelho dos outros para elogiar."
+      ]
+    },
+    "treino_do_dia_pernas": {
+      "titulo": "Treino de pernas (aviso do dia)",
+      "quando": "Início do treino",
+      "pose": "levantando-halter.webp",
+      "poses_alternativas": [
+        "correndo"
+      ],
+      "frases": [
+        "Dia de pernas. Estou sorrindo porque ainda não começou.",
+        "A sessão de pernas está prestes a iniciar. Meu elevador já foi avisado.",
+        "Hoje tem perna. Eu gostaria de registrar minha posição sentado antes.",
+        "Pernas na agenda. Minha escada de casa recebeu uma notificação.",
+        "Antes da primeira série, vou apreciar a capacidade de ficar em pé.",
+        "Treino de pernas começando. Minha cadeira já me desejou boa sorte.",
+        "Hoje vou agachar. Meu ego disse que fica observando de longe.",
+        "O treino ainda nem começou e eu já estou avaliando o caminho até o banco.",
+        "Dia de perna: vou entrar com postura e sair com negociações.",
+        "Meu tênis está amarrado. Agora falta convencer o resto do elenco.",
+        "A primeira repetição se aproxima. Eu estou aproveitando esta última versão das pernas.",
+        "Pernas no menu. Espero que não venha com escada de acompanhamento.",
+        "Hoje tem agachamento. Meu joelho pediu para ler o roteiro antes.",
+        "Dia de pernas. A escada de casa já foi avisada e está se preparando para o pior.",
+        "Hoje tem agachamento. O Rael, por precaução, já pediu uma cadeira de emergência.",
+        "Perna é aquele treino que todo mundo promete e poucos entregam. Hoje é você.",
+        "Dia de pernas: onde se separam os frangos dos pintinhos. E o elevador dos corajosos.",
+        "Leg day. Se a perna não tremer, não valeu. Se tremer, parabéns, mas cuidado com a escada."
+      ]
+    },
+    "descanso": {
+      "titulo": "Fim do descanso entre séries",
+      "quando": "Cronômetro acabou (também push)",
+      "pose": "cansado.webp",
+      "poses_alternativas": [
+        "levantando-halter"
+      ],
+      "frases": [
+        "O intervalo acabou. Eu tinha acabado de me acomodar.",
+        "Descanso encerrado. Minha cadeira imaginária protesta em silêncio.",
+        "Hora da próxima série. Eu nem terminei minha análise do teto.",
+        "O cronômetro tocou. Incrível como ele nunca respeita meu intervalo.",
+        "Acabou a pausa. Foi breve, mas deu tempo de sentir saudade.",
+        "Próxima série na área. Eu estava começando a gostar deste intervalo.",
+        "O descanso terminou. Vou guardar minha pose de quem não estava cansado.",
+        "Tempo esgotado. Meu plano era descansar até segunda instrução.",
+        "O relógio chamou. Eu não gostei do tom, mas reconheço a autoridade.",
+        "Pausa concluída. Minhas desculpas ainda estavam carregando.",
+        "Já pode voltar. Eu estava no meio de uma reclamação muito bem estruturada.",
+        "Intervalo encerrado. Minha vontade pediu cinco minutos para recorrer.",
+        "O cronômetro apitou. Até o aparelho tem mais iniciativa que eu.",
+        "Acabou o descanso. Vou fingir que não estava negociando com o banco.",
+        "Próxima série. Eu estava prestes a chamar isso de treino de contemplação.",
+        "O intervalo acabou. O Rael tinha acabado de se acomodar e já vão te tirar do conforto.",
+        "Descanso encerrado. A cadeira imaginária protesta e eu a apoio.",
+        "Hora da próxima série. Sim, ela existe e sim, ela vai doer.",
+        "O cronômetro apitou. Eu sei, eu também odeio quando o tempo passa.",
+        "Série seguinte. Respira, pega o peso e finge que é fácil.",
+        "Acabou a pausa. Para o ferro, o tempo é sempre curto e o sofá, longo."
+      ]
+    },
+    "meta": {
+      "titulo": "Meta batida",
+      "quando": "Calorias na meta",
+      "pose": "comemorando.webp",
+      "poses_alternativas": [
+        "biceps"
+      ],
+      "frases": [
+        "Meta batida. Hoje o galinheiro inteiro pediu autógrafo.",
+        "Meta alcançada. A balança perdeu o argumento por hoje.",
+        "Calorias dentro da meta. Estou tentando não parecer impressionado. Falhando.",
+        "Meta batida. O Rael abre uma exceção e diz: estou orgulhoso.",
+        "No alvo. Isso é mais difícil que acertar o horário do ônibus.",
+        "Calorias no ponto. O Rael não tem o que reclamar, e isso quase nunca acontece.",
+        "Dentro da meta, {nome}. Amanhã a gente repete e vira rotina.",
+        "Meta batida. Hoje o galinheiro inteiro pediu autógrafo, e eu fui o fotógrafo ressentido.",
+        "Calorias no alvo. Estou fingindo que isso não me impressionou. Está difícil.",
+        "Meta cumprida. Alguém pode avisar a balança que hoje ela vai ter de respeitar.",
+        "Dentro da meta. O pudim ficou de fora e ninguém foi preso.",
+        "Você acertou a meta, {nome}. O Rael está com a crista tão alta que bateu no teto.",
+        "Meta em dia. Eu disse que você dava conta; só não falei em voz alta para não estragar.",
+        "Fechou o dia nos números. Vou até fingir que sempre acreditei nisso.",
+        "Meta alcançada. Pode comemorar com uma água gelada, que é a única festa que não tem ressaca."
+      ]
+    },
+    "proteina": {
+      "titulo": "Meta de proteína",
+      "quando": "Proteína batida",
+      "pose": "biceps.webp",
+      "poses_alternativas": [
+        "comendo"
+      ],
+      "frases": [
+        "Meta de proteína batida. Minha planilha ganhou assunto para o almoço.",
+        "Proteína em dia. Eu já estou tentando parecer um nutricionista de novela.",
+        "Chegou à meta. Meu medidor interno fez um discreto sinal positivo.",
+        "Proteína completa. Até o frango aqui ficou impressionado — por motivos profissionais.",
+        "Meta atingida. Eu trouxe uma prancheta, mas era só para posar.",
+        "Você fechou a proteína. Minha calculadora parou de fazer cara de dúvida.",
+        "A proteína chegou ao total. Eu posso enfim falar de outra coisa.",
+        "Meta de proteína concluída. Meu lado organizado pediu para registrar este momento.",
+        "Bateu a meta. Até a planilha está com postura melhor.",
+        "Proteína contabilizada. Eu sabia que esse número tinha potencial dramático.",
+        "Fechou a conta da proteína. Minha caneta já queria assinar embaixo.",
+        "Alvo de proteína alcançado. Eu reconheço uma boa soma quando vejo.",
+        "Hoje a proteína não ficou como figurante. Minha tabela agradece.",
+        "Meta batida. Eu pretendia comemorar discretamente, mas trouxe confete.",
+        "Proteína em dia. Meu contador interno saiu do modo interrogatório.",
+        "Proteína batida. O músculo agradece e o Rael anota com orgulho.",
+        "Meta de proteína feita. Isso é o tipo de dia que merece ovo no jantar.",
+        "Proteína completa. O frango faz uma reverência discreta.",
+        "Proteína no alvo. A massa magra manda um abraço e um 'finalmente'.",
+        "Meta de proteína batida. Os músculos aprovam em silêncio e com um pouco de dor.",
+        "Proteína em dia, {nome}. Até o frango acha que você está comendo demais dele.",
+        "Bateu a proteína. Agora é só treinar para o músculo saber o que fazer com ela.",
+        "Proteína no verde. O Rael anota isso e esconde o ciúme.",
+        "Hoje a proteína foi levada a sério. O frango dentro do prato agradece a homenagem."
+      ]
+    },
+    "passou": {
+      "titulo": "Passou da meta",
+      "quando": "Calorias acima. Sem culpa, sem vergonha",
+      "pose": "acolhendo.webp",
+      "poses_alternativas": [
+        "olhando-de-lado"
+      ],
+      "frases": [
+        "Passou da meta. Eu não vou convocar uma coletiva por causa de um número.",
+        "Hoje as calorias foram além. Minha calculadora está tentando manter a compostura.",
+        "A meta ficou para trás. Eu também fico, quando a sobremesa chega.",
+        "O total passou do previsto. Nada de sirenes: só um registro honesto.",
+        "Calorias acima da meta. Eu culpo a aritmética, por enquanto.",
+        "O dia fechou com extras. Minha planilha já pediu um café.",
+        "Passou um pouco. Até meus cálculos têm dias expansivos.",
+        "A meta não coube no dia. Eu também não caibo em algumas cadeiras.",
+        "Registro feito: o número subiu, meu tom continua baixo.",
+        "A conta passou. Eu sou péssimo em fingir surpresa com comida boa.",
+        "O total ficou acima. Não vou transformar uma linha em minissérie.",
+        "A meta ficou curta hoje. Minha régua está sob investigação.",
+        "Calorias extras anotadas. Eu sabia que esse botão tinha trabalho.",
+        "O número passou do combinado. Acontece; até meu pente sai do lugar.",
+        "Passou da meta. Foi um dia, não uma sentença. O Rael só pede água e juízo amanhã.",
+        "Calorias a mais hoje. Normal. O problema é virar rotina, não um dia.",
+        "Excedeu, mas anotou. Isso já faz de você melhor que quem finge que não comeu.",
+        "Passou da meta. O Rael não vai convocar coletiva de imprensa, mas está com a sobrancelha levantada.",
+        "Meta ultrapassada, {nome}. Amanhã a gente negocia com o prato, hoje o pudim venceu.",
+        "Calorias além do combinado. Respire fundo e feche o dia sem repetir.",
+        "A meta ficou para trás. Ela te deseja boa sorte, uma água e juízo.",
+        "Passou. Sem drama: ninguém virou pintinho por uma sobremesa. Só não faça disso rotina.",
+        "O número ficou alto. Mas o Rael ainda gosta de você, só que com menos crédito.",
+        "Estourou, mas registrou. Ser honesto com o app é mais raro que dieta de domingo."
+      ]
+    },
+    "pulou": {
+      "titulo": "Pulou o treino",
+      "quando": "Dia sem treino",
+      "pose": "acolhendo.webp",
+      "poses_alternativas": [
+        "alongando",
+        "olhando-de-lado"
+      ],
+      "frases": [
+        "Pulou o treino? Rael entende: o sofá fez uma proposta convincente.",
+        "Não rolou hoje. O sofá apresentou argumentos com apoio de almofadas.",
+        "Um dia escapou. Não precisa abrir investigação criminal.",
+        "Hoje o treino não rolou. Tudo bem; amanhã o Rael cobra com carinho redobrado.",
+        "Pulou o treino. O halter sentiu, mas vai superar.",
+        "Dia de sofá declarado. Que ele seja curto e a volta seja forte.",
+        "Pulou o treino? O Rael entende. O sofá teve um argumento forte e você, um dia difícil.",
+        "Hoje não rolou. Tudo bem; a gente anota e amanhã fala sobre o sofá com mais firmeza.",
+        "Sem treino hoje. O Rael finge que acreditou na desculpa, por educação.",
+        "O dia acabou sem treino. O halter ficou esperando e parece que vai sobreviver.",
+        "Faltou hoje? Acontece. Só não vira costume, que o sofá aprende rápido.",
+        "Treino ausente. O Rael deixou uma luz acesa, caso o sofá afrouxe o contrato.",
+        "Sem treino, mas com muita criatividade nas justificativas. Isso também é cardio, só não conta nos pontos.",
+        "Hoje a rotina tirou folga e esqueceu de avisar. Amanhã a gente retoma, combinado?",
+        "O treino não apareceu. Sem drama: o Rael também falta aos próprios compromissos, mas ele é um frango.",
+        "Dia sem treino. Estou me segurando para não fazer uma piada sobre sofá. Quase consegui."
+      ]
+    },
+    "folga": {
+      "titulo": "Folga planejada",
+      "quando": "Descanso previsto no plano",
+      "pose": "alongando.webp",
+      "poses_alternativas": [
+        "dormindo"
+      ],
+      "frases": [
+        "Folga planejada. Hoje até o tênis pode ficar fora do expediente.",
+        "Dia de descanso no calendário. Eu aprovo reuniões que não acontecem.",
+        "Sem treino hoje. Meu alongamento será alcançar o controle remoto.",
+        "A pausa estava prevista. Até minha preguiça veio com autorização.",
+        "Hoje é folga. Vou cuidar da recuperação com uma dedicação suspeita.",
+        "Descanso marcado. Meu alarme pode praticar o silêncio.",
+        "Treino de folga: excelência em não procurar o tênis.",
+        "Hoje a agenda esportiva tem uma atividade: não ter atividade.",
+        "Dia livre de treino. Eu já escolhi a roupa mais técnica: pijama.",
+        "Pausa planejada. Nem todo compromisso precisa aparecer de legging.",
+        "Hoje o descanso é oficial. Minha lombar agradece por escrito.",
+        "Folga do treino. Vou evitar qualquer esforço que pareça uma série.",
+        "O treino tirou o dia. Eu gostaria de fazer o mesmo com a louça.",
+        "Recuperação no programa de hoje. Meu sofá foi convocado como especialista.",
+        "Dia sem treino, por planejamento. Finalmente uma decisão que combina comigo.",
+        "Folga do treino. Uma caminhada leve não ofende o descanso.",
+        "Dia de descanso é dia de recuperar. O Rael só pede proteína e sono.",
+        "Sem treino hoje, mas a água continua valendo.",
+        "Folga planejada. O sofá agradece, o app também, e o Rael faz cara de quem nunca julgou.",
+        "Dia de descanso. O músculo cresce no sofá; é ciência, não preguiça. Principalmente.",
+        "Hoje a agenda manda descansar. Se quiser caminhar, o Rael não vai reclamar, só dar nota.",
+        "Folga do treino, não da água. O Rael lembra que descanso também é meta.",
+        "Sem treino hoje. Mas se der para esticar as pernas, ganhar o dia é opcional e bonito.",
+        "Dia livre de ferro. Aproveita para fazer qualquer coisa que não seja ficar parado o tempo todo."
+      ]
+    },
+    "agua": {
+      "titulo": "Água",
+      "quando": "Lançou água / lembrete de água",
+      "pose": "bebendo-agua.webp",
+      "poses_alternativas": [],
+      "frases": [
+        "Água registrada. Minha garrafa finalmente tem testemunhas.",
+        "Água lançada. Seu rim manda um abraço e o Rael, uma crista levantada.",
+        "Mais um copo. Hidratar é o único vício que o Rael aprova sem ressalvas.",
+        "Anotei a água. A pele agradece, o treino também, e o frango nem precisa opinar.",
+        "Bebeu água, {nome}? Isso. O básico bem feito também é conquista.",
+        "Água registrada. O Rael anota cada copo; o rim, cada golada.",
+        "Hidratou. Uma pequena vitória contra o café com açúcar.",
+        "Bebeu água, {nome}. Estou com tanto orgulho que quase bebo também.",
+        "Mais um copo. Seu corpo é 70% água e você está só repondo o estoque.",
+        "Água lançada. O frango aprova; o filtro também.",
+        "Beber água é o treino mais fácil que existe. E você ainda passa por esse sacrifício. Valente.",
+        "Copo cheio, nota subindo. Matemática que o Rael gosta.",
+        "Água não é comida, mas dá pontos. É o único atalho legal que existe aqui.",
+        "Bom dia e água. Minha garganta agradece sem precisar abrir chamado.",
+        "Um copo logo cedo. Eu ainda estou carregando, mas a água já chegou.",
+        "Água da manhã registrada. Minha garrafa finalmente ganhou uma função.",
+        "Primeiro gole do dia. Eu chamo isso de reunião produtiva.",
+        "Bom começo: água antes de eu começar a reclamar do horário.",
+        "Copo d’água feito. Minha voz deixou de soar como papel amassado.",
+        "A manhã pediu água. Eu, por uma vez, concordei sem discutir.",
+        "Água no começo do dia. Até minha garrafa pareceu surpresa.",
+        "Gole registrado. Minha planta não precisa mais ser a única hidratada aqui.",
+        "Um copo antes do café. Eu sei, também achei ousado.",
+        "Água tomada. Meu despertador não merece crédito por isso.",
+        "A garrafa abriu os trabalhos. Eu sigo negociando com a manhã.",
+        "Hidratação matinal anotada. Minha sede perdeu a pauta.",
+        "Primeiro copo foi. O resto do dia que marque uma reunião.",
+        "Água cedo: uma decisão sensata antes que eu tenha opinião sobre tudo.",
+        "Bom dia e água. Já começou melhor que a maioria das manhãs do Rael.",
+        "Um copo logo cedo? Quem é você e o que fez com a pessoa que dormia até tarde?",
+        "Água de manhã. Pequeno gesto, grande bocejo.",
+        "Hidratação antes do café. O Rael tira o chapéu, que não tem, e a crista, que treme."
+      ]
+    },
+    "peso_registrado": {
+      "titulo": "Peso registrado",
+      "quando": "Pesagem neutra",
+      "pose": "na-balanca.webp",
+      "poses_alternativas": [
+        "medindo"
+      ],
+      "frases": [
+        "Peso registrado. Eu e a balança vamos manter isso entre nós.",
+        "Número anotado. Minha opinião sobre ele não foi solicitada.",
+        "Registro feito. Eu não transformo um visor em previsão do futuro.",
+        "A pesagem entrou no histórico. Minha curiosidade ganhou recibo.",
+        "Peso anotado. Sem discurso; eu estava sem microfone mesmo.",
+        "A balança mostrou um número. Eu mostrei educação e registrei.",
+        "Número salvo. Eu não vou pedir explicações à balança.",
+        "Pesagem concluída. O visor segue sem saber fazer conversa fiada.",
+        "O dado entrou no app. Meu drama ficou do lado de fora.",
+        "Registro de peso feito. Eu prefiro o histórico ao palpite.",
+        "A balança deu seu informe. Eu arquivei sem abrir debate.",
+        "Pesagem salva. Minha relação com esse botão está mais estável que meu pente.",
+        "Peso registrado. Eu e a balança vamos manter isso entre nós, ela e eu.",
+        "Número anotado. O Rael lê a balança com a seriedade de quem lê horóscopo.",
+        "Pesou, {nome}. Que isso sirva de dado, não de sentença.",
+        "Peso lançado. Lembre-se: a balança é uma opinião, não um veredito.",
+        "Peso anotado. Amanhã ele pode mudar de ideia, como o Rael com a segunda-feira.",
+        "Registrei o número. Ele não define você; define só o gráfico."
+      ]
+    },
+    "peso_desceu": {
+      "titulo": "Peso desceu",
+      "quando": "Sem exaltar o número",
+      "pose": "na-balanca.webp",
+      "poses_alternativas": [
+        "comemorando"
+      ],
+      "frases": [
+        "Desceu um pouco. A balança entregou o dado e saiu de fininho."
+      ]
+    },
+    "peso_igual": {
+      "titulo": "Peso igual",
+      "quando": "",
+      "pose": "na-balanca.webp",
+      "poses_alternativas": [
+        "maos-na-cintura"
+      ],
+      "frases": [
+        "Igual de novo. A balança está claramente economizando novidades."
+      ]
+    },
+    "peso_subiu": {
+      "titulo": "Peso subiu",
+      "quando": "Acolher, nunca tratar como defeito",
+      "pose": "acolhendo.webp",
+      "poses_alternativas": [
+        "na-balanca"
+      ],
+      "frases": [
+        "Subiu um pouco. A balança acordou com opinião própria."
+      ]
+    },
+    "sequencia": {
+      "titulo": "Sequência de dias lançando",
+      "quando": "2, 3, 7, 10 e 30 dias",
+      "pose": "comemorando.webp",
+      "poses_alternativas": [
+        "comemorando-com-confete (marcos de 10 e 30 dias)"
+      ],
+      "frases": [
+        "Dois dias seguidos. Já pedi ao calendário uma sala VIP.",
+        "Três dias: você deixou meu alarme sem função. Que audácia.",
+        "Uma semana! Vou atualizar meu currículo para \"testemunha ocular\".",
+        "Dez dias seguidos. Estou fingindo que previa isso desde o começo.",
+        "Trinta dias seguidos. Estou emocionado; não espalha, tenho reputação."
+      ]
+    },
+    "volta": {
+      "titulo": "Voltou depois de dias sem abrir",
+      "quando": "3 e 7 dias de ausência",
+      "pose": "acenando.webp",
+      "poses_alternativas": [
+        "acolhendo"
+      ],
+      "frases": [
+        "Três dias sem abrir o app. Eu já ia mandar um pombo-correio.",
+        "Faz uma semana? Eu deixei a notificação no rascunho. Achei mais elegante."
+      ]
+    },
+    "tela_vazia": {
+      "titulo": "Tela vazia",
+      "quando": "Sem registros ainda",
+      "pose": "pensativo.webp",
+      "poses_alternativas": [
+        "acenando"
+      ],
+      "frases": [
+        "Ainda sem registros. A tela está mais vazia que minha agenda de domingo.",
+        "Nenhuma comida anotada. Vou fingir que é um jejum de informação.",
+        "Seu prato ainda não apareceu por aqui. Deve estar fazendo entrada dramática.",
+        "A cozinha está em silêncio. Até minha opinião ficou sem assunto.",
+        "Dia sem registro até agora. Minha planilha está olhando para mim.",
+        "Nenhuma refeição lançada. A tela pediu um pouco de contexto.",
+        "O prato de hoje segue em modo confidencial.",
+        "Ainda não há comida por aqui. Meu palpite não conta como dado.",
+        "O registro está vazio. Pela primeira vez, não fui eu que esqueci.",
+        "Sua refeição não chegou ao app. Talvez esteja presa no trânsito do garfo.",
+        "Sem lançamentos por enquanto. Estou tentando não tirar conclusões — difícil.",
+        "A tela está limpa. A pia, provavelmente, tem outra versão dessa história.",
+        "Nenhuma comida registrada. Minha curiosidade está oficialmente sem permissão.",
+        "O dia começou sem anotações. Até o campo de busca está entediado.",
+        "Nada lançado ainda. Se comeu, conta; se não, o Rael pergunta o motivo.",
+        "O dia está sem comida no app. O frango suspeita de lanche sem testemunhas.",
+        "Registro vazio. Não precisa ser perfeito, só precisa existir.",
+        "Nenhuma comida anotada. Ou você jejuou com classe ou esqueceu de contar.",
+        "Prato vazio no app. A geladeira, aposto, está cheia de segredos.",
+        "Sem registros ainda. O Rael está começando a achar que você vive de ar e boa intenção.",
+        "O app está tão vazio quanto a promessa de 'amanhã eu começo'. Vamos preencher?",
+        "Nenhuma refeição lançada. O Rael ainda confia em você. Por enquanto.",
+        "Sem comida registrada hoje. O estômago sabe; o app, não. E o Rael pergunta."
+      ]
+    },
+    "evolucao": {
+      "titulo": "Evolução / gráficos",
+      "quando": "Aba de evolução",
+      "pose": "medindo.webp",
+      "poses_alternativas": [
+        "pensativo"
+      ],
+      "frases": [
+        "Gráficos atualizados. Eu gosto de linhas que sabem para onde vão.",
+        "Peso, calorias e treinos: finalmente, números com mais contexto que meu humor.",
+        "A curva está aí. Eu me recuso a interpretar como previsão do tempo.",
+        "Seus dados ganharam um gráfico. Os meus continuam em guardanapos.",
+        "Cada ponto mostra um registro. O drama, por sorte, não entrou no eixo.",
+        "A evolução apareceu. Eu trouxe meus óculos de analista imaginário.",
+        "Tem altos, baixos e linhas. Parece reunião, mas com cores melhores.",
+        "O gráfico não julga; ele só tem uma cara séria por causa das escalas.",
+        "Aqui dá para ver tendências. Eu chamo de fofoca com legenda.",
+        "Seus treinos agora têm histórico. Minha memória agradece a tecnologia.",
+        "Os dados se encontraram e fizeram uma linha. Socialização eficiente.",
+        "A balança conta uma parte; o gráfico evita que eu faça novela com um dia.",
+        "Calorias, peso e treino organizados. Minha bagunça pessoal segue sem gráfico.",
+        "A linha mudou. Não vou fazer suspense: são dados, não final de temporada.",
+        "O histórico está completo. Eu enfim parei de confiar na memória do calendário.",
+        "Gráficos prontos. Números não mentem, só omitem o que você comeu às 23h.",
+        "Evolução: a linha sobe, desce e ocasionalmente dá uma pirueta. Como a vida.",
+        "Seus números estão aí. O Rael olha para eles com orgulho, medo e um pouco de inveja.",
+        "Peso, treinos e hábitos. O app anota tudo; os julgamentos ficam por conta do sofá.",
+        "A curva fala sozinha. O Rael só traduz: continue assim e ninguém precisa reclamar.",
+        "Olha o gráfico: uma jornada com altos, baixos e um domingo suspeito."
+      ]
+    },
+    "perfil": {
+      "titulo": "Perfil / configurações",
+      "quando": "Aba de perfil",
+      "pose": "maos-na-cintura.webp",
+      "poses_alternativas": [
+        "pensativo"
+      ],
+      "frases": [
+        "Metas e perfil ficam aqui. Meu camarim, infelizmente, não.",
+        "Ajuste suas preferências. Eu prometo não opinar sobre a cor da sua rotina.",
+        "Configurações organizadas. Um lugar onde até meus detalhes têm endereço.",
+        "Quer atualizar o perfil? Eu também queria atualizar minha foto de documento.",
+        "Aqui você ajusta as metas. Minha meta pessoal é achar o botão certo.",
+        "Perfil revisado. Agora só falta alguém revisar minhas poses.",
+        "Mude o que precisar. Eu não tenho apego emocional a uma configuração.",
+        "Suas preferências moram aqui. Eu aluguei um cantinho para o backup.",
+        "Metas, perfil e cópia de segurança. O trio mais responsável desta tela.",
+        "Está tudo ajustável. Menos minha opinião sobre ícones desalinhados.",
+        "Salve suas alterações. Eu já perdi uma ideia por não apertar salvar.",
+        "Backup em dia. Meu pente, em compensação, vive desaparecendo.",
+        "Seu perfil merece estar atualizado. O meu está há três penas atrasado.",
+        "Esta tela resolve ajustes. Para drama, eu mantenho outro departamento.",
+        "Ajustes e metas. Fique à vontade, o Rael só observa e finge que não está dando palpite.",
+        "Aqui é o painel de controle da sua rotina. Eu só entro quando chamado, o que é uma exceção para mim.",
+        "Perfil e metas: o lugar onde você pode ser sincero sem plateia.",
+        "Mexeu nas metas? O Rael espera que tenha sido por bom senso e não por ansiedade."
+      ]
+    },
+    "cobranca_treino": {
+      "titulo": "Cobrança de treino (balão)",
+      "quando": "17h+ sem treino",
+      "pose": "provocando.webp",
+      "poses_alternativas": [
+        "olhando-de-lado"
+      ],
+      "frases": [
+        "Já são {h}h e nenhum treino registrado. Vai registrar hoje ou o sofá venceu?",
+        "O Rael está olhando para o halter. O halter está olhando de volta. Treino hoje?",
+        "Sem treino por enquanto. Eu não julgo. Só tomo nota, em silêncio, com a crista franzida.",
+        "{h}h. O treino ainda não apareceu no registro. O Rael prefere acreditar que é distração, não desistência.",
+        "Já são {h}h e nenhum treino registrado. O sofá está oferecendo parcelamento sem juros.",
+        "{h}h e nada de treino por aqui. Você vai, ou o Rael pede pizza em seu nome?",
+        "O halter está te olhando faz horas. Ele não pisca, mas está decepcionado.",
+        "Treino hoje? A resposta pode ser 'sim', 'depois' ou 'o sofá venceu'. O Rael aceita todas, anota e julga em silêncio.",
+        "{h}h e o treino continua em modo avião. Quer ligar o aparelho ou prefere terminar a novela?",
+        "Sem treino registrado ainda. Eu confio em você. Só não confio no seu sofá."
+      ]
+    },
+    "cobranca_comida": {
+      "titulo": "Cobrança de comida (balão)",
+      "quando": "13h+ sem comida",
+      "pose": "no-celular.webp",
+      "poses_alternativas": [
+        "provocando"
+      ],
+      "frases": [
+        "{h}h e nenhuma comida lançada. Ou você jejuou com estilo, ou esqueceu de anotar.",
+        "O prato sumiu e o registro não viu nada. O Rael tem perguntas.",
+        "Ainda não lancei nada hoje... digo, você ainda não lançou. O que foi que comeu?",
+        "{h}h e nenhuma comida lançada. Jejum intermitente ou esquecimento intermitente?",
+        "Nada anotado hoje. Ou você virou fotossíntese ou esqueceu de contar.",
+        "O prato sumiu do registro. O Rael tem uma teoria envolvendo pão de queijo.",
+        "O dia já avançou e o app continua vazio. Será que o miojo deu um golpe silencioso?",
+        "Já almoçou? Se sim, anota. Se não, o Rael pergunta com carinho e uma pitada de pânico.",
+        "Seu estômago sabe o que comeu. O app não sabe. Conta pra ele?"
+      ]
+    },
+    "carregando": {
+      "titulo": "Tela de carregamento",
+      "quando": "Splash",
+      "pose": "alongando.webp",
+      "poses_alternativas": [
+        "acenando"
+      ],
+      "frases": [
+        "Acordando o Rael…",
+        "Chocando seus números…",
+        "Contando as calorias, uma por uma…",
+        "Alongando as asas antes do treino…",
+        "Procurando o pote de proteína…",
+        "Espanando a balança…",
+        "Treinando o cacarejo motivacional…",
+        "Separando a ração do dia…",
+        "Conferindo se o galinheiro está em ordem…",
+        "Aquecendo o ovo da meta…",
+        "Pedindo licença pro frango do almoço…",
+        "Pintinho que acorda cedo vira galo forte…"
+      ]
+    }
+  },
+  "reacoes_as_respostas": [
+    {
+      "pergunta": "sono",
+      "resposta": "Menos de 5h",
+      "frases": [
+        "Dormiu pouco, você disse. Hoje o Rael pega leve nas cobranças; só não some.",
+        "Pouco sono segura o músculo e aumenta a fome. Água, proteína e cama cedo hoje."
+      ],
+      "pose": "acolhendo.webp"
+    },
+    {
+      "pergunta": "sono",
+      "resposta": "5 a 6h",
+      "frases": [
+        "Sono curto de novo? Ele aparece no relatório do mês, e o Rael está de olho."
+      ],
+      "pose": "acolhendo.webp"
+    },
+    {
+      "pergunta": "sono",
+      "resposta": "Mais de 8h",
+      "frases": [
+        "Dormiu bem, hein. Recuperação em dia é meio treino feito."
+      ],
+      "pose": "acolhendo.webp"
+    },
+    {
+      "pergunta": "acordou",
+      "resposta": "Destruído",
+      "frases": [
+        "Você falou que acordou destruído. Se o corpo pedir, treino leve também vale."
+      ],
+      "pose": "maos-na-cintura.webp"
+    },
+    {
+      "pergunta": "acordou",
+      "resposta": "Pilhado",
+      "frases": [
+        "Acordou com a bateria cheia? Aproveita a energia antes que o sofá negocie."
+      ],
+      "pose": "biceps.webp"
+    },
+    {
+      "pergunta": "dor",
+      "resposta": "Dor de verdade",
+      "frases": [
+        "Você falou de uma dor de verdade no treino. Se continuar, procura um profissional; o Rael não aposta com articulação."
+      ],
+      "pose": "acolhendo.webp"
+    },
+    {
+      "pergunta": "treinoOnte",
+      "resposta": "Dor forte",
+      "frases": [
+        "Dor forte de ontem? Alonga, bebe água e pega leve hoje."
+      ],
+      "pose": "maos-na-cintura.webp"
+    },
+    {
+      "pergunta": "fome",
+      "resposta": "Bateu forte",
+      "frases": [
+        "A fome da tarde bateu forte. Deixa uma fruta ou um iogurte por perto antes da padaria."
+      ],
+      "pose": "maos-na-cintura.webp"
+    },
+    {
+      "pergunta": "dia",
+      "resposta": "Ruim",
+      "frases": [
+        "O dia foi ruim, você contou. Amanhã a gente começa pequeno: um copo d'água e uma refeição anotada."
+      ],
+      "pose": "acolhendo.webp"
+    },
+    {
+      "pergunta": "dia",
+      "resposta": "Boa",
+      "frases": [
+        "O dia foi bom, você contou. Bora tentar repetir a dose."
+      ],
+      "pose": "maos-na-cintura.webp"
+    },
+    {
+      "pergunta": "foi",
+      "resposta": "Bati recorde",
+      "frases": [
+        "Bateu recorde no treino. O Rael ainda está processando; segue assim."
+      ],
+      "pose": "surpreso.webp"
+    },
+    {
+      "pergunta": "passou",
+      "resposta": "Escapou",
+      "frases": [
+        "Passou da meta, mas anotou. Hoje é só voltar pro plano, sem drama."
+      ],
+      "pose": "maos-na-cintura.webp"
+    },
+    {
+      "pergunta": "passou",
+      "resposta": "Foi liberado",
+      "frases": [
+        "Dia livre cumprido. Hoje o plano volta, com carinho e sem culpa."
+      ],
+      "pose": "maos-na-cintura.webp"
+    }
+  ],
+  "perguntas": [
+    {
+      "id": "acordou",
+      "pergunta": "Como você acordou hoje?",
+      "aparece_quando": "c.hr >= 5 && c.hr < 12",
+      "dado_gravado": {
+        "campo": "energia_manha",
+        "valores": "pilhado | normal | destruido"
+      },
+      "opcoes": [
+        {
+          "botao": "Pilhado",
+          "pose": "biceps.webp",
+          "respostas_do_rael": [
+            "Gostei da energia. Usa ela hoje, que o treino agradece.",
+            "Que energia. Treino com essa disposição rende o dobro.",
+            "Acordou com energia! Anota o dia como bom antes que o café acabe."
+          ]
+        },
+        {
+          "botao": "Normal",
+          "pose": "acenando.webp",
+          "respostas_do_rael": [
+            "Normal também conta. Dia comum, bom dia comum.",
+            "Normal serve para um dia produtivo.",
+            "Dia comum, rotina comum, resultado bom."
+          ]
+        },
+        {
+          "botao": "Destruído",
+          "pose": "alongando.webp",
+          "respostas_do_rael": [
+            "Respeita o corpo hoje. Descanso e comida boa também são plano.",
+            "Dormir mal e acordar assim cobra o preço. Hoje aposta em comida simples e pouca cobrança.",
+            "O corpo pediu pausa. Dá uma folga na meta de hoje."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sono",
+      "pergunta": "Quantas horas você dormiu?",
+      "aparece_quando": "c.hr >= 5 && c.hr < 12",
+      "dado_gravado": {
+        "campo": "sono_horas",
+        "valores": "4.5 | 5.5 | 6.5 | 7.5 | 9 (REAL no app: grava horas em perfil.sono[data])"
+      },
+      "opcoes": [
+        {
+          "botao": "Menos de 5h",
+          "pose": "cansado.webp",
+          "respostas_do_rael": [
+            "Sono registrado. Esse valor representa uma faixa aproximada; o travesseiro não virou laboratório.",
+            "Anotei a faixa de sono. Seu descanso merece espaço no dia."
+          ]
+        },
+        {
+          "botao": "5 a 6h",
+          "pose": "alongando.webp",
+          "respostas_do_rael": [
+            "Sono registrado. Esse valor representa uma faixa aproximada; o travesseiro não virou laboratório.",
+            "Anotei a faixa de sono. Seu descanso merece espaço no dia."
+          ]
+        },
+        {
+          "botao": "6 a 7h",
+          "pose": "acenando.webp",
+          "respostas_do_rael": [
+            "Sono registrado. Esse valor representa uma faixa aproximada; o travesseiro não virou laboratório.",
+            "Anotei a faixa de sono. Seu descanso merece espaço no dia."
+          ]
+        },
+        {
+          "botao": "7 a 8h",
+          "pose": "biceps.webp",
+          "respostas_do_rael": [
+            "Sono registrado. Esse valor representa uma faixa aproximada; o travesseiro não virou laboratório.",
+            "Anotei a faixa de sono. Seu descanso merece espaço no dia."
+          ]
+        },
+        {
+          "botao": "Mais de 8h",
+          "pose": "dormindo.webp",
+          "respostas_do_rael": [
+            "Sono registrado. Esse valor representa uma faixa aproximada; o travesseiro não virou laboratório.",
+            "Anotei a faixa de sono. Seu descanso merece espaço no dia."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cafe",
+      "pergunta": "Já tomou café da manhã?",
+      "aparece_quando": "c.hr >= 6 && c.hr < 11 && !c.temComida",
+      "dado_gravado": {
+        "campo": "cafe_da_manha",
+        "valores": "ja | ainda_nao | pulei"
+      },
+      "opcoes": [
+        {
+          "botao": "Já",
+          "pose": "comendo.webp",
+          "respostas_do_rael": [
+            "Então lança aqui para o Rael acreditar.",
+            "Boa. Anota para o registro ficar completo.",
+            "Perfeito. Conta pro Rael o que foi."
+          ]
+        },
+        {
+          "botao": "Ainda não",
+          "pose": "pensativo.webp",
+          "respostas_do_rael": [
+            "Come algo com proteína antes de sair voando.",
+            "Antes de sair, proteína: ovo, iogurte, queijo.",
+            "Café reforçado segura a fome até o almoço."
+          ]
+        },
+        {
+          "botao": "Pulei",
+          "pose": "olhando-de-lado.webp",
+          "respostas_do_rael": [
+            "Entendo, mas ovo ou iogurte não leva nem dois minutos.",
+            "Pular o café às vezes funciona, mas hoje tenta um lanche de proteína.",
+            "Sem café, o almoço costuma vir com exagero. Segura com algo leve."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agua",
+      "pergunta": "Como está a água hoje?",
+      "aparece_quando": "c.hr >= 10 && c.hr < 21 && !c.aguaOk",
+      "dado_gravado": {
+        "campo": "agua_percepcao",
+        "valores": "bastante | pouca | nem_lembrei"
+      },
+      "opcoes": [
+        {
+          "botao": "Já bebi bastante",
+          "pose": "bebendo-agua.webp",
+          "respostas_do_rael": [
+            "Ótimo. Não esquece de lançar para eu acreditar.",
+            "Água em dia, pele e rendimento agradecem.",
+            "Isso é ser adulto com garrafinha."
+          ]
+        },
+        {
+          "botao": "Pouca",
+          "pose": "bebendo-agua.webp",
+          "respostas_do_rael": [
+            "Então vai agora, um copo inteiro. Eu espero.",
+            "Um copo agora e outro em uma hora. Fácil.",
+            "Garrafa na mesa ajuda mais que força de vontade."
+          ]
+        },
+        {
+          "botao": "Nem lembrei",
+          "pose": "bebendo-agua.webp",
+          "respostas_do_rael": [
+            "Lembrou agora, o que conta. O primeiro copo é por minha conta.",
+            "Água primeiro, depois a vida segue.",
+            "Já são vários minutos sem beber, hein? Bora."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fome",
+      "pergunta": "Bateu aquela fome da tarde?",
+      "aparece_quando": "c.hr >= 15 && c.hr < 18",
+      "dado_gravado": {
+        "campo": "fome_tarde",
+        "valores": "forte | controlada | nenhuma"
+      },
+      "opcoes": [
+        {
+          "botao": "Bateu forte",
+          "pose": "comendo.webp",
+          "respostas_do_rael": [
+            "Fruta, iogurte ou castanha salvam. A padaria só empata.",
+            "Prepara um lanche com proteína antes da fome virar desespero.",
+            "Fome da tarde costuma ser sono disfarçado. Água e fruta primeiro."
+          ]
+        },
+        {
+          "botao": "Controlada",
+          "pose": "alongando.webp",
+          "respostas_do_rael": [
+            "Respeito. Segura a onda e janta bem.",
+            "Controlar a fome da tarde evita exagero à noite.",
+            "Perfeito. Janta leve e proteica fecha o dia."
+          ]
+        },
+        {
+          "botao": "Nem sinto",
+          "pose": "pensativo.webp",
+          "respostas_do_rael": [
+            "Então anota o lanche, se teve. Fome silenciosa também existe.",
+            "Se não tem fome, tudo bem; só não esquece do jantar.",
+            "Sem fome é sinal bom. Só confere se comeu proteína suficiente."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "treinoOnte",
+      "pergunta": "Dor muscular hoje, depois do treino de ontem?",
+      "aparece_quando": "c.hr >= 6 && c.hr < 14 && !c.treinou",
+      "dado_gravado": {
+        "campo": "dor_muscular",
+        "valores": "nenhuma | cansaco | forte"
+      },
+      "opcoes": [
+        {
+          "botao": "Nenhuma",
+          "pose": "biceps.webp",
+          "respostas_do_rael": [
+            "Dor não é medida de progresso. Se houver dor forte ou incomum, pare o movimento e procure orientação profissional.",
+            "Vou guardar o relato sem piada. Não force um movimento que dói; procure orientação."
+          ]
+        },
+        {
+          "botao": "Só cansaço",
+          "pose": "alongando.webp",
+          "respostas_do_rael": [
+            "Dor não é medida de progresso. Se houver dor forte ou incomum, pare o movimento e procure orientação profissional.",
+            "Vou guardar o relato sem piada. Não force um movimento que dói; procure orientação."
+          ]
+        },
+        {
+          "botao": "Dor forte",
+          "pose": "alongando.webp",
+          "respostas_do_rael": [
+            "Dor não é medida de progresso. Se houver dor forte ou incomum, pare o movimento e procure orientação profissional.",
+            "Vou guardar o relato sem piada. Não force um movimento que dói; procure orientação."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "foi",
+      "pergunta": "Como foi o treino de hoje?",
+      "aparece_quando": "c.treinou",
+      "dado_gravado": {
+        "campo": "intensidade_treino",
+        "valores": "pesado | tranquilo | recorde"
+      },
+      "opcoes": [
+        {
+          "botao": "Pesado",
+          "pose": "biceps.webp",
+          "respostas_do_rael": [
+            "Pesado e feito. O Rael aplaude em silêncio para não acordar o sofá.",
+            "Treino pesado merece refeição com proteína logo depois.",
+            "Missão cumprida. Agora vem a parte da recuperação."
+          ]
+        },
+        {
+          "botao": "Tranquilo",
+          "pose": "comemorando.webp",
+          "respostas_do_rael": [
+            "Tranquilo também soma. O importante é aparecer.",
+            "Treino leve também mantém o hábito vivo.",
+            "Aparecer já é metade do trabalho."
+          ]
+        },
+        {
+          "botao": "Bati recorde",
+          "pose": "comemorando.webp",
+          "respostas_do_rael": [
+            "Recorde! Isso vai pro histórico e para a minha admiração.",
+            "Recorde é combustível. O Rael anota até a data.",
+            "Parabéns! Mantém a técnica antes de pensar no próximo."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dor",
+      "pergunta": "Sentiu alguma dor estranha no treino?",
+      "aparece_quando": "c.treinou",
+      "dado_gravado": {
+        "campo": "dor_no_treino",
+        "valores": "nenhuma | cansaco | dor_de_verdade (se repetir, sugerir profissional)"
+      },
+      "opcoes": [
+        {
+          "botao": "Nenhuma",
+          "pose": "comemorando.webp",
+          "respostas_do_rael": [
+            "Dor não é medida de progresso. Se houver dor forte ou incomum, pare o movimento e procure orientação profissional.",
+            "Vou guardar o relato sem piada. Não force um movimento que dói; procure orientação."
+          ]
+        },
+        {
+          "botao": "Só cansaço",
+          "pose": "bebendo-agua.webp",
+          "respostas_do_rael": [
+            "Dor não é medida de progresso. Se houver dor forte ou incomum, pare o movimento e procure orientação profissional.",
+            "Vou guardar o relato sem piada. Não force um movimento que dói; procure orientação."
+          ]
+        },
+        {
+          "botao": "Dor de verdade",
+          "pose": "alongando.webp",
+          "respostas_do_rael": [
+            "Dor não é medida de progresso. Se houver dor forte ou incomum, pare o movimento e procure orientação profissional.",
+            "Vou guardar o relato sem piada. Não force um movimento que dói; procure orientação."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proteina",
+      "pergunta": "Já pensou de onde vem a proteína de hoje?",
+      "aparece_quando": "c.hr >= 11 && c.hr < 20 && c.temComida && !c.estourou",
+      "dado_gravado": {
+        "campo": "fonte_proteina",
+        "valores": "frango_ovo | whey | nao_sei"
+      },
+      "opcoes": [
+        {
+          "botao": "Frango ou ovo",
+          "pose": "biceps.webp",
+          "respostas_do_rael": [
+            "Clássico. O Rael só pede que não seja só o meu primo.",
+            "Frango e ovo nunca falham.",
+            "Ovo, frango, atum... qualquer um serve."
+          ]
+        },
+        {
+          "botao": "Whey",
+          "pose": "biceps.webp",
+          "respostas_do_rael": [
+            "Prático e aprovado. Só não esquece da comida de verdade.",
+            "Whey é só complemento. Prato de verdade ainda manda.",
+            "Aprovado, mas misture com comida de verdade."
+          ]
+        },
+        {
+          "botao": "Ainda não sei",
+          "pose": "biceps.webp",
+          "respostas_do_rael": [
+            "Pensa em ovo, iogurte ou frango. Qualquer um cumpre a missão.",
+            "Escolhe um agora para não decidir com fome depois.",
+            "Dica: deixa proteína pronta na geladeira."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "passou",
+      "pergunta": "Passou da meta hoje. Foi de propósito?",
+      "aparece_quando": "c.estourou",
+      "dado_gravado": {
+        "campo": "motivo_excesso",
+        "valores": "liberado | escapou | nem_vi"
+      },
+      "opcoes": [
+        {
+          "botao": "Foi liberado",
+          "pose": "acolhendo.webp",
+          "respostas_do_rael": [
+            "Anotado. Um número não define seu dia; nada de castigo ou compensação.",
+            "Registro feito. Minha calculadora fica com os números; o julgamento ficou sem convite."
+          ]
+        },
+        {
+          "botao": "Escapou",
+          "pose": "acolhendo.webp",
+          "respostas_do_rael": [
+            "Anotado. Um número não define seu dia; nada de castigo ou compensação.",
+            "Registro feito. Minha calculadora fica com os números; o julgamento ficou sem convite."
+          ]
+        },
+        {
+          "botao": "Nem vi",
+          "pose": "acolhendo.webp",
+          "respostas_do_rael": [
+            "Anotado. Um número não define seu dia; nada de castigo ou compensação.",
+            "Registro feito. Minha calculadora fica com os números; o julgamento ficou sem convite."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dia",
+      "pergunta": "Que nota você dá pro seu dia?",
+      "aparece_quando": "c.hr >= 20",
+      "dado_gravado": {
+        "campo": "nota_do_dia",
+        "valores": "boa | media | ruim (ruim vários dias seguidos aciona o modo apoio)"
+      },
+      "opcoes": [
+        {
+          "botao": "Boa",
+          "pose": "comemorando.webp",
+          "respostas_do_rael": [
+            "Boa nota merece sono bom. Amanhã a gente repete.",
+            "Dia bom: registra o que funcionou para repetir.",
+            "Dormir cedo agora fecha com chave de ouro."
+          ]
+        },
+        {
+          "botao": "Média",
+          "pose": "dormindo.webp",
+          "respostas_do_rael": [
+            "Média também é dia. Amanhã tem mais uma chance.",
+            "Média é o que a maioria dos dias é. Tá tudo bem.",
+            "Dia médio também vira hábito bom."
+          ]
+        },
+        {
+          "botao": "Ruim",
+          "pose": "cansado.webp",
+          "respostas_do_rael": [
+            "Dia ruim acontece. Dorme, amanhã o Rael começa de novo com você.",
+            "Ruim não significa perdido. Um bom sono e comida simples e amanhã é outro dia.",
+            "Dá um tempo pra você hoje. O Rael cuida do resto."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sabado",
+      "pergunta": "Vai ter churrasco ou pizza hoje?",
+      "aparece_quando": "c.dow === 6 && c.hr >= 10 && c.hr < 20",
+      "dado_gravado": {
+        "campo": "evento_social",
+        "valores": "vai_ter | nao | talvez"
+      },
+      "opcoes": [
+        {
+          "botao": "Vai sim",
+          "pose": "comendo.webp",
+          "respostas_do_rael": [
+            "Aproveita sem culpa. Só anota depois com honestidade."
+          ]
+        },
+        {
+          "botao": "Não",
+          "pose": "provocando.webp",
+          "respostas_do_rael": [
+            "Então segue o plano, que está bom."
+          ]
+        },
+        {
+          "botao": "Talvez",
+          "pose": "pensativo.webp",
+          "respostas_do_rael": [
+            "Talvez já é meio sim. Se rolar, lança aqui."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marmita",
+      "pergunta": "Já preparou a comida da semana?",
+      "aparece_quando": "c.dow === 0 && c.hr >= 9 && c.hr < 20",
+      "dado_gravado": {
+        "campo": "marmita_semana",
+        "valores": "ja | vou_fazer | nem_pensei"
+      },
+      "opcoes": [
+        {
+          "botao": "Já",
+          "pose": "comemorando.webp",
+          "respostas_do_rael": [
+            "Isso! Semana organizada começa no domingo."
+          ]
+        },
+        {
+          "botao": "Vou fazer",
+          "pose": "pensativo.webp",
+          "respostas_do_rael": [
+            "Faz hoje. Segunda-feira com marmita pronta muda tudo."
+          ]
+        },
+        {
+          "botao": "Nem pensei",
+          "pose": "pensativo.webp",
+          "respostas_do_rael": [
+            "Então pensa agora: arroz, feijão e uma proteína resolvem a semana."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "energia",
+      "pergunta": "Como está sua energia agora?",
+      "aparece_quando": "c.hr >= 13 && c.hr < 20 && !c.treinou",
+      "dado_gravado": {
+        "campo": "energia_tarde",
+        "valores": "alta | mais_ou_menos | baixa"
+      },
+      "opcoes": [
+        {
+          "botao": "Alta",
+          "pose": "biceps.webp",
+          "respostas_do_rael": [
+            "Energia registrada. Você decide o movimento que cabe hoje; meu sofá não tem voto.",
+            "Anotei. Vamos respeitar seu ritmo, sem receita pronta."
+          ]
+        },
+        {
+          "botao": "Mais ou menos",
+          "pose": "surpreso.webp",
+          "respostas_do_rael": [
+            "Energia registrada. Você decide o movimento que cabe hoje; meu sofá não tem voto.",
+            "Anotei. Vamos respeitar seu ritmo, sem receita pronta."
+          ]
+        },
+        {
+          "botao": "Baixa",
+          "pose": "dormindo.webp",
+          "respostas_do_rael": [
+            "Energia registrada. Você decide o movimento que cabe hoje; meu sofá não tem voto.",
+            "Anotei. Vamos respeitar seu ritmo, sem receita pronta."
+          ]
+        }
+      ]
+    }
+  ]
+}
