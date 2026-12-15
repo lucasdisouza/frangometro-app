@@ -2,7 +2,7 @@
 // Regra do Lucas: TODA melhoria que muda o uso entra aqui, SEMPRE; ajustes e correções não.
 // Para anunciar: acrescente os itens com uma `versao` nova (maior que a última). A pessoa vê só o que ainda não viu.
 export type Novidade = { id: string; titulo: string; texto: string; onde: string; versao: string };
-const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3';
+const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4';
 const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'falar', titulo: 'Falar a refeição', texto: 'Toca em Falar, diz o que comeu e toca em Parar. A IA separa os itens e você confere antes de lançar.', onde: 'Comer › Adicionar › Descrever ou falar' },
   { id: 'rotulo', titulo: 'Ler rótulo', texto: 'Foto da tabela nutricional da embalagem vira alimento seu, com os valores certos.', onde: 'Comer › Adicionar › Ler rótulo' },
@@ -31,8 +31,10 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'lembretes-unicos', titulo: 'Lembrete é um só', texto: 'Uma configuração só, dentro do app e com ele fechado. O horário já nasce do seu almoço e dos dias de treino.', onde: 'Perfil › Notificações' },
   { id: 'taf-plano', titulo: 'Plano complementar / TAF', texto: 'Corrida, barra, abdominal: um segundo plano com semana e indicadores próprios, sem mexer no principal. Liga com um toque.', onde: 'Treino › Plano' },
   { id: 'onboarding-retoma', titulo: 'Parou no meio? Continua', texto: 'As perguntas iniciais guardam cada resposta: fechou, recarregou ou trocou de aparelho, volta de onde parou. Nada se perde.', onde: 'Perfil › Ajuda › Refazer as perguntas' },
+], [
+  { id: 'micronutrientes', titulo: 'Micronutrientes do dia', texto: 'Ferro, cálcio, potássio e mais 5, com o selo de quantos itens trouxeram dado. Sem dado, sem número inventado — e fora da pontuação.', onde: 'Comer › tocar no card de calorias' },
 ]];
-const versoes = [v1, v2, v3, v4, v5, v6];
+const versoes = [v1, v2, v3, v4, v5, v6, v7];
 export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));
 export const NOVIDADES_VERSAO = versoes.at(-1)!;
 /** O que a pessoa ainda não viu: tudo das versões depois da marca dela. */

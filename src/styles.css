@@ -726,6 +726,16 @@ body:has(.training-overview) .release-space,body:has(.evolution-overview) .relea
 
 .electric-app .compact-today .today-hero>.today-bubble{max-width:none;width:100%;margin:6px 0 0;padding:0;border:0;font-size:13px;line-height:1.35}
 .daily-balance-link{width:100%;gap:8px;flex-shrink:0;text-align:left;padding:0;min-height:44px}.daily-balance-link>span{flex:1}.daily-balance-link>svg{width:18px}
+.food-daily-summary{width:100%;text-align:left;font:inherit;cursor:pointer;display:block}
+.food-summary-hint{float:right;font-size:12px;font-weight:700;opacity:.85}
+.micro-coverage{margin-top:6px;font-size:14px;font-weight:700}
+.micro-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.micro-grid>div{border:1.5px solid var(--border);border-radius:14px;padding:10px 12px;background:var(--card)}
+.micro-grid dt{font-size:13px;font-weight:700}
+.micro-grid dd{margin:2px 0 0;font-family:var(--font-number);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.micro-grid dd small{font-size:12px;font-weight:400}
+.micro-note{display:block;margin-top:2px;font-size:12px;color:var(--muted-foreground)}
+.micro-rael{font-size:14px;line-height:1.5}
 .daily-balance-values{margin:20px 0}.daily-balance-values>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0;border-bottom:1px solid var(--border)}.daily-balance-values dt{font-size:14px}.daily-balance-values dd{margin:0;font-family:var(--font-number);font-size:20px;font-weight:700;text-align:right}
 .hv-sets th.hv-remove-column{width:44px}.hv-sets .hv-remove-set{width:44px;min-height:44px;padding:0;color:var(--muted-foreground)}.hv-sets .hv-remove-set:hover{color:var(--red)}
 @media(max-width:400px){.hv-sets th:first-child{width:40px}.hv-sets th:nth-child(2){width:20%}.hv-sets th:nth-last-child(2){width:44px}.daily-balance-values dd{font-size:18px}}

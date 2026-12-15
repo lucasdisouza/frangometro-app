@@ -31,19 +31,22 @@ import { MealFoodEntry } from './meal-food-entry';
 import type { MealSlot } from './journal-data';
 import { useState as useFoodState } from 'react';
 import { dayLabel } from './day-labels';
+import { MicronutrientesSheet } from './micronutrientes-sheet';
+import { mealsForDate } from './meal-record-rules';
 import { dailyWeights, weekChange } from './weight-rules';
 export function Food({ addMeal }: { addMeal: () => void }) {
  const s=useFrango();const c=useComplete();const j=useJournal();const [screen,setScreen]=useFoodState('');const [sub,setSub]=useFoodState('Refeições');const [menu,setMenu]=useFoodState(false);const [entry,setEntry]=useFoodState<MealSlot|null>(null);const slots=activeMealSlots(j.slots);
- const [titleHost,setTitleHost]=useFoodState<Element|null>(null);
+ const [titleHost,setTitleHost]=useFoodState<Element|null>(null);const [microsOpen,setMicrosOpen]=useFoodState(false);
  useEffect(()=>{setTitleHost(document.querySelector('.electric-app[data-page=comer] .e-page-heading>div'));},[]);
  const calories=s.meals.reduce((n,m)=>n+m.calories,0);const format=(n:number)=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});
  const toolbar=<div className="evolution-tabs-row"><Tabs options={['Refeições','Receitas','Plano','Compras']} value={sub} change={setSub}/></div>;
  return <div className="compact-food food-overview">{toolbar}
 {sub==='Refeições'?<>
- <section className="food-daily-summary" aria-label="Nutrientes do dia"><span className="e-label">Calorias</span><strong>{format(calories)} <small>/ {format(c.profile.calories)} kcal</small></strong><progress max={Math.max(1,c.profile.calories)} value={calories} aria-label="Calorias do dia"/><div className="food-macro-line">{([{name:'Proteína',key:'protein'},{name:'Carbo',key:'carbs'},{name:'Gordura',key:'fat'},{name:'Fibra',key:'fiber'}] as const).map(({name,key})=><div key={key}><span>{name}</span><strong>{format(s.meals.reduce((n,m)=>n+(m[key]??0),0))} / {format(c.profile[key])} <small>g</small></strong></div>)}</div></section>
+ <button type="button" className="food-daily-summary" aria-label="Nutrientes do dia: ver micronutrientes" onClick={()=>setMicrosOpen(true)}><span className="e-label">Calorias</span><span className="food-summary-hint">micronutrientes ›</span><strong>{format(calories)} <small>/ {format(c.profile.calories)} kcal</small></strong><progress max={Math.max(1,c.profile.calories)} value={calories} aria-label="Calorias do dia"/><div className="food-macro-line">{([{name:'Proteína',key:'protein'},{name:'Carbo',key:'carbs'},{name:'Gordura',key:'fat'},{name:'Fibra',key:'fiber'}] as const).map(({name,key})=><div key={key}><span>{name}</span><strong>{format(s.meals.reduce((n,m)=>n+(m[key]??0),0))} / {format(c.profile[key])} <small>g</small></strong></div>)}</div></button>
  <div className="food-meal-list">{slots.map(slot=><div key={slot.id} className="food-meal-line"><Button variant="tool" size="touch" className="food-meal-name" onClick={()=>setScreen(slot.name)}><i className="meal-emoji" aria-hidden="true">{/caf|manh/i.test(slot.name)?"☕":/almo/i.test(slot.name)?"🍝":/lanch/i.test(slot.name)?"🍎":/jant/i.test(slot.name)?"🥗":/ceia|noite/i.test(slot.name)?"🌙":"🍽️"}</i><span><strong>{slot.name}</strong><small>{slot.time}</small></span></Button><span className="food-meal-kcal">{format(s.meals.filter(m=>belongsToSlot(m,slot)).reduce((n,m)=>n+m.calories,0))} kcal</span><Button variant="tool" size="touch" aria-label={`Lançar ${slot.name}`} onClick={()=>setEntry(slot)}><Plus/></Button></div>)}</div>
  {!slots.length&&<Button variant="tool" size="touch" onClick={()=>setSub('Plano')}><List/>Plano</Button>}
 </>:sub==='Receitas'?<PersonalMeals initialTab="Receitas" inline/>:sub==='Compras'?<ShoppingList/>:<MealScheduleEditor/>}
+ <MicronutrientesSheet open={microsOpen} close={()=>setMicrosOpen(false)} date={s.selectedDate} items={mealsForDate(s.allMeals.filter(m=>!m.id?.startsWith('demo-')),s.selectedDate,c.today)}/>
  <Sheet title={screen} open={!!screen} close={()=>setScreen('')}><MealDiary/></Sheet>
  <Sheet title={entry?.name??'Refeição'} open={!!entry} close={()=>setEntry(null)}>{entry&&<MealFoodEntry slot={entry} close={()=>setEntry(null)}/>}</Sheet></div>;
 }

@@ -23,13 +23,14 @@ import { MicButton } from './voice-input';
 import { BarcodeReader, LabelReader } from './packaged-food';
 import { packagedToPlate, sourceLabel, type PackagedFood } from './packaged-food-rules';
 import type { SavedPlate } from './journal-data';
+import { foodMicros, rescaleSnapshot, scaleMicros, type MicroSnapshot, type Micros100g } from './micronutrientes';
 
 type PendingRow = {
  key: string;
  name: string;
  grams: number;
  food?: FoodItem;
- base?: { grams: number; calories: number; protein: number; carbs: number; fat: number; fiber: number };
+ base?: { grams: number; calories: number; protein: number; carbs: number; fat: number; fiber: number; micros100g?: Micros100g | undefined; micros?: MicroSnapshot | undefined };
  estimated: boolean;
  source?: string;
 };
@@ -42,6 +43,14 @@ function rowValues(row: PendingRow) {
  const factor = row.grams / base.grams;
  const round = (n: number) => Math.round(n * 10) / 10;
  return { calories: Math.round(base.calories * factor), protein: round(base.protein * factor), carbs: round(base.carbs * factor), fat: round(base.fat * factor), fiber: round(base.fiber * factor) };
+}
+
+// Snapshot de micros da linha nas gramas atuais; sem dado, undefined (ausente != zero).
+function rowMicros(row: PendingRow): MicroSnapshot | undefined {
+ if (row.food) return foodMicros(row.food, row.grams);
+ if (row.base?.micros100g) return scaleMicros(row.base.micros100g, row.grams);
+ if (row.base?.micros) return rescaleSnapshot(row.base.micros, row.base.grams, row.grams);
+ return undefined;
 }
 
 export function MealFoodEntry({ slot, close, initialMode }: { slot: MealSlot; close: () => void; initialMode?: string }) {
@@ -69,13 +78,13 @@ export function MealFoodEntry({ slot, close, initialMode }: { slot: MealSlot; cl
   setAiError(''); setMode(mode === next ? null : next);
  }
  function addPackaged(food: PackagedFood, save: boolean) {
-  setRows(v => [...v, { key: crypto.randomUUID(), name: food.nome, grams: food.porcao_g, base: { grams: 100, calories: food.kcal, protein: food.proteina, carbs: food.carbo, fat: food.gordura, fiber: food.fibra }, estimated: false, source: sourceLabel(food) }]);
+  setRows(v => [...v, { key: crypto.randomUUID(), name: food.nome, grams: food.porcao_g, base: { grams: 100, calories: food.kcal, protein: food.proteina, carbs: food.carbo, fat: food.gordura, fiber: food.fibra, micros100g: food.micros_100g }, estimated: false, source: sourceLabel(food) }]);
   if (save && !j.plates.some(p => p.category === 'Alimentos' && normalize(p.name) === normalize(food.nome))) { j.setPlates([...j.plates, packagedToPlate(food, crypto.randomUUID())]); s.setNotice(`${food.nome} guardado em Meus alimentos.`); }
   setMode(null);
  }
  function addMine(p: SavedPlate) {
   const grams = p.unit === 'g' && p.portion > 0 ? p.portion : 100;
-  setRows(v => [...v, { key: crypto.randomUUID(), name: p.name, grams, base: { grams, calories: p.calories, protein: p.protein, carbs: p.carbs, fat: p.fat, fiber: p.fiber ?? 0 }, estimated: false, source: 'meu alimento' }]);
+  setRows(v => [...v, { key: crypto.randomUUID(), name: p.name, grams, base: { grams, calories: p.calories, protein: p.protein, carbs: p.carbs, fat: p.fat, fiber: p.fiber ?? 0, micros: p.micros }, estimated: false, source: 'meu alimento' }]);
   setResults([]); setMine([]); setQuery('');
  }
  function swapFood(key: string, food: FoodItem) {
@@ -88,7 +97,7 @@ export function MealFoodEntry({ slot, close, initialMode }: { slot: MealSlot; cl
  }
  function addPlate(id: string) {
   const plate = j.plates.find(p => p.id === id); if (!plate) return;
-  setRows(v => [...v, { key: crypto.randomUUID(), name: plate.name, grams: plate.portion, base: { grams: plate.portion, calories: plate.calories, protein: plate.protein, carbs: plate.carbs, fat: plate.fat, fiber: plate.fiber ?? 0 }, estimated: false }]);
+  setRows(v => [...v, { key: crypto.randomUUID(), name: plate.name, grams: plate.portion, base: { grams: plate.portion, calories: plate.calories, protein: plate.protein, carbs: plate.carbs, fat: plate.fat, fiber: plate.fiber ?? 0, micros: plate.micros }, estimated: false }]);
  }
  async function describe() {
   if (!keyAvailable) { setActivate(true); return; }
@@ -126,7 +135,7 @@ export function MealFoodEntry({ slot, close, initialMode }: { slot: MealSlot; cl
   if (!rows.length || saved || !selectedSlot) return;
   for (const row of rows) {
    const values = rowValues(row);
-   s.logMeal({ slotId: selectedSlot.id, name: selectedSlot.name, detail: `${row.name} · ${row.grams} g`, ...values, time: time() });
+   const micros = rowMicros(row); s.logMeal({ slotId: selectedSlot.id, name: selectedSlot.name, detail: `${row.name} · ${row.grams} g`, ...values, ...(micros ? { micros } : {}), time: time() });
   }
   setSaved(true);
   setTimeout(() => { setSaved(false); close(); }, 1500);

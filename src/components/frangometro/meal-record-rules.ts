@@ -7,7 +7,7 @@ export function moveMealToSlot(meal:Meal,slot:{id:string;name:string}):Meal {ret
 // `meals` é a fonte da verdade; esta função só ALINHA o espelho em `records` e NUNCA apaga nada.
 import type { JournalRecord } from './journal-data';
 export const mealRecordId=(mealId:string)=>`meal-${mealId}`;
-function mealDetails(m:Meal){return JSON.stringify({protein:m.protein??null,carbs:m.carbs??null,fat:m.fat??null,fiber:m.fiber??null});}
+function mealDetails(m:Meal){return JSON.stringify({protein:m.protein??null,carbs:m.carbs??null,fat:m.fat??null,fiber:m.fiber??null,...(m.micros?{micros:m.micros}:{})});}
 export function reconcileMealRecords(meals:Meal[],records:JournalRecord[]):JournalRecord[] {
   const real=meals.filter(m=>m.id&&!m.id.startsWith('demo-'));
   const byMeal=new Map<string,JournalRecord>();records.forEach(r=>{if(r.kind==='meal'&&r.mealId&&!byMeal.has(r.mealId))byMeal.set(r.mealId,r);});
