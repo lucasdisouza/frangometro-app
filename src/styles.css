@@ -2286,6 +2286,7 @@ button.hero-balance-line{background:none;border:0;padding:2px 0;font-family:inhe
 .rest-skip{background:#14130e;color:#F6E58D}
 .rest-progress{flex-basis:100%;height:6px;border-radius:3px;background:rgb(20 19 14/.18);overflow:hidden}.rest-progress i{display:block;height:100%;background:#14130e;transition:width 1s linear}
 .rest-note{flex-basis:100%;max-width:250px;font-size:11px;line-height:1.3;opacity:.75}
+.rest-note-btn{font:inherit;font-weight:800;text-decoration:underline;background:none;border:0;padding:2px 0;cursor:pointer;color:inherit}
 .rest-panel-mini{padding:4px 8px 6px;gap:4px}.rest-panel-mini strong{font-size:20px;min-width:48px}.rest-panel-mini .rest-btn{min-width:36px;min-height:36px;padding:0 6px}.rest-panel-mini>svg:not(.rest-grip){width:16px;height:16px}
 .rest-panel-late strong{font-size:16px;flex:1}
 .hv-pad-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}

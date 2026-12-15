@@ -12,8 +12,8 @@ export const clampPos = (p: Pos, w: number, h: number, vw: number, vh: number): 
 
 export const lateText = (since: number, now = Date.now()) => { const sec = Math.max(0, Math.round((now - since) / 1000)); return sec < 60 ? `${Math.max(5, sec)} s` : `${Math.round(sec / 60)} min`; };
 
-type Props = { seconds: number; total: number; late: number; pushNote: string; onAdjust: (deltaSeconds: number) => void; onSkip: () => void; onDismissLate: () => void };
-export function RestPanel({ seconds, total, late, pushNote, onAdjust, onSkip, onDismissLate }: Props) {
+type Props = { seconds: number; total: number; late: number; pushNote: string; pushAction?: { label: string; onClick: () => void } | undefined; onAdjust: (deltaSeconds: number) => void; onSkip: () => void; onDismissLate: () => void };
+export function RestPanel({ seconds, total, late, pushNote, pushAction, onAdjust, onSkip, onDismissLate }: Props) {
   const ref = useRef<HTMLElement | null>(null);
   const [pos, setPos] = useState<Pos | null>(null);
   const [mini, setMini] = useState(false);
@@ -50,6 +50,6 @@ export function RestPanel({ seconds, total, late, pushNote, onAdjust, onSkip, on
     <button type="button" className="rest-btn rest-skip" onClick={onSkip}>Pular</button>
     <button type="button" className="rest-btn" aria-label="Minimizar descanso" onClick={() => toggle(true)}><ChevronDown /></button>
     <div className="rest-progress" aria-hidden="true"><i style={{ width: `${pct}%` }} /></div>
-    {pushNote && <small className="rest-note">{pushNote}</small>}
+    {pushNote && <small className="rest-note">{pushNote}{pushAction && <> <button type="button" className="rest-note-btn" onClick={pushAction.onClick}>{pushAction.label}</button></>}</small>}
   </section>;
 }
