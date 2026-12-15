@@ -28,3 +28,6 @@ export function calculateTargets(input:BaseData){const d=baseSchema.parse(input)
 export function decimalValue(value:string){const number=Number(value.trim().replace(',','.'));return value.trim()&&Number.isFinite(number)?number:null;}
 export function measureProblem(name:string,value:number){const max=/cintura|quadril|peito/i.test(name)?250:/pescoço/i.test(name)?100:150;return !Number.isFinite(value)||value<10||value>max?`${name}: use 10 a ${max} cm.`:null;}
 export function weeklySuggestionAllowed(last:string|null,now:number){return !last||now-new Date(last).getTime()>=7*86400000;}
+/** Fonte única: metas calculadas vêm de Dados base (objetivo+ritmo); só override manual explícito fica fora da sincronização. */
+export function syncTargets(calculated:Targets,current:Targets,manual:(keyof Targets)[]):Targets{const next={...calculated};for(const key of manual)next[key]=current[key];return next;}
+export function targetsDiffer(a:Targets,b:Targets){return targetKeys.some(key=>a[key]!==b[key]);}

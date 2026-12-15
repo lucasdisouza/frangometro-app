@@ -73,7 +73,7 @@ export function MealFoodEntry({ slot, close }: { slot: MealSlot; close: () => vo
  }
  function addMine(p: SavedPlate) {
   const grams = p.unit === 'g' && p.portion > 0 ? p.portion : 100;
-  setRows(v => [...v, { key: crypto.randomUUID(), name: p.name, grams, base: { grams, calories: p.calories, protein: p.protein, carbs: p.carbs, fat: p.fat, fiber: 0 }, estimated: false, source: 'meu alimento' }]);
+  setRows(v => [...v, { key: crypto.randomUUID(), name: p.name, grams, base: { grams, calories: p.calories, protein: p.protein, carbs: p.carbs, fat: p.fat, fiber: p.fiber ?? 0 }, estimated: false, source: 'meu alimento' }]);
   setResults([]); setMine([]); setQuery('');
  }
  function swapFood(key: string, food: FoodItem) {
@@ -86,7 +86,7 @@ export function MealFoodEntry({ slot, close }: { slot: MealSlot; close: () => vo
  }
  function addPlate(id: string) {
   const plate = j.plates.find(p => p.id === id); if (!plate) return;
-  setRows(v => [...v, { key: crypto.randomUUID(), name: plate.name, grams: plate.portion, base: { grams: plate.portion, calories: plate.calories, protein: plate.protein, carbs: plate.carbs, fat: plate.fat, fiber: 0 }, estimated: false }]);
+  setRows(v => [...v, { key: crypto.randomUUID(), name: plate.name, grams: plate.portion, base: { grams: plate.portion, calories: plate.calories, protein: plate.protein, carbs: plate.carbs, fat: plate.fat, fiber: plate.fiber ?? 0 }, estimated: false }]);
  }
  async function describe() {
   if (!keyAvailable) { setActivate(true); return; }
@@ -180,7 +180,7 @@ export function MealFoodEntry({ slot, close }: { slot: MealSlot; close: () => vo
    </article>; })}
    <div className="meal-entry-total"><span>Total da refeição</span><strong>{totals.calories} kcal</strong><small>P {totals.protein} g · C {totals.carbs} g · G {totals.fat} g · Fibra {totals.fiber} g</small></div>
   </div>}
-  <Button variant="app" size="touch" className="e-wide meal-entry-launch" disabled={!rows.length || saved || !selectedSlot} onClick={launch}>{saved ? <><Check />Lançada</> : `Lançar ${selectedSlot?.name.toLowerCase()??'refeição'}`}</Button>
+  <Button variant="app" size="touch" className="e-wide meal-entry-launch" disabled={!rows.length || saved || !selectedSlot || rows.some(r=>!(r.grams>0))} onClick={launch}>{saved ? <><Check />Lançada</> : `Lançar ${selectedSlot?.name.toLowerCase()??'refeição'}`}</Button>
   <Sheet title="Ligar a IA grátis" open={activate} close={() => setActivate(false)}><GeminiSettings onDone={() => setActivate(false)} /></Sheet>
  </div>;
 }

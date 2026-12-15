@@ -6,6 +6,6 @@ export function onboardingData(base: BaseData, numbers: Record<'weight'|'height'
 }
 export function onboardingTargets(data: BaseData) { return calculateTargets(data); }
 export function targetProblem(targets: Targets) {
-  return Object.values(targets).some(value => !Number.isFinite(value) || value < 0) || targets.calories <= 0 || targets.water <= 0
-    ? 'Confira as metas. Calorias e água precisam ser maiores que zero.' : null;
+  return Object.values(targets).some(value => !Number.isFinite(value) || value < 0) || targets.calories <= 0 || targets.water <= 0 || targets.protein <= 0
+    ? 'Confira as metas. Calorias, proteína e água precisam ser maiores que zero.' : null;
 }

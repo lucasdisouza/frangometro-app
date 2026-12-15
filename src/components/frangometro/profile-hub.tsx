@@ -93,7 +93,6 @@ export function ProfileHub({ open, themePref, setThemePref, fallbackImg, testMod
       {screen === 'dados-pessoais' && <div className="ph-screen">
         <label className="e-field">Seu nome<input value={name} placeholder="Seu nome" onChange={e => c.setProfile({ ...c.profile, name: e.target.value })} /></label>
         <Row icon={<User />} title="Altura, peso e rotina" onClick={goBase} />
-        <label className="c-checkbox"><input type="checkbox" checked={c.profile.addExercise} onChange={e => c.setProfile({ ...c.profile, addExercise: e.target.checked })} />Somar as calorias do treino à meta</label>
         {testMode&&<label className="c-checkbox"><input type="checkbox" checked={s.showExamples} onChange={e => s.setShowExamples(e.target.checked)} />Ver exemplo</label>}
       </div>}
       {screen === 'copia' && <div className="ph-screen">

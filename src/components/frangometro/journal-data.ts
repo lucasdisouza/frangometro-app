@@ -2,7 +2,7 @@
 export type RecordKind = 'meal' | 'water' | 'mood' | 'sleep' | 'weight' | 'metric' | 'workout' | 'activity' | 'note';
 export type JournalRecord = { id: string; at: string; kind: RecordKind; name: string; value: number; unit: string; text?: string; tags?: string[]; source: 'registro manual'; details?: string; slotId?: string; mealId?:string };
 export type MealSlot = { id: string; name: string; time: string; hidden?: boolean };
-export type SavedPlate = { id: string; name: string; detail: string; calories: number; protein: number; carbs: number; fat: number; portion: number; unit: string; category: 'Refeições' | 'Alimentos' | 'Receitas' };
+export type SavedPlate = { id: string; name: string; detail: string; calories: number; protein: number; carbs: number; fat: number; fiber?: number; portion: number; unit: string; category: 'Refeições' | 'Alimentos' | 'Receitas' };
 export const periodicities = ['Diária', 'Semanal', 'Quinzenal', 'Mensal', 'Quando eu quiser'] as const;
 export type Periodicity = typeof periodicities[number];
 export type Metric = { id: string; name: string; side: 'Sem lado' | 'Esquerdo' | 'Direito'; unit: string; period: Periodicity; reminder: boolean };

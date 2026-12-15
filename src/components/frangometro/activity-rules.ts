@@ -30,9 +30,8 @@ export function estimateCalories(met: number, weightKg: number, minutes: number,
 export function paceLabel(minutes: number, km: number) {
  if (!Number.isFinite(minutes) || !Number.isFinite(km) || minutes <= 0 || km <= 0) return null;
  const per = minutes / km;
- const whole = Math.floor(per);
- const seconds = Math.round((per - whole) * 60);
- return `${whole}:${String(seconds).padStart(2, '0')} /km`;
+ const totalSeconds = Math.round(per * 60);
+ return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')} /km`;
 }
 
 // MET por esporte do Strava (sport_type). Valores do Compêndio de Atividades Físicas, iguais aos da lista acima.

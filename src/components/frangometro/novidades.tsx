@@ -30,7 +30,7 @@ function Tela({ id }: { id: Novidade['id'] }) {
     case 'sequencias': return <><div className="nv-grid">{[['Treino', '3 sem.'], ['Proteína', '6 dias'], ['Água', '4 dias'], ['Registro', '12 dias']].map(([k, v]) => <div key={k}><small>{k}</small><b>{v}</b></div>)}</div><div className="nv-item"><Award /><b>Semana de proteína</b><span>6/7</span></div><div className="nv-item"><Flame /><b>Um mês firme</b><span>3/4</span></div></>;
     case 'comparar': return <><div className="nv-grid">{[['Antes · 01/10', '85 kg'], ['Depois · 01/12', '81 kg']].map(([k, v]) => <div key={k}><small>{k}</small><b>{v}</b></div>)}</div><div className="nv-item"><b>Peso</b><span>−4 kg</span></div><div className="nv-item"><b>Cintura</b><span>−4 cm</span></div></>;
     case 'compras': return <>{[['Frango grelhado', '≈1,2 kg na semana'], ['Arroz', '≈900 g na semana'], ['Banana', '5 vezes na semana']].map(([t, d], i) => <div className="nv-item" key={t}>{i === 1 ? <Check /> : <span className="nv-box" />}<b>{t}</b><span>{d}</span></div>)}</>;
-    default: return null;
+    default: return <div className="nv-item nv-card"><Sparkles /><b>Novidade do Rael</b></div>;
   }
 }
 

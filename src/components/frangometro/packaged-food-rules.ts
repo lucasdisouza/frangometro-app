@@ -67,5 +67,5 @@ export function offToFood(json: unknown, code: string): PackagedFood | null {
 // Guardado em Meus alimentos: a porção em gramas, com os valores daquela porção.
 export function packagedToPlate(f: PackagedFood, id: string): SavedPlate {
   const k = f.porcao_g / 100;
-  return { id, name: f.nome, detail: `${sourceLabel(f)}${f.codigo ? ` · código ${f.codigo}` : ''} · ${f.kcal} kcal/100 g`, calories: Math.round(f.kcal * k), protein: r1(f.proteina * k), carbs: r1(f.carbo * k), fat: r1(f.gordura * k), portion: f.porcao_g, unit: 'g', category: 'Alimentos' };
+  return { id, name: f.nome, detail: `${sourceLabel(f)}${f.codigo ? ` · código ${f.codigo}` : ''} · ${f.kcal} kcal/100 g`, calories: Math.round(f.kcal * k), protein: r1(f.proteina * k), carbs: r1(f.carbo * k), fat: r1(f.gordura * k), fiber: r1(f.fibra * k), portion: f.porcao_g, unit: 'g', category: 'Alimentos' };
 }

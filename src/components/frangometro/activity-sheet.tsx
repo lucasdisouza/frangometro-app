@@ -23,7 +23,7 @@ export function ActivitySheet({ close }: { close: () => void }) {
  const list = activityKinds.filter(a => a.name.toLowerCase().includes(query.trim().toLowerCase()));
  const name = kind?.name === 'Outra' ? custom.trim() : (kind?.name ?? '');
  const duration = Number(minutes); const distance = Number(km);
- const weight = s.weight || 70;
+ const weight = c.baseData.weight ?? s.weight ?? 70;
  const estimated = kind ? estimateCalories(kind.met, weight, duration, effort) : 0;
  const shown = kcal ?? estimated;
  const pace = kind?.distance ? paceLabel(duration, distance) : null;
@@ -43,8 +43,8 @@ export function ActivitySheet({ close }: { close: () => void }) {
   <label className="e-field">Atividade<input value={query} placeholder="Caminhada, futebol, dança…" onChange={e => setQuery(e.target.value)} /></label>
   <div className="activity-grid" role="listbox" aria-label="Atividades">
    {list.slice(0,6).map(a => { const Icon = icons[a.name] ?? Plus; return <Button key={a.name} variant="tool" size="touch" role="option" aria-selected={false} onClick={() => setKind(a)}><Icon /><span>{a.name}</span></Button>; })}
-   {!list.length && <p className="c-empty">Nenhuma atividade com esse nome. Use "Outra" para nome livre.</p>}
-  </div>{list.length>6&&<label className="e-field">Encontrar outra<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Digite o nome"/></label>}
+   {!list.length && <p className="c-empty">Nenhuma atividade com esse nome.</p>}{!list.some(a=>a.name==='Outra')&&<Button variant="tool" size="touch" onClick={()=>setKind(activityKinds.find(a=>a.name==='Outra')??list[0])}><Plus/><span>Outra (nome livre)</span></Button>}
+  </div>
  </>;
  return <>
   <Button variant="tool" size="touch" className="e-outline hv-back" onClick={() => setKind(null)}>Voltar</Button>

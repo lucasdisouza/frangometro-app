@@ -18,4 +18,3 @@ export function targetOrigin(key:keyof Targets,manual:(keyof Targets)[],hasBase:
 export function changedTargets(current:Targets,drafts:Record<keyof Targets,number|null>){
  const changed:(keyof Targets)[]=[];for(const k of targetKeys){const v=drafts[k];if(v!==null&&v!==current[k])changed.push(k);}return changed;
 }
-export const objectiveOptions=[{value:'Perder',label:'Perder peso',hint:'Déficit moderado'},{value:'Manter',label:'Manter peso',hint:'Gasto igual ao consumo'},{value:'Ganhar',label:'Ganhar peso',hint:'Superávit moderado'}] as const;

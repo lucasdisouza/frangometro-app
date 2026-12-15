@@ -16,7 +16,7 @@ import { GeminiInvitation,GeminiSettings } from './gemini-settings';
 import { useAvatar } from './avatar';
 import { ProfileHub } from './profile-hub';
 import { SupportNotice } from './mood-journal';
-import { BaseDataEditor,ManualTargets,TargetStatus,WeightTargetSuggestion } from './personal-targets';
+import { BaseDataEditor,WeightTargetSuggestion } from './personal-targets';
 import { useTodayRael } from './today-rael';
 import { TodayHistory } from './today-history';
 import { MealFoodEntry } from './meal-food-entry';
@@ -92,11 +92,10 @@ export function FrangoApp({ page }: { page: Page }) {
  {modal==='Humor'&&<MoodPicker close={close}/>}
  {modal==='Sono'&&<SleepSheet close={close}/>}
  {modal==='Água'&&<WaterSheet/>}
- {modal==='Peso'&&<><div className="weight-sheet-rael"><Rael pose="balanca"/></div><label className="e-field">Peso · kg<input inputMode="decimal" value={weightInput} onChange={e=>setWeightInput(e.target.value)}/></label><Button variant="app" size="touch" className="e-wide" onClick={()=>{const value=Number(weightInput.replace(',','.'));if(Number.isFinite(value)&&value>0){s.setWeight(value);close();s.setNotice('Anotado. A balança entregou o dado e saiu de fininho.');}}}><Check/>Usar {weightInput} kg</Button></>}
+ {modal==='Peso'&&<><div className="weight-sheet-rael"><Rael pose="balanca"/></div><label className="e-field">Peso · kg<input inputMode="decimal" value={weightInput} onChange={e=>setWeightInput(e.target.value)}/></label>{(()=>{const value=Number(weightInput.replace(',','.'));const ok=Number.isFinite(value)&&value>=30&&value<=300;return <><Button variant="app" size="touch" className="e-wide" disabled={!ok} onClick={()=>{s.setWeight(value);close();s.setNotice('Anotado. A balança entregou o dado e saiu de fininho.');}}><Check/>Usar {weightInput||'—'} kg</Button>{weightInput.trim()&&!ok&&<p role="alert" className="e-auth-error">Peso: use 30 a 300 kg.</p>}</>;})()}</>}
  {modal==='Atividade'&&<ActivitySheet close={close}/>}
  {modal==='Lembretes'&&<RemindersSettings/>}
  {modal==='Privacidade'&&<PrivacySettings/>}
  {modal==='Meus registros'&&<RecordReports/>}
- {modal&&!['Aplicativos conectados','IA','Dados base','Metas corporais','Metas diárias','Treino feito','Refeição rápida','Minhas refeições','Privacidade','Meus registros','Refeição','Humor','Sono','Água','Peso','Atividade','Lembretes'].includes(modal)&&<><InfoText>Ajuste rápido do seu perfil.</InfoText><label className="e-field">{modal==='Meus dados'?'Nome':'Objetivo'}<input value={modal==='Meus dados'?c.profile.name:c.profile.goal} onChange={e=>c.setProfile({...c.profile,[modal==='Meus dados'?'name':'goal']:e.target.value})}/></label><Button variant="app" size="touch" className="e-wide" onClick={close}><Check/>Confirmar</Button></>}
  </Sheet><FirstUseConsent/><Suspense fallback={null}><OnboardingQuestions/></Suspense><WeightTargetSuggestion/><Novidades/></div>;
 }
