@@ -2,7 +2,7 @@
 // Regra do Lucas: TODA melhoria que muda o uso entra aqui, SEMPRE; ajustes e correções não.
 // Para anunciar: acrescente os itens com uma `versao` nova (maior que a última). A pessoa vê só o que ainda não viu.
 export type Novidade = { id: string; titulo: string; texto: string; onde: string; versao: string };
-const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03';
+const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15';
 const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'falar', titulo: 'Falar a refeição', texto: 'Toca em Falar, diz o que comeu e toca em Parar. A IA separa os itens e você confere antes de lançar.', onde: 'Comer › Adicionar › Descrever ou falar' },
   { id: 'rotulo', titulo: 'Ler rótulo', texto: 'Foto da tabela nutricional da embalagem vira alimento seu, com os valores certos.', onde: 'Comer › Adicionar › Ler rótulo' },
@@ -22,8 +22,11 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'compras', titulo: 'Lista de compras', texto: 'Sai do que você comeu na semana. Marca o que já tem e manda pro celular de quem vai ao mercado.', onde: 'Comer › Compras' },
 ], [
   { id: 'carga-padrao', titulo: 'Carga sobe pelo padrão', texto: 'Só sugiro mais peso depois de 2 treinos no topo das repetições, e aviso se travou. Um treino ruim não derruba.', onde: 'Treino em andamento' },
+], [
+  { id: 'desfazer', titulo: 'Apagou sem querer? Desfaz', texto: 'Apagar um alimento agora mostra um aviso com botão Desfazer. Um toque e ele volta pro lugar.', onde: 'Comer › registro do dia' },
+  { id: 'conexoes', titulo: 'Strava e Hevy com nome e sobrenome', texto: 'A tela de conexões mostra se está conectado e os botões têm texto, sem adivinhar ícone.', onde: 'Perfil › Strava e Hevy' },
 ]];
-const versoes = [v1, v2, v3];
+const versoes = [v1, v2, v3, v4];
 export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));
 export const NOVIDADES_VERSAO = versoes.at(-1)!;
 /** O que a pessoa ainda não viu: tudo das versões depois da marca dela. */

@@ -5,15 +5,14 @@ import { exercises,estimatedRM,type Exercise } from './complete-data';
 import { useComplete } from './complete-state';
 import { Sheet } from './electric-parts';
 import { ExerciseProgress } from './exercise-progress';
-const pointers=import.meta.glob<{default:{url:string}}>('../../assets/exercises/*.asset.json',{eager:true});
 // Fotos do Free Exercise DB (domínio público) vêm do repositório público; as curadas ficam nos assets do app.
-const imageUrl=(file:string|undefined)=>!file?null:pointers[`../../assets/exercises/${file}.asset.json`]?.default.url??(file.includes('/')?`https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${file}`:null);
+const imageUrl=(file:string|undefined)=>!file?null:file.includes('.')?`/exercises/${file}`:(file.includes('/')?`https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${file}`:null);
 const fold=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 /** Todas as palavras da busca precisam aparecer (em qualquer ordem) no nome em português ou inglês, músculos, grupo ou equipamento. */
 /** Um nome aparece uma vez só na lista: o catálogo vem antes dos próprios; os repetidos continuam valendo no histórico pelo id. */
 export function uniqueByName<T extends {nome:string}>(list:T[]):T[]{const seen=new Set<string>();return list.filter(e=>{const k=fold(e.nome).replace(/\s+/g,' ').trim();if(seen.has(k))return false;seen.add(k);return true;});}
 export function matchesExercise(e:Exercise,query:string){const hay=fold(`${e.nome} ${e.nome_en??''} ${e.musculos} ${e.grupo_muscular} ${e.equipamento}`);return fold(query).split(/\s+/).filter(Boolean).every(w=>hay.includes(w));}
-export function ExerciseThumb({exercise}:{exercise:Exercise|undefined}) {const thumb=imageUrl(exercise?.imagens?.[0]);return thumb?<img className="hv-thumb" src={thumb} alt="" loading="lazy" width={48} height={48} draggable={false}/>:<span className="hv-thumb hv-thumb-empty" aria-hidden="true">{(exercise?.nome??'?').slice(0,1)}</span>;}
+export function ExerciseThumb({exercise}:{exercise:Exercise|undefined}) {const thumb=imageUrl(exercise?.imagens?.[0]);return thumb?<img className="hv-thumb" src={thumb} alt="" loading="lazy" width={48} height={48} draggable={false} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>:<span className="hv-thumb hv-thumb-empty" aria-hidden="true">{(exercise?.nome??'?').slice(0,1)}</span>;}
 export function ExerciseImage({exercise}:{exercise:Exercise|undefined}) {
  const [frame,setFrame]=useState(0);const [play,setPlay]=useState(false);
  useEffect(()=>{if(!play||!exercise?.imagens?.length||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t=setInterval(()=>setFrame(f=>f+1),900);return()=>clearInterval(t);},[play,exercise]);

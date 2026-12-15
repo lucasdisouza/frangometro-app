@@ -1,5 +1,5 @@
 import { dateKey } from './training-plan';
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useState, useEffect, type ReactNode } from "react";
 import { JournalProvider, useJournal } from './journal-state';
 import { CompleteProvider } from './complete-state';
 import { StravaSyncProvider } from './strava-sync';
@@ -40,7 +40,7 @@ type AppState = {
   trained: boolean; setTrained: (v: boolean) => void;
   sessionActive: boolean; setSessionActive: (v: boolean) => void;
   weight: number; setWeight: (v: number) => void;
-  notice: string; setNotice: (v: string) => void;
+  notice: string; noticeAction: { label: string; run: () => void } | null; setNotice: (v: string, action?: { label: string; run: () => void }) => void;
 };
 const AppContext = createContext<AppState | null>(null);
 export function FrangoProvider({ children }: { children: ReactNode }) { return <JournalProvider><CompleteProvider><StravaSyncProvider><FrangoSession>{children}</FrangoSession></StravaSyncProvider></CompleteProvider></JournalProvider>; }
@@ -57,18 +57,21 @@ function FrangoSession({ children }: { children: ReactNode }) {
    const dated=journal.records.filter(r=>dateKey(r.at)===selectedDate);const water=dated.filter(r=>r.kind==='water').reduce((n,r)=>n+r.value,0);const mood=dated.filter(r=>r.kind==='mood').at(-1)?.name??'Não registrado';
    const recorded=mealsForDate(allMeals.filter(m=>!m.id?.startsWith('demo-')),selectedDate,c.today);
    const meals=showExamples&&recorded.length===0?exampleMeals:recorded;
+   const [notice, setNoticeState] = useState("");
+   const [noticeAction, setNoticeAction] = useState<{ label: string; run: () => void } | null>(null);
+   // Estável (useCallback): o relógio do toast depende desta função e não pode reiniciar a cada render.
+   const setNotice = useCallback((v: string, action?: { label: string; run: () => void }) => { setNoticeState(v); setNoticeAction(v && action ? action : null); }, []);
+   // Sem espaço no aparelho: avisa em vez de perder o registro calado.
+   useEffect(()=>{const onFull=()=>setNotice('O celular ficou sem espaço para o Frangômetro e o último registro pode não ter sido salvo.');window.addEventListener('frango-storage-error',onFull);return()=>window.removeEventListener('frango-storage-error',onFull);},[setNotice]);
    function updateMeal(meal:Meal){setMeals(v=>v.map(m=>m.id===meal.id?meal:m));journal.setRecords(v=>v.map(r=>r.mealId===meal.id?{...r,name:meal.name,value:meal.calories,text:meal.detail,...(meal.slotId?{slotId:meal.slotId}:{}),details:JSON.stringify({protein:meal.protein,carbs:meal.carbs,fat:meal.fat,fiber:meal.fiber})}:r));}
-   function deleteMeal(meal:Meal){setMeals(v=>v.filter(m=>m.id!==meal.id));journal.setRecords(v=>v.filter(r=>r.mealId!==meal.id));}
+   function deleteMeal(meal:Meal){const index=allMeals.findIndex(m=>m.id===meal.id);const removed=(index>=0?allMeals[index]:undefined)??meal;const removedRecords=journal.records.map((r,i)=>({r,i})).filter(({r})=>r.mealId===meal.id);setMeals(v=>v.filter(m=>m.id!==meal.id));journal.setRecords(v=>v.filter(r=>r.mealId!==meal.id));if(index<0)return;setNotice(`Alimento apagado: ${removed.detail||removed.name}.`,{label:'Desfazer',run:()=>{setMeals(v=>v.some(m=>m.id===removed.id)?v:[...v.slice(0,Math.min(index<0?v.length:index,v.length)),removed,...v.slice(Math.min(index<0?v.length:index,v.length))]);journal.setRecords(v=>{const next=[...v];for(const {r,i} of removedRecords){if(!next.some(x=>x.id===r.id))next.splice(Math.min(i,next.length),0,r);}return next;});setNotice('Alimento restaurado.');}});}
    function storeMeal(meal:Meal){const id=crypto.randomUUID();const stored={...meal,id,at:meal.at??new Date(`${selectedDate}T${new Date().toTimeString().slice(0,8)}`).toISOString()};setMeals(v=>[...v,stored]);journal.record('meal',stored.name,stored.calories,'kcal',{mealId:id,at:stored.at,...(stored.slotId?{slotId:stored.slotId}:{}),text:stored.detail,details:JSON.stringify({protein:stored.protein??null,carbs:stored.carbs??null,fat:stored.fat??null,fiber:stored.fiber??null})});}
   const [trained, setTrained] = useLocalState('trained',false);
   const [sessionActive, setSessionActive] = useLocalState('session-active',false);
   const [storedWeight] = useLocalState('weight',emptyDefaults().weight);
   // Peso atual vem do diário (fonte única); o número antigo só vale para quem ainda não tem nenhum registro de peso.
   const weight=latestWeight(journal.records)??storedWeight;
-  const [notice, setNotice] = useState("");
-  // Sem espaço no aparelho: avisa em vez de perder o registro calado.
-  useEffect(()=>{const onFull=()=>setNotice('O celular ficou sem espaço para o Frangômetro e o último registro pode não ter sido salvo.');window.addEventListener('frango-storage-error',onFull);return()=>window.removeEventListener('frango-storage-error',onFull);},[]);
-    return <AppContext.Provider value={{ showExamples,setShowExamples,selectedDate,setSelectedDate,allMeals,updateMeal,deleteMeal,copyMeal:(meal,date)=>storeMeal(copyMealToDate(meal,date,crypto.randomUUID())),setMeals,clearSession:()=>{setMeals([]);setTrained(false);setSessionActive(false);}, concept, setConcept, dark, setDark, water, drink: () => { journal.record("water","Água",250,"ml",{at:new Date(`${selectedDate}T${new Date().toTimeString().slice(0,8)}`).toISOString()}); setNotice("Água anotada. A garrafa pediu reconhecimento de firma."); }, unDrink: () => { if (water <= 0) return; journal.setRecords(v => removeWater(v, selectedDate, WATER_STEP)); setNotice("Tirei 250 ml. Conta de água honesta."); }, mood, meals, logMeal: meal => {storeMeal(meal);setNotice("Registrado. A geladeira perdeu o argumento."); }, trained, setTrained: v=>{setTrained(v);if(v)journal.record("workout","Treino concluído",1,"treino");}, sessionActive, setSessionActive, weight, setWeight:v=>{journal.record("weight","Peso",v,"kg");}, notice, setNotice }}>{children}</AppContext.Provider>;
+    return <AppContext.Provider value={{ showExamples,setShowExamples,selectedDate,setSelectedDate,allMeals,updateMeal,deleteMeal,copyMeal:(meal,date)=>storeMeal(copyMealToDate(meal,date,crypto.randomUUID())),setMeals,clearSession:()=>{setMeals([]);setTrained(false);setSessionActive(false);}, concept, setConcept, dark, setDark, water, drink: () => { journal.record("water","Água",250,"ml",{at:new Date(`${selectedDate}T${new Date().toTimeString().slice(0,8)}`).toISOString()}); setNotice("Água anotada. A garrafa pediu reconhecimento de firma."); }, unDrink: () => { if (water <= 0) return; journal.setRecords(v => removeWater(v, selectedDate, WATER_STEP)); setNotice("Tirei 250 ml. Conta de água honesta."); }, mood, meals, logMeal: meal => {storeMeal(meal);setNotice("Registrado. A geladeira perdeu o argumento."); }, trained, setTrained: v=>{setTrained(v);if(v)journal.record("workout","Treino concluído",1,"treino");}, sessionActive, setSessionActive, weight, setWeight:v=>{journal.record("weight","Peso",v,"kg");}, notice, noticeAction, setNotice }}>{children}</AppContext.Provider>;
 }
 export function useFrango() {
   const state = useContext(AppContext);

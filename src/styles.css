@@ -2633,3 +2633,133 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 .goal-dots i[data-today=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .goal-preview{border:0}
 .photo-compare-pair img{border:0;box-shadow:var(--shadow)}
+
+/* ===== correcoes 2026-12-15 (só CSS/visual; sem liberar zoom, rolagem só essencial) =====
+   Escala única de números: herói 40–44px · secundário 22–26px · apoio ≥13px.
+   Piso de texto legível: 13px (ícones e a miniatura ilustrativa .nv-screen ficam fora).
+   !important novo só onde a regra vigente já era !important (marcado em cada bloco). */
+
+/* --- 1) Número-herói por aba: 42px --- */
+/* Comer 32→42 (!important: a regra vigente já era !important) */
+.food-daily-summary>strong{font-size:42px!important;line-height:1.05}
+.compact-food-total>strong{font-size:42px;line-height:1.05}
+/* Peso (Evolução) 30→42 */
+.evolution-weight-summary strong{font-size:42px;line-height:1.05}
+/* Treino 26→42, teto por largura p/ "12.340 kg" não estourar a meia-coluna
+   (!important: a regra vigente já era !important) */
+.training-last-stats strong{font-size:min(42px,11vw)!important;line-height:1.05}
+/* Nota da Hoje na pill: a pill é geometria SVG fixa (rect 84×28, texto 22u);
+   escala o grupo inteiro a partir do centro — texto ≈41u, pill ≈155×52u,
+   dentro do viewBox 200×200 (x 22–178, y 142–194), sem corte. */
+.ring-score{transform:scale(1.85);transform-box:fill-box;transform-origin:center}
+.ring-of{font-size:11px} /* "/100" vira apoio após a escala (≈20u) */
+
+/* --- 1b) Secundários 22–26px (Evolução não tem herói único além do Peso;
+   os números repetidos por cartão/lista são secundários, não heróis) --- */
+.goal-value{font-size:26px;line-height:1.1} /* Evolução/Objetivos 20→26 */
+.evolution-overview .metric-strip strong{font-size:26px;line-height:1.1} /* Evolução/Treinos 22→26 */
+.training-summary .metric-strip strong{font-size:26px;line-height:1.1}
+.period-insights .metric-strip strong{font-size:26px;line-height:1.1} /* Balanço 22→26 */
+.body-goal-values strong{font-size:26px;line-height:1.1} /* 22→26 */
+.body-goals-balance strong{font-size:22px} /* 18/20→22 */
+/* .streak-tile strong já é 26px: dentro da escala, sem mexer. */
+.score-balance-eq b{font-size:22px} /* Balanço da Hoje 16→22 */
+.score-balance-total b{font-size:26px} /* saldo 18→26 */
+.daily-balance-eq b{font-size:22px}
+.food-macro-line strong{font-size:16px} /* apoio forte dos macros do Comer */
+.hero-kcal-line{font-size:14px}
+.hero-kcal-line strong{font-size:18px}
+
+/* --- 4) Saldo da Hoje: espaços garantidos no visual (o JSX já tem os espaços) --- */
+.hero-balance-line{word-spacing:.14em;letter-spacing:0}
+
+/* --- 2) Piso de 13px: nav, rótulos e o 12px sistêmico --- */
+/* nav 11→13 (!important: vigente era !important) */
+.e-nav .nav-button,.electric-app.electric-app[data-page]>.e-nav a{font-size:13px!important}
+.example-ribbon{font-size:13px!important} /* vigente era !important */
+.score-intro{font-size:13px!important} /* vigente era !important */
+.score-row>small{font-size:13px!important;white-space:normal;overflow:visible;text-overflow:clip} /* vigente era !important e truncava */
+.e-head-text small{font-size:13px}
+@media(max-width:360px){
+ .e-head-text small{font-size:13px!important} /* vigente era 11px!important neste corte */
+ .e-tabs button,.e-chips button{font-size:13px!important}
+ .theme-picker button,.theme-options button{font-size:13px!important}
+ .e-nav a,.e-nav .nav-button{font-size:13px!important}
+}
+/* rótulos de 10–11px → 13px */
+.ph-group-title,.today-bubble::before,.today-question>p::before,.score-balance-eq small,
+.plan-week small,.plan-week span,.tcal-dow,.tcal-day small,.goal-pill,.goal-dots i,
+.dt-options button span,.ob-measure-field>span,.ob-hint,.goal-part text,.part-ring,
+.part-ring text,.goal-part-more,.e-date .e-date-today,.training-summary .metric-strip small,
+.strava-badge,.hv-record-pill,.rest-note,.hv-rest-push,.wedge-info text{font-size:13px}
+/* 12px sistêmico → 13px (texto legível; seletores copiados p/ empatar especificidade e vencer por ordem) */
+.copyright-footer,body:has(.today-overview) .copyright-footer,body:has(.today-overview) .test-release,
+.e-account,.e-score-how,.e-score-part strong small,.meal-entry-macros,.meal-entry-total span,
+.meal-entry-total small,.activity-grid button,.activity-kcal span,.onboarding-target small,
+.compact-today .today-bubble,.compact-slot-list small,.compact-papo button,.page-deck-nav,
+.electric-app[data-page=evolucao] .e-evolution-stats .e-label,
+.electric-app[data-page=evolucao] .e-evolution-stats small,
+.electric-app .compact-today .today-hero-heading>.e-label,.electric-app .compact-today .e-score-how,
+.e-main .compact-today .today-question,.compact-today .today-question>.rael-answers button,
+.electric-app[data-page=hoje] .today-question .rael-answers button,
+.e-auth .e-auth-sub,.e-auth .e-auth-note,.e-auth .e-auth-sync,
+.topic-screen .food-search-row small,.topic-screen .meal-entry-name,.today-remaining,
+.food-macro-line small,.food-meal-name small,.gemini-about,.gemini-skip,
+.base-data-screen .e-field small,.base-extra-sheet .e-field small,.base-confirm-sheet .comparison-table,
+.evolution-weight-context,.evolution-weight-chart .e-chart-dates,.evolution-recent-weights span,
+.evolution-recent-workouts span,.evolution-body-map .e-body-toolbar>.e-field,
+.evolution-body-map .e-body-toolbar button,.evolution-body-map .e-muscle-key button,
+.evolution-body-map .e-muscle-key small,.evolution-body-map .c-checkbox,
+.evolution-body-map .e-muscle-key>.e-label,.evolution-measures .c-record p,
+.evolution-measures .c-record small,.sports-provider small,.sports-preview small,
+.meal-schedule-editor .meal-slot-name p,.reminders-screen>.e-muted,.reminders-screen .action-row button,
+.reminders-screen .c-empty,.reminders-screen .reminder-kind-tabs button,.hv-exercise-switch,
+.hv-session .hv-exercise-name small,.hv-session .hv-chip,.hv-session .hv-sets th,.hv-set-pages,
+.hv-session .hv-hint,.hv-session .hv-superset,.electric-app[data-workout=active] .hv-exercise-name small,
+.electric-app[data-workout=active] .hv-sets th,.daily-balance-head small,.daily-balance-eq small,
+.electric-app[data-page=hoje] .daily-balance-eq small,.workout-suggestion-head small,
+.workout-suggestion-list small,.workout-suggestion-care,.today-progress-label,
+.compact-today .today-progress-label strong,.compact-today .today-progress-label small,
+.today-progress-label>span,.today-progress-row strong,.meal-entry-destination>span,
+.meal-entry-destination>small,.body-goals-balance small,.wp-tabs button,.wp-hint,.workout-pill small,
+.start-other small,.start-suggested small,.strava-auto,.strava-why,.score-row-head b small,
+.score-links small,.score-balance-note,.today-ex-main small,.part-detail-list small,
+.goal-meta,.goal-left,.goal-kinds button span,.goal-auto,.goal-preview p,.goal-preview small,
+.goal-warning,.goal-numbers span,.streak-tile span,.streak-tile strong small,.streak-tile em,
+.streak-note,.achievements li small,.achievements li b,.shopping-list li small,
+.photo-compare-pair figcaption,.photo-compare-diff small,.dt-input em,.dt-disclaimer,
+.ph-sync,.ph-status,.ph-value,.tcal-legend,.tcal-hint,.body-legend,.food-source-note,
+.meal-mode small,.packaged-per,.weekly-numbers dt,.weekly-note,.nv-count,.nv-where,
+.suggestion-pref span{font-size:13px}
+
+/* --- 3) Cortar rolagem desnecessária --- */
+/* Perfil: respiro final 120→28px, cabeça e linhas mais baixas (alvo ≥44px mantido) */
+.ph{gap:8px;padding:4px 0 28px}
+.ph-head{padding:8px 14px}
+.ph-head .e-profile-icon{width:56px;height:56px}
+.ph-group{gap:4px}
+.ph-row{min-height:44px}
+/* grupo de 1 linha só: título ao lado do cartão, sem faixa própria */
+.ph-group:has(>.ph-card>.ph-row:only-child){display:flex;align-items:center;gap:10px}
+.ph-group:has(>.ph-card>.ph-row:only-child)>.ph-card{flex:1;min-width:0}
+.ph-group:has(>.ph-card>.ph-row:only-child)>.ph-group-title{flex:0 1 auto;min-width:0}
+/* Balanço (Evolução) mais denso */
+.streaks-panel{gap:6px;margin-bottom:8px}
+.streak-tile{padding:10px}
+.weekly-summary{padding:10px;gap:6px}
+.weekly-numbers div{padding:6px 10px}
+.period-insights .metric-strip{padding:6px 0;gap:6px}
+.evolution-inline{gap:8px}
+/* foto do Treino/Início menor */
+.wc-card{height:min(52vw,26dvh);margin:8px 0}
+.wc-hero-box{margin:8px 0}
+.wc-hero{height:min(78vw,32dvh)}
+/* Treino > Plano: semana + dia + calendário compactos (colapso real = <details> no JSX) */
+.training-overview{gap:10px}
+.plan-week{margin:4px 0 10px}
+.plan-week>button{height:64px}
+.plan-day{padding:14px;margin-bottom:10px;gap:8px}
+.tcal-title{margin:14px 0 0}
+.training-overview .tcal{gap:6px;margin-top:4px}
+.training-overview .tcal-day{min-height:46px;padding:3px 1px}
+.training-overview .tcal-legend{padding:6px 8px;gap:4px 10px}

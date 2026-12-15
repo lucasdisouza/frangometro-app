@@ -86,10 +86,10 @@ describe('resumo da semana', () => {
 
 describe('novidades do Rael', () => {
   it('lista todas as funcionalidades novas, cada uma com onde achar', () => {
-    expect(novidades.length).toBe(16);
-    expect(novidadesNovas('2026-12-02.2').map(n => n.id)).toEqual(['carga-padrao']);
-    expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao']);
-    expect(novidadesNovas('').length).toBe(16);
+    expect(novidades.length).toBe(18);
+    expect(novidadesNovas('2026-12-02.2').map(n => n.id)).toEqual(['carga-padrao', 'desfazer', 'conexoes']);
+    expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao', 'desfazer', 'conexoes']);
+    expect(novidadesNovas('').length).toBe(18);
     expect(novidadesNovas(NOVIDADES_VERSAO)).toEqual([]);
     for (const n of novidades) { expect(n.titulo).toBeTruthy(); expect(n.texto.length).toBeLessThan(140); expect(n.onde).toBeTruthy(); }
   });
