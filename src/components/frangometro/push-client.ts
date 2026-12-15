@@ -23,6 +23,8 @@ export async function subscribe(publicKey: string) {
 /** Remove a inscrição push deste navegador (usado ao desativar o aparelho). */
 export async function dropSubscription() { try { const reg = await navigator.serviceWorker.getRegistration('/sw.js'); await (await reg?.pushManager.getSubscription())?.unsubscribe(); } catch { /* nada a remover */ } }
 export async function currentEndpoint() { if (!pushSupported()) return null; const reg = await navigator.serviceWorker.getRegistration('/sw.js'); return (await reg?.pushManager.getSubscription())?.endpoint ?? null; }
+/** Inscrição push completa deste aparelho (para salvar de novo no servidor se ele a perdeu). */
+export async function currentSubscription() { if (!pushSupported()) return null; const reg = await navigator.serviceWorker.getRegistration('/sw.js'); const sub = await reg?.pushManager.getSubscription(); if (!sub) return null; const j = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } }; return { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }; }
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !swAllowed()) {
   void navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { if (r.active?.scriptURL.endsWith('/sw.js')) void r.unregister(); }));
 }

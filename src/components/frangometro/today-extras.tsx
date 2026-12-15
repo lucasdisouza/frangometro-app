@@ -20,7 +20,7 @@ export function WorkoutPill(){
  useEffect(()=>{try{const saved=Number(localStorage.getItem(PILL_KEY));if(Number.isFinite(saved)&&saved>0)setTop(saved);}catch{/* sem armazenamento */}},[]);
  useEffect(()=>{const fit=()=>setTop(t=>t===null?t:clampTop(t,ref.current?.offsetHeight??56));window.addEventListener('resize',fit);return()=>window.removeEventListener('resize',fit);},[]);
  useEffect(()=>{if(!c.session)return;setNow(Date.now());const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t);},[c.session]);
- useEffect(()=>{if(!c.session)return undefined;syncRestServerPush(c.restUntil);return scheduleRestNotification(c.restUntil);},[c.session,c.restUntil]);
+ useEffect(()=>{if(!c.session)return undefined;syncRestServerPush(c.restUntil);return scheduleRestNotification(c.restUntil,{sound:c.sound,vibration:c.vibration});},[c.session,c.restUntil,c.sound,c.vibration]);
  if(!c.session)return null;
  const min=Math.max(0,Math.floor((now-c.session.start)/60000));const rest=Math.max(0,Math.ceil((c.restUntil-now)/1000));
  const down=(e:RPointerEvent<HTMLAnchorElement>)=>{const r=e.currentTarget.getBoundingClientRect();drag.current={y:e.clientY,start:r.top,moved:false};e.currentTarget.setPointerCapture(e.pointerId);};
