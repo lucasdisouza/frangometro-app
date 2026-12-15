@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Award, Barcode, Camera, Check, Flag, Flame, GripVertical, Mic, ScanText, Search, Sparkles, Target, X } from 'lucide-react';
+import { Award, Barcode, Bell, Camera, Check, Flag, Flame, GripVertical, Mic, ScanText, Search, Sparkles, Target, Timer, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useComplete } from './complete-state';
 import { useJournal } from './journal-state';
@@ -31,6 +31,9 @@ function Tela({ id }: { id: Novidade['id'] }) {
     case 'comparar': return <><div className="nv-grid">{[['Antes · 01/10', '85 kg'], ['Depois · 01/12', '81 kg']].map(([k, v]) => <div key={k}><small>{k}</small><b>{v}</b></div>)}</div><div className="nv-item"><b>Peso</b><span>−4 kg</span></div><div className="nv-item"><b>Cintura</b><span>−4 cm</span></div></>;
     case 'compras': return <>{[['Frango grelhado', '≈1,2 kg na semana'], ['Arroz', '≈900 g na semana'], ['Banana', '5 vezes na semana']].map(([t, d], i) => <div className="nv-item" key={t}>{i === 1 ? <Check /> : <span className="nv-box" />}<b>{t}</b><span>{d}</span></div>)}</>;
     case 'credito-treino': return <><div className="nv-grid">{[['Meta', '2.000'], ['Treino', '400'], ['Crédito 50%', '+200'], ['Meta do dia', '2.200']].map(([k, v]) => <div key={k}><small>{k}</small><b>{v}</b></div>)}</div><div className="nv-hint"><Flame /> Comer até o equilíbrio não tira ponto do anel.</div></>;
+    case 'lembretes-unicos': return <><div className="nv-item"><Bell /><b>Água</b><span>ligado · 10:00</span></div><div className="nv-item"><Bell /><b>Refeições</b><span>no seu almoço · 12:30</span></div><div className="nv-item"><Bell /><b>Treino</b><span>seg · qua · sex</span></div></>;
+    case 'taf-plano': return <><div className="nv-item nv-card"><Timer /><b>Corrida 12 min</b><span>meta 2.400 m</span></div><div className="nv-item nv-card"><Flag /><b>Barra fixa</b><span>meta 8 reps</span></div></>;
+    case 'onboarding-retoma': return <><div className="nv-item"><Check /><b>Objetivo</b><span>guardado</span></div><div className="nv-item"><Check /><b>Peso e altura</b><span>guardado</span></div><div className="nv-hint">Fechou no meio? Volta de onde parou.</div></>;
     default: return <div className="nv-item nv-card"><Sparkles /><b>Novidade do Rael</b></div>;
   }
 }

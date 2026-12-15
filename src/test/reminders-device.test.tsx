@@ -5,7 +5,8 @@ const fSub = vi.fn(async () => ({ ok: true }));
 let list: { id: string; label: string; endpoint: string }[] = [];
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (f: unknown) => f }));
 vi.mock('./../components/frangometro/cloud-provider', () => ({ useCloud: () => ({ session: { user: { id: 'u' } } }) }));
-vi.mock('./../components/frangometro/in-app-reminders', () => ({ InAppReminders: () => null }));
+vi.mock('./../components/frangometro/complete-state', () => ({ useComplete: () => ({ plannedFor: () => 'rest', today: '2026-11-16' }) }));
+vi.mock('./../components/frangometro/journal-state', () => ({ useJournal: () => ({ slots: [{ id: 'lunch', name: 'Almoço', time: '12:30' }] }) }));
 vi.mock('@/lib/reminders.functions', () => ({
   getPrefs: async () => null, savePrefs: async () => ({ ok: true }), getVapidPublicKey: async () => ({ publicKey: 'k' }),
   listDevices: async () => list, saveSubscription: (...a: unknown[]) => (fSub as unknown as (...x: unknown[]) => Promise<unknown>)(...a),

@@ -1,3 +1,4 @@
+import { PersonalTaf } from './personal-taf';
 import { InfoText } from './info-text';
 import { SportsConnections } from './sports-connections';
 import { StravaInvite } from './strava-invite';
@@ -149,6 +150,12 @@ export function Training(){
   <section className="plan-day"><span className="plan-date">{dayLabel(selectedDate,{weekday:'long',day:'numeric'})}</span><h3>{routine?.name??(plannedRoutine(activePlan,selectedDate)==='rest'?'Folga hoje':'Nada planejado')}</h3>{routine&&<><p className="plan-meta">{pl(routine.exercises.length,'exercício','exercícios')} · {workingSets(routine.exercises)} séries</p><Button variant="app" size="touch" className="e-wide plan-start" onClick={()=>start(routine)}><Play/>Começar este treino</Button></>}<Button variant="tool" size="touch" className="e-wide plan-edit" onClick={()=>setRotation(true)}>Montar minha semana</Button></section>
   <h2 className="tcal-title">Calendário do mês</h2><TrainingCalendar/>
   <details className="plan-goals section-space"><summary>Meu plano · indicadores</summary><TrainingPlanProgress planId={planId} editable/></details>
+  <section className="plan-taf section-space" aria-label="Plano complementar e TAF">
+   <h2 className="tcal-title">Plano complementar / TAF</h2>
+   <p className="e-muted">Um segundo plano, com semana e indicadores próprios: corrida, barra, abdominal ou o que o seu teste pedir. Não mexe no plano principal nem no histórico.</p>
+   <label className="c-checkbox"><input type="checkbox" checked={!!c.profile.taf} onChange={e=>c.setProfile({...c.profile,taf:e.target.checked})}/>Usar plano complementar / TAF</label>
+   <PersonalTaf/>
+  </section>
   
  </>}
  {tab==='historico'&&<><div className="hv-section-head"><h2>O que já rolou</h2><div><Button variant="tool" size="touch" className="e-outline" onClick={()=>setImporting(true)}>Importar Hevy</Button></div></div><WorkoutDuplicates/>{!history.length&&<InfoText>Nenhum treino registrado ainda.</InfoText>}{(showAll?[...history].sort((a,b)=>b.start-a.start):[...history].sort((a,b)=>b.start-a.start).slice(0,5)).map((w,i,list)=><div key={w.id}>{(i===0||dateKey(w.start).slice(0,7)!==dateKey(list[i-1]?.start??w.start).slice(0,7))&&<h3 className="section-space">{new Date(w.start).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h3>}<button type="button" className="hv-history" onClick={()=>setDetail(w)}><strong>{w.name}</strong><small>{dayLabel(w.start,{weekday:'long',day:'numeric',month:'short'})} · {w.origin}</small><StravaStatus workout={w} compact/><span className="hv-history-stats"><span>Tempo<b>{Math.round(((w.end??w.start)-w.start)/60000)} min</b></span><span>Volume<b>{workingVolume(w.exercises).toLocaleString('pt-BR')} kg</b></span><span>Séries<b>{workingSets(w.exercises)}</b></span></span>{w.exercises.slice(0,3).map((x,k)=><span className="hv-history-ex" key={k}><ExerciseThumb exercise={library.find(l=>l.id===x.id)}/>{pl(x.sets.filter(st=>st.type!=='W').length,'série','séries')} · {library.find(l=>l.id===x.id)?.nome??x.note??x.id}</span>)}{w.exercises.length>3&&<small className="hv-more">Ver mais {pl(w.exercises.length-3,'exercício','exercícios')}</small>}</button></div>)}{history.length>5&&<Button variant="tool" size="touch" className="e-outline e-wide" onClick={()=>setShowAll(v=>!v)}>{showAll?'Ver menos':'Ver todos'}</Button>}</>}

@@ -73,8 +73,7 @@ use the editor.
 
 - Share the validated exercise-rest input between routine drafts and active workout snapshots; arbitrary nonnegative whole seconds must persist without changing past workouts.
 - Old-app import keeps the supplied rules verbatim in `src/lib/migracao-regras.ts` and maps them to device stores in `src/lib/migracao.ts` with `legacyId`/`importId` on every created item; this keeps reimport idempotent and undo scoped.
-- Background reminders use a push-only `/sw.js` (no page caching) registered only in production on user tap, pure tested timing rules in `src/lib/reminder-rules.ts`, and VAPID keys derived server-side from a generated secret seed; in-app reminders stay as fallback.
-- In-app reminders (no account) use pure tested rules in `src/lib/in-app-reminder-rules.ts` and a device-only store; they show only while the app is open, so they stay a fallback independent of push.
+- Reminders are ONE system: a single synced `reminders` config (pure tested rules in `src/lib/reminder-rules.ts`), mirrored to the server for push delivery through a push-only `/sw.js` (no page caching) registered only in production on user tap, with VAPID keys derived server-side from a generated secret seed; the in-app banner is the fallback delivery of that same config, never a separate configuration. Meal/training reminder defaults derive from meal slots and plan days.
 - Active workouts show only the Hevy-like logger; plan/history/stats live in their own tabs.
 - Papo fires `frango-papo-opening`; the shared Sheet closes on it so nothing covers Papo.
 - Rest-end sound/vibration timing: tested `rest-rules.ts`; unlock audio on a tap.
