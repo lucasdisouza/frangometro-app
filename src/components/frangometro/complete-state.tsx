@@ -1,4 +1,4 @@
-import { emptyBase,type BaseData,type Targets } from './personal-target-rules';
+import { emptyBase,genericTargets,type BaseData,type Targets } from './personal-target-rules';
 import { createContext,useContext,useEffect,useMemo,useState,type ReactNode } from 'react';
 import { emptyDefaults } from './display-rules';
 import { useLocalState,storagePrefix } from './local-state';
@@ -14,6 +14,9 @@ export type TafPlan={competition:string;deadline:string;tests:{id:string;name:st
 export type { Goal } from './goal-rules';
 import type { Goal } from './goal-rules';
 export type ProgressPhoto={id:string;at:string;view:string;src:string};
+const DEAD_PROFILE_FIELDS=['age','height','sex','activity','goal','addExercise'] as const;
+export function hasDeadProfileFields(profile:object){return DEAD_PROFILE_FIELDS.some(k=>k in profile);}
+export function stripDeadProfileFields<T extends object>(profile:T):T{const next={...profile} as Record<string,unknown>;for(const k of DEAD_PROFILE_FIELDS)delete next[k];return next as T;}
 export function useCompleteValues(){
  const [baseData,setBaseData,baseDataReady]=useLocalState<BaseData>('base-data',emptyBase);const [bodyGoals,setBodyGoals]=useLocalState<BodyGoalsDoc>('body-goals',emptyBodyGoals);const [targetManual,setTargetManual]=useLocalState<(keyof Targets)[]>('target-manual',[]);const [targetHistory,setTargetHistory]=useLocalState<{at:string;targets:Targets;source:string}[]>('target-history',[]);const [lastTargetSuggestion,setLastTargetSuggestion]=useLocalState<string|null>('last-target-suggestion',null);
  const [routines,setRoutines]=useLocalState<Routine[]>('routines',emptyDefaults().routines);
@@ -24,7 +27,6 @@ export function useCompleteValues(){
  // Treinos terminados ou descartados: um aparelho antigo não consegue reabrir o mesmo treino.
  const [endedWorkouts,setEndedWorkouts,endedReady]=useLocalState<string[]>('ended-workouts',[]);
  const [deletedWorkouts,setDeletedWorkouts]=useLocalState<string[]>('deleted-workouts',[]);
- const [week,setWeek]=useLocalState<string[]>('week',[]);
  const [today,setToday]=useState(dateKey());useEffect(()=>{setToday(dateKey());const timer=setInterval(()=>setToday(dateKey()),60000);return()=>clearInterval(timer);},[]);
  const [plan,setPlan]=useLocalState<TrainingPlan>('training-plan',()=>({start:dateKey(),days:[],exceptions:{}}));
  const [tafLog,setTafLog]=useLocalState<{at:string;competition:string;tests:TafPlan['tests']}[]>('taf-log',[]);
@@ -44,7 +46,12 @@ export function useCompleteValues(){
  const plannedFor=(date:string)=>plannedRoutine(plan,date);
  const todayRoutine=routines.find(r=>r.id===plannedFor(today));
  const todayWorkouts=uniqueWorkouts(history).filter(w=>w.origin!=='Painel'&&dateKey(w.start)===today);
- const [profile,setProfile]=useLocalState('profile',{name:'você',age:0,height:0,sex:'Não informar',activity:'Moderada',goal:'Vida mais saudável',calories:2100,protein:140,carbs:240,fat:65,fiber:30,water:2500,step:2,addExercise:false,taf:false});
+ const [profile,setProfile,profileReady]=useLocalState('profile',{name:'você',...genericTargets,step:2,taf:false});
+ // Espelho morto: idade/altura/sexo/atividade/objetivo vivem em Dados base (base-data); profile só guarda nome, metas, passo e TAF.
+ // Dado antigo (local ou vindo da nuvem de outro aparelho) perde os campos mortos sem tocar no resto.
+ useEffect(()=>{if(profileReady&&hasDeadProfileFields(profile))setProfile(v=>stripDeadProfileFields(v));},[profileReady,profile,setProfile]);
+ // Chaves de estados mortos removidos: apaga a cópia local órfã para não voltar em exportação/restauração.
+ useEffect(()=>{try{for(const k of ['dark','trained','week','session-active'])localStorage.removeItem(storagePrefix+k);}catch{/* sem acesso ao aparelho: segue */}},[]);
  const [goals,setGoals]=useLocalState<Goal[]>('goals',[]);
  const [photos,setPhotos]=useLocalState<ProgressPhoto[]>('photos',[]);
  const [restUntil,setRestUntil]=useLocalState('rest-until',0);
@@ -60,7 +67,7 @@ export function useCompleteValues(){
  const endSession=()=>{if(session)setEndedWorkouts(v=>rememberEnded(v,session.id));setSession(null);setRestUntil(0);};
  useEffect(()=>{if(!sessionReady||!historyReady||!endedReady||!session)return;if(closeSessionReason(session,endedWorkouts,history.map(w=>w?.id),Date.now())){setEndedWorkouts(v=>rememberEnded(v,session.id));setSession(null);setRestUntil(0);}},[session,endedWorkouts,history,sessionReady,historyReady,endedReady,setSession,setEndedWorkouts,setRestUntil]);
  const updateExercises=(fn:(ex:WorkoutExercise[])=>WorkoutExercise[])=>setSession(w=>w?{...w,exercises:fn(w.exercises)}:w);
- return {deleteWorkouts,restoreWorkouts,hiddenRoutines,setHiddenRoutines,exerciseLinks,setExerciseLinks,secondaryPlan,setSecondaryPlan,primaryTracking,setPrimaryTracking,primaryLog,setPrimaryLog,baseData,setBaseData,baseDataReady,bodyGoals,setBodyGoals,targetManual,setTargetManual,targetHistory,setTargetHistory,lastTargetSuggestion,setLastTargetSuggestion,progressUndo,setProgressUndo,trainingNoticeSeen,setTrainingNoticeSeen,tafLog,setTafLog,today,plan,setPlan,plannedFor,todayRoutine,todayWorkouts,tafPlan,setTafPlan,onboarded,setOnboarded,onboardingReady,extras,setExtras,customExercises,setCustomExercises,routines,setRoutines,history,setHistory,session,setSession,endSession,week,setWeek,profile,setProfile,goals,setGoals,photos,setPhotos,restUntil,setRestUntil,sound,setSound,vibration,setVibration,tafTests,setTafTests,start,updateExercises};
+ return {deleteWorkouts,restoreWorkouts,hiddenRoutines,setHiddenRoutines,exerciseLinks,setExerciseLinks,secondaryPlan,setSecondaryPlan,primaryTracking,setPrimaryTracking,primaryLog,setPrimaryLog,baseData,setBaseData,baseDataReady,bodyGoals,setBodyGoals,targetManual,setTargetManual,targetHistory,setTargetHistory,lastTargetSuggestion,setLastTargetSuggestion,progressUndo,setProgressUndo,trainingNoticeSeen,setTrainingNoticeSeen,tafLog,setTafLog,today,plan,setPlan,plannedFor,todayRoutine,todayWorkouts,tafPlan,setTafPlan,onboarded,setOnboarded,onboardingReady,extras,setExtras,customExercises,setCustomExercises,routines,setRoutines,history,setHistory,session,setSession,endSession,profile,setProfile,goals,setGoals,photos,setPhotos,restUntil,setRestUntil,sound,setSound,vibration,setVibration,tafTests,setTafTests,start,updateExercises};
 }
 type Complete=ReturnType<typeof useCompleteValues>;
 const Context=createContext<Complete|null>(null);

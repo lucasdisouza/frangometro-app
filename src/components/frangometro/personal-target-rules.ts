@@ -16,6 +16,8 @@ export function prepareProfileMeasures(metrics:Metric[],values:Record<string,str
  return {metrics:next,entries};
 }
 export const activityFactors={'Sedentário':1.2,'Leve':1.375,'Moderado':1.55,'Intenso':1.725,'Muito intenso':1.9} as const;
+// Fonte única: onboarding e Dados base mostram a mesma descrição para o mesmo fator.
+export const activityDescriptions:Record<keyof typeof activityFactors,string>={'Sedentário':'Quase nenhum exercício na semana','Leve':'Exercício 1 a 3 dias por semana','Moderado':'Exercício 3 a 5 dias por semana','Intenso':'Exercício 6 a 7 dias por semana','Muito intenso':'Treino pesado todo dia ou trabalho braçal'};
 export type BaseData={weight:number|null;height:number|null;age:number|null;formula:'Feminina'|'Masculina'|'Média das duas'|'Prefiro não informar';activity:keyof typeof activityFactors;objective:'Manter'|'Perder'|'Ganhar';pace:number;targetWeight:number|null};
 export const emptyBase:BaseData={weight:null,height:null,age:null,formula:'Prefiro não informar',activity:'Sedentário',objective:'Manter',pace:.25,targetWeight:null};
 export const baseSchema=z.object({weight:z.number().min(30,'Peso: use 30 a 300 kg.').max(300,'Peso: use 30 a 300 kg.'),height:z.number().min(100,'Altura: use 100 a 250 cm.').max(250,'Altura: use 100 a 250 cm.'),age:z.number().int().min(18,'O app é para 18 anos ou mais.').max(100,'Idade: use 18 a 100 anos.'),formula:z.enum(['Feminina','Masculina','Média das duas','Prefiro não informar']),activity:z.enum(['Sedentário','Leve','Moderado','Intenso','Muito intenso']),objective:z.enum(['Manter','Perder','Ganhar']),pace:z.number().min(0).max(1),targetWeight:z.number().min(30).max(300).nullable()});

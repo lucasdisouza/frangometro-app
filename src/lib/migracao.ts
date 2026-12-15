@@ -6,7 +6,7 @@ const { planejar, aplicar, desfazer, novoRepo, validar, iso, totais, TABELAS } =
 export { planejar, aplicar, desfazer, novoRepo, validar, iso, totais, TABELAS };
 
 export const OUTRO_APP = 'Esse arquivo não é do Frangômetro antigo';
-export const STORE_KEYS = ['records', 'meals', 'history', 'routines', 'custom-exercises', 'plates', 'photos', 'taf-tests', 'metrics', 'slots', 'profile', 'legacy-imports', 'legacy-extras', 'sound', 'weight'] as const;
+export const STORE_KEYS = ['records', 'meals', 'history', 'routines', 'custom-exercises', 'plates', 'photos', 'taf-tests', 'metrics', 'slots', 'profile', 'base-data', 'legacy-imports', 'legacy-extras', 'sound', 'weight'] as const;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Store = any;
 export type Categoria = 'pesos' | 'refeicoes' | 'agua' | 'humor' | 'sono' | 'atividades' | 'treinos' | 'rotinas' | 'exercicios' | 'alimentos' | 'receitas' | 'refeicoesSalvas' | 'taf' | 'fotos' | 'medidas' | 'camposMedida' | 'extras';
@@ -98,10 +98,13 @@ export function aplicarNoApp(store0: Store, perfil: any, ignoradosPerfil: Ignora
   extras.forEach(([k, v]) => { if (v == null) return; const id = `${perfil.legacyPerfil}:extra:${k}`; put('extras', id, () => { store['legacy-extras'][id] = { importId, tipo: k, valor: v }; }); aviso.push(`${k}: o app novo não tem essa tela; guardado como extra do app antigo, não descartado.`); });
   const u = perfil.usuario ?? {}; const p = { ...(store0.profile ?? {}) };
   if ((!p.name || p.name === 'você') && u.nome) p.name = u.nome;
-  if (!p.age && u.idade) p.age = Number(u.idade);
-  if (!p.height && u.altura_cm) p.height = Number(u.altura_cm);
-  if ((!p.sex || p.sex === 'Não informar') && u.sexo) p.sex = u.sexo === 'm' || u.sexo === 'M' ? 'Masculino' : u.sexo === 'f' || u.sexo === 'F' ? 'Feminino' : p.sex;
   store.profile = p;
+  // Idade/altura/fórmula vivem em Dados base (base-data), não no profile; só preenche o que está vazio.
+  const baseData: any = { ...(store0['base-data'] ?? {}) };
+  if (baseData.age == null && u.idade) baseData.age = Number(u.idade);
+  if (baseData.height == null && u.altura_cm) baseData.height = Number(u.altura_cm);
+  if ((!baseData.formula || baseData.formula === 'Prefiro não informar') && u.sexo) baseData.formula = u.sexo === 'm' || u.sexo === 'M' ? 'Masculina' : u.sexo === 'f' || u.sexo === 'F' ? 'Feminina' : baseData.formula;
+  if (Object.keys(baseData).length) store['base-data'] = baseData;
   const ultimoPeso = [...perfil.pesos].sort((a: any, b: any) => a.data.localeCompare(b.data)).at(-1)?.kg;
   let pesoDefinido: number | undefined;
   if (!Number(store0.weight) && ultimoPeso && linhas.pesos.importados) { store.weight = ultimoPeso; pesoDefinido = ultimoPeso; }

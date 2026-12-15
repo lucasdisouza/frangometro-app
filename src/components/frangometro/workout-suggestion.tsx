@@ -72,7 +72,6 @@ export function WorkoutSuggestion() {
       return;
     }
     c.start(routine, 'primary');
-    s.setSessionActive(true);
     navigate({ to: '/treino' });
   };
 

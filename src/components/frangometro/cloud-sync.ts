@@ -16,12 +16,12 @@ export const STORAGE_REF = 'storage:';
 // Ficam de fora: treino aberto, descanso e sessão em andamento (mudam a cada série e só valem neste aparelho)
 // e os contadores antigos de água e humor (a tela usa o diário).
 export const SYNC_KEYS = [
-  'concept', 'consent', 'custom-exercises', 'dark', 'goals',
+  'concept', 'consent', 'custom-exercises', 'goals',
   'history', 'meals', 'metrics', 'onboarded', 'photos',
   'plate-bar', 'plate-stock', 'plate-total', 'plates', 'profile', 'records',
   'routines', 'hidden-routines', 'slots', 'sound', 'taf-log',
-  'taf-plan', 'taf-tests', 'trained', 'training-notice-seen', 'training-plan',
-  'vibration', 'week', 'rael-answers', 'rael-visits', 'base-data', 'target-manual', 'target-history', 'last-target-suggestion',
+  'taf-plan', 'taf-tests', 'training-notice-seen', 'training-plan',
+  'vibration', 'rael-answers', 'rael-visits', 'base-data', 'target-manual', 'target-history', 'last-target-suggestion',
   'onboarding-draft', 'onboarding-extras', 'reminders', 'secondary-training-plan', 'primary-training-tracking', 'primary-training-log', 'progress-undo', 'legacy-imports', 'legacy-extras', 'ended-workouts', 'deleted-workouts', 'body-goals', 'painel-link', 'novidades-vista', 'shopping-list',
 ];
 
