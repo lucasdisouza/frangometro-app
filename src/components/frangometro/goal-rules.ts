@@ -6,6 +6,8 @@ import { bodySeries } from './body-goal-rules';
 import { dateKey } from './training-plan';
 import { isHidden } from './activity-edit-rules';
 import { activityDuplicatesWorkout, workoutRecordDuplicatesHistory } from './activity-rules';
+import { burnedKcal } from './daily-balance-rules';
+import { effectiveCalorieGoal } from './meter-levels';
 
 // Semanais (antigos, continuam funcionando) + metas com prazo (todas as novas têm número, prazo e plano).
 export type WeeklyKind = 'workouts_week' | 'protein_days' | 'calories_days' | 'water_days' | 'minutes_week';
@@ -270,7 +272,7 @@ function latestMetric(records: JournalRecord[], metricId: string) {
 function dayHit(kind: GoalKind, d: GoalData, date: string, today: string, hours = 7) {
   if (kind === 'protein_count') return d.profile.protein > 0 && mealsOn(d, date, today).reduce((n, m) => n + (m.protein ?? 0), 0) >= d.profile.protein;
   if (kind === 'water_count') return d.profile.water > 0 && waterOn(d, date) >= d.profile.water;
-  if (kind === 'calories_count') { if (date >= today) return false; const ms = mealsOn(d, date, today); const k = ms.reduce((n, m) => n + m.calories, 0); return ms.length > 0 && k >= d.profile.calories * 0.9 && k <= d.profile.calories * 1.1; }
+  if (kind === 'calories_count') { if (date >= today) return false; const ms = mealsOn(d, date, today); const k = ms.reduce((n, m) => n + m.calories, 0); const goal = effectiveCalorieGoal(d.profile.calories, burnedKcal(d.records, d.workouts, at => dateKey(at), date, d.weightNow)); return ms.length > 0 && k >= goal * 0.9 && k <= goal * 1.1; }
   if (kind === 'sleep_count') return d.records.some(r => r.kind === 'sleep' && dateKey(r.at) === date && r.value >= hours * 60);
   return false;
 }

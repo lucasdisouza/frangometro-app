@@ -9,7 +9,9 @@ import { useComplete } from './complete-state';
 import { dateKey } from './training-plan';
 import { activeMealSlots, belongsToSlot } from './meal-schedule';
 import { activitiesOn, exerciseLine, activityStatus, ACTIVITY_GOAL_MIN } from './day-activity';
-import { scorePartGoals } from './meter-levels';
+import { effectiveCalorieGoal, scorePartGoals, TRAINING_CREDIT_LABEL } from './meter-levels';
+import { burnedKcal } from './daily-balance-rules';
+import { uniqueWorkouts } from './workout-analysis';
 import { hiddenStravaRecords } from './activity-edit-rules';
 import { pl } from '@/lib/plural';
 import { RaelEmpty } from './rael-empty';
@@ -37,8 +39,9 @@ export function PartDetail({ part, onAdd }: { part: PartName; onAdd: (open: stri
   if (part === 'Calorias' || part === 'Proteína') {
     const key = part === 'Calorias' ? 'calories' : 'protein';
     const total = s.meals.reduce((n, m) => n + (m[key] ?? 0), 0);
-    const goal = part === 'Calorias' ? c.profile.calories : c.profile.protein; const unit = part === 'Calorias' ? 'kcal' : 'g';
-    summary = `${fmt(total)} de ${fmt(goal)} ${unit}`;
+    const burned = part === 'Calorias' ? burnedKcal(j.records, uniqueWorkouts(c.history), at => dateKey(at), date, c.baseData.weight) : 0;
+    const goal = part === 'Calorias' ? effectiveCalorieGoal(c.profile.calories, burned) : c.profile.protein; const unit = part === 'Calorias' ? 'kcal' : 'g';
+    summary = `${fmt(total)} de ${fmt(goal)} ${unit}${burned > 0 ? ` · meta ${fmt(c.profile.calories)} + ${TRAINING_CREDIT_LABEL} do treino (${fmt(burned)} kcal líquidas)` : ''}`;
     rows = s.meals.filter(m => key === 'calories' || (m.protein ?? 0) > 0).map((m, i) => ({ key: m.id ?? String(i), title: m.name, meta: [m.time, m.detail].filter(Boolean).join(' · '), side: `${fmt(m[key] ?? 0)} ${unit}` }));
     empty = 'Nenhuma refeição neste dia ainda.';
   } else if (part === 'Água') {
