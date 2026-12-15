@@ -28,7 +28,7 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
 ], [
   { id: 'credito-treino', titulo: 'Treino conta na meta do dia', texto: 'Metade do gasto do treino entra na meta do anel, com o valor na tela. Comer até o equilíbrio não tira ponto.', onde: 'Hoje › anel › Calorias' },
 ], [
-  { id: 'lembretes-unicos', titulo: 'Lembrete é um só', texto: 'Acabou a bagunça de dois sistemas: uma configuração só vale dentro do app e com ele fechado, e o horário já nasce do seu almoço e dos dias de treino.', onde: 'Perfil › Notificações' },
+  { id: 'lembretes-unicos', titulo: 'Lembrete é um só', texto: 'Uma configuração só, dentro do app e com ele fechado. O horário já nasce do seu almoço e dos dias de treino.', onde: 'Perfil › Notificações' },
   { id: 'taf-plano', titulo: 'Plano complementar / TAF', texto: 'Corrida, barra, abdominal: um segundo plano com semana e indicadores próprios, sem mexer no principal. Liga com um toque.', onde: 'Treino › Plano' },
   { id: 'onboarding-retoma', titulo: 'Parou no meio? Continua', texto: 'As perguntas iniciais guardam cada resposta: fechou, recarregou ou trocou de aparelho, volta de onde parou. Nada se perde.', onde: 'Perfil › Ajuda › Refazer as perguntas' },
 ]];
