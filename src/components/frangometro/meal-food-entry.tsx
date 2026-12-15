@@ -8,6 +8,8 @@ import { useFrango } from './state';
 import { dateKey } from './training-plan';
 import { shortDayLabel } from './day-labels';
 import { useJournal } from './journal-state';
+import { useComplete } from './complete-state';
+import { registroInitialMode } from './onboarding-draft-rules';
 import { useRaelAssistant } from './rael-assistant';
 import { GeminiSettings, useGeminiKey } from './gemini-settings';
 import type { MealSlot } from './journal-data';
@@ -42,11 +44,11 @@ function rowValues(row: PendingRow) {
  return { calories: Math.round(base.calories * factor), protein: round(base.protein * factor), carbs: round(base.carbs * factor), fat: round(base.fat * factor), fiber: round(base.fiber * factor) };
 }
 
-export function MealFoodEntry({ slot, close }: { slot: MealSlot; close: () => void; initialMode?: string }) {
- const s = useFrango(); const j = useJournal(); const ai = useRaelAssistant(); const keyAvailable = useGeminiKey();
+export function MealFoodEntry({ slot, close, initialMode }: { slot: MealSlot; close: () => void; initialMode?: string }) {
+ const s = useFrango(); const j = useJournal(); const c = useComplete(); const ai = useRaelAssistant(); const keyAvailable = useGeminiKey();
  const [query, setQuery] = useState(''); const [results, setResults] = useState<FoodItem[]>([]);
  const [rows, setRows] = useState<PendingRow[]>([]); const [openRow, setOpenRow] = useState<string | null>(null); const [swapRow, setSwapRow] = useState<string | null>(null);
- const [aiText, setAiText] = useState(''); const [mode, setMode] = useState<Mode | null>(null); const [mine, setMine] = useState<SavedPlate[]>([]); const [busy, setBusy] = useState(false); const [aiError, setAiError] = useState('');
+ const [aiText, setAiText] = useState(''); const [mode, setMode] = useState<Mode | null>(() => (initialMode === 'foto' || initialMode === 'texto' || initialMode === 'rotulo' || initialMode === 'codigo' ? initialMode : registroInitialMode(c.extras.registro))); const [mine, setMine] = useState<SavedPlate[]>([]); const [busy, setBusy] = useState(false); const [aiError, setAiError] = useState('');
  const [activate, setActivate] = useState(false); const [saved, setSaved] = useState(false);
  const [slotId,setSlotId]=useState(slot.id);
  const selectedSlot=j.slots.find(v=>v.id===slotId&&!v.hidden);

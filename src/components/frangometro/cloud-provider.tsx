@@ -19,6 +19,7 @@ type CloudValue = {
   lastError: string;
   generation: number;
   email: string;
+  accountName: string;
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (email: string, password: string, name: string) => Promise<string | null>;
   signInWithGoogle: () => Promise<void>;
@@ -245,6 +246,7 @@ export function CloudProvider({ children }: { children: ReactNode }) {
   const value = useMemo<CloudValue>(() => ({
     session, authReady, syncState, lastError, generation,
     email: session?.user.email ?? '',
+    accountName: String(session?.user.user_metadata?.['full_name'] ?? session?.user.user_metadata?.['name'] ?? ''),
     signIn, signUp, signInWithGoogle, resetPassword, signOut, syncNow,
   }), [session, authReady, syncState, lastError, generation, signIn, signUp, signInWithGoogle, resetPassword, signOut, syncNow]);
 

@@ -24,6 +24,7 @@ import { PainelLink } from './painel-link';
 import { usePrivateAccess } from './use-private-access';
 import { RecadoForm, RecadosRecebidos } from './recado-form';
 import { UsoContador } from './uso-contador';
+import { motivoOptions, registroOptions } from './onboarding-draft-rules';
 
 // Perfil em grupos: cada linha tem ícone, título curto, valor atual e seta. A edição acontece dentro de cada tela.
 export function Row({ icon, title, value, onClick, to, href }: { icon: ReactNode; title: string; value?: string; onClick?: () => void; to?: string; href?: string }) {
@@ -93,6 +94,12 @@ export function ProfileHub({ open, themePref, setThemePref, fallbackImg, testMod
       {screen === 'dados-pessoais' && <div className="ph-screen">
         <label className="e-field">Seu nome<input value={name} placeholder="Seu nome" onChange={e => c.setProfile({ ...c.profile, name: e.target.value })} /></label>
         <Row icon={<User />} title="Altura, peso e rotina" onClick={goBase} />
+        <fieldset className="section-space"><legend className="e-label">O que te traz pra granja</legend>
+          {motivoOptions.map(m => <label key={m} className="c-checkbox"><input type="checkbox" checked={c.extras.motivos.includes(m)} onChange={e => c.setExtras({ ...c.extras, motivos: e.target.checked ? [...c.extras.motivos, m] : c.extras.motivos.filter(x => x !== m) })} />{m}</label>)}
+        </fieldset>
+        <label className="e-field">Como prefere registrar<select value={c.extras.registro} onChange={e => c.setExtras({ ...c.extras, registro: e.target.value })}><option value="">Sem preferência</option>{registroOptions.map(r => <option key={r} value={r}>{r}</option>)}</select></label>
+        <label className="e-field">Come mais no fim de semana?<select value={c.extras.fds} onChange={e => c.setExtras({ ...c.extras, fds: e.target.value })}><option value="">Prefiro não dizer</option><option value="Sim">Sim</option><option value="Não">Não</option></select></label>
+        <p className="e-muted">O Rael usa isso para te cobrar do seu jeito, e a preferência de registro abre a tela de refeição no seu modo.</p>
         {testMode&&<label className="c-checkbox"><input type="checkbox" checked={s.showExamples} onChange={e => s.setShowExamples(e.target.checked)} />Ver exemplo</label>}
       </div>}
       {screen === 'copia' && <div className="ph-screen">

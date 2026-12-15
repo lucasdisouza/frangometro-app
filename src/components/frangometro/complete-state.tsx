@@ -9,6 +9,7 @@ import { uniqueWorkouts } from './workout-analysis';
 import { exerciseNames,previousExercise,alignedPrevious } from './exercise-match';
 import { closeSessionReason,rememberEnded,forgetDeleted,withoutDeleted } from './workout-session-rules';
 import { emptyBodyGoals, type BodyGoalsDoc } from './body-goal-rules';
+import { emptyExtras, normalizeExtras, type OnboardingExtras } from './onboarding-draft-rules';
 export type TafPlan={competition:string;deadline:string;tests:{id:string;name:string;unit:string;target:number;current:number;direction?:'increase'|'decrease'}[]};
 export type { Goal } from './goal-rules';
 import type { Goal } from './goal-rules';
@@ -32,6 +33,7 @@ export function useCompleteValues(){
  const [primaryTracking,setPrimaryTracking]=useLocalState<TafPlan>('primary-training-tracking',{competition:'',deadline:'',tests:[]});
  const [primaryLog,setPrimaryLog]=useLocalState<{at:string;competition:string;tests:TafPlan['tests']}[]>('primary-training-log',[]);
  const [onboarded,setOnboarded,onboardingReady]=useLocalState('onboarded',false);
+ const [storedExtras,setExtras]=useLocalState<OnboardingExtras>('onboarding-extras',emptyExtras);const extras=useMemo(()=>normalizeExtras(storedExtras),[storedExtras]);
  const [storedCustomExercises,setCustomExercises]=useLocalState<import('./complete-data').Exercise[]>('custom-exercises',[]);
  // Exercícios próprios importados podem vir sem a lista de imagens; completa os campos para as telas não quebrarem.
  const customExercises=useMemo(()=>repairCustomExercises(storedCustomExercises),[storedCustomExercises]);
@@ -58,7 +60,7 @@ export function useCompleteValues(){
  const endSession=()=>{if(session)setEndedWorkouts(v=>rememberEnded(v,session.id));setSession(null);setRestUntil(0);};
  useEffect(()=>{if(!sessionReady||!historyReady||!endedReady||!session)return;if(closeSessionReason(session,endedWorkouts,history.map(w=>w?.id),Date.now())){setEndedWorkouts(v=>rememberEnded(v,session.id));setSession(null);setRestUntil(0);}},[session,endedWorkouts,history,sessionReady,historyReady,endedReady,setSession,setEndedWorkouts,setRestUntil]);
  const updateExercises=(fn:(ex:WorkoutExercise[])=>WorkoutExercise[])=>setSession(w=>w?{...w,exercises:fn(w.exercises)}:w);
- return {deleteWorkouts,restoreWorkouts,hiddenRoutines,setHiddenRoutines,exerciseLinks,setExerciseLinks,secondaryPlan,setSecondaryPlan,primaryTracking,setPrimaryTracking,primaryLog,setPrimaryLog,baseData,setBaseData,baseDataReady,bodyGoals,setBodyGoals,targetManual,setTargetManual,targetHistory,setTargetHistory,lastTargetSuggestion,setLastTargetSuggestion,progressUndo,setProgressUndo,trainingNoticeSeen,setTrainingNoticeSeen,tafLog,setTafLog,today,plan,setPlan,plannedFor,todayRoutine,todayWorkouts,tafPlan,setTafPlan,onboarded,setOnboarded,onboardingReady,customExercises,setCustomExercises,routines,setRoutines,history,setHistory,session,setSession,endSession,week,setWeek,profile,setProfile,goals,setGoals,photos,setPhotos,restUntil,setRestUntil,sound,setSound,vibration,setVibration,tafTests,setTafTests,start,updateExercises};
+ return {deleteWorkouts,restoreWorkouts,hiddenRoutines,setHiddenRoutines,exerciseLinks,setExerciseLinks,secondaryPlan,setSecondaryPlan,primaryTracking,setPrimaryTracking,primaryLog,setPrimaryLog,baseData,setBaseData,baseDataReady,bodyGoals,setBodyGoals,targetManual,setTargetManual,targetHistory,setTargetHistory,lastTargetSuggestion,setLastTargetSuggestion,progressUndo,setProgressUndo,trainingNoticeSeen,setTrainingNoticeSeen,tafLog,setTafLog,today,plan,setPlan,plannedFor,todayRoutine,todayWorkouts,tafPlan,setTafPlan,onboarded,setOnboarded,onboardingReady,extras,setExtras,customExercises,setCustomExercises,routines,setRoutines,history,setHistory,session,setSession,endSession,week,setWeek,profile,setProfile,goals,setGoals,photos,setPhotos,restUntil,setRestUntil,sound,setSound,vibration,setVibration,tafTests,setTafTests,start,updateExercises};
 }
 type Complete=ReturnType<typeof useCompleteValues>;
 const Context=createContext<Complete|null>(null);

@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {datePlan,mondayOnOrBefore,sequencePlan,weekFromPlan,weeklyPlan} from '../components/frangometro/onboarding-schedule-rules';
+import {datePlan,mondayOnOrBefore,scheduleDirty,sequencePlan,weekFromPlan,weeklyPlan} from '../components/frangometro/onboarding-schedule-rules';
 import {plannedRoutine} from '../components/frangometro/training-plan';
 const plan={start:'2026-11-01',days:[],exceptions:{'2026-11-10':'x','2026-12-25':'old'}};
 describe('agenda do onboarding',()=>{
@@ -22,5 +22,12 @@ describe('agenda do onboarding',()=>{
   const p=datePlan({...plan,exceptions:{'2026-11-10':'x','2026-12-25':'old'}},[{date:'2026-12-01',routineId:'A'}],'2026-11-22')!;
   expect(p.exceptions).toEqual({'2026-11-10':'x','2026-12-01':'A'});
   expect(datePlan(plan,[{date:'',routineId:'A'}],'2026-11-22')).toBeNull();
+ });
+ it('agenda mexida sem salvar é detectada para salvar ao avançar',()=>{
+  const saved=weeklyPlan(plan,'2026-11-22',['A','','B','','','',''])!;
+  expect(scheduleDirty(saved,'2026-11-22','semana',weekFromPlan(saved),[])).toBe(false);
+  expect(scheduleDirty(saved,'2026-11-22','semana',['A','','B','','C','',''],[])).toBe(true);
+  expect(scheduleDirty(plan,'2026-11-22','semana',['','','','','','',''],[])).toBe(false);
+  expect(scheduleDirty(plan,'2026-11-22','sequencia',[],['A','rest'])).toBe(true);
  });
 });

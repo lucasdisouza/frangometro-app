@@ -194,6 +194,7 @@ export function RaelPapoProvider({ children }: { children: ReactNode }) {
         (r) => new Date(r.at).getTime() >= lower && new Date(r.at).getTime() <= upper,
       ),
       goals: c.goals,
+      preferencias: c.extras,
       trainingPlans: {primary:c.primaryTracking,secondary:c.profile.taf?c.tafPlan:null},
       primaryResults:c.primaryLog.filter(r=>new Date(r.at).getTime()>=lower&&new Date(r.at).getTime()<=upper),
       targets: {

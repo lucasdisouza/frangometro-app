@@ -37,3 +37,10 @@ export function weekFromPlan(plan: TrainingPlan): string[] {
   plan.days.forEach((id, i) => { out[(offset + i) % 7] = id === REST ? '' : id; });
   return out;
 }
+
+/** Agenda mexida e ainda não salva? Compara o rascunho da tela com o plano guardado. */
+export function scheduleDirty(plan: TrainingPlan, today: string, mode: 'semana' | 'sequencia', week: string[], seq: string[]): boolean {
+  const next = mode === 'semana' ? weeklyPlan(plan, today, week) : sequencePlan(plan, today, seq);
+  if (!next) return mode === 'semana' ? week.some(Boolean) : seq.some(id => id && id !== REST);
+  return next.start !== plan.start || next.days.length !== plan.days.length || next.days.some((id, i) => id !== plan.days[i]);
+}

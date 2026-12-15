@@ -22,7 +22,7 @@ export const SYNC_KEYS = [
   'routines', 'hidden-routines', 'slots', 'sound', 'taf-log',
   'taf-plan', 'taf-tests', 'trained', 'training-notice-seen', 'training-plan',
   'vibration', 'week', 'rael-answers', 'rael-visits', 'base-data', 'target-manual', 'target-history', 'last-target-suggestion',
-  'secondary-training-plan', 'primary-training-tracking', 'primary-training-log', 'progress-undo', 'legacy-imports', 'legacy-extras', 'ended-workouts', 'deleted-workouts', 'body-goals', 'painel-link', 'novidades-vista', 'shopping-list',
+  'onboarding-draft', 'onboarding-extras', 'secondary-training-plan', 'primary-training-tracking', 'primary-training-log', 'progress-undo', 'legacy-imports', 'legacy-extras', 'ended-workouts', 'deleted-workouts', 'body-goals', 'painel-link', 'novidades-vista', 'shopping-list',
 ];
 
 type PhotoLike = { id?: string; src?: unknown; path?: unknown };

@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState, type MutableRefObject } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useComplete } from './complete-state';
 import { useFrango } from './state';
-import { REST, sequencePlan, weekFromPlan, weekdayNames, weeklyPlan } from './onboarding-schedule-rules';
+import { REST, scheduleDirty, sequencePlan, weekFromPlan, weekdayNames, weeklyPlan } from './onboarding-schedule-rules';
 
 type Mode = 'semana' | 'sequencia';
 /** Montar a semana: um caminho só (Treino e primeiros passos). Duas abas: dias da semana ou sequência que se repete. */
-export function ScheduleEditor({ secondary = false }: { secondary?: boolean }) {
+export function ScheduleEditor({ secondary = false, commitRef }: { secondary?: boolean; commitRef?: MutableRefObject<(() => boolean) | null> }) {
   const c = useComplete(); const s = useFrango();
   const plan = secondary ? c.secondaryPlan : c.plan;
   const setPlan = secondary ? c.setSecondaryPlan : c.setPlan;
@@ -21,9 +21,21 @@ export function ScheduleEditor({ secondary = false }: { secondary?: boolean }) {
   const options = (withRest: boolean) => <>{withRest && <option value="">Folga</option>}{c.routines.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}{!withRest && <option value={REST}>Folga</option>}</>;
   const commit = () => {
     const next = mode === 'semana' ? weeklyPlan(plan, c.today, week) : sequencePlan(plan, c.today, seq);
-    if (!next) { setError(mode === 'semana' ? 'Escolha um treino em pelo menos um dia.' : 'Adicione pelo menos um dia de treino.'); return; }
+    if (!next) { setError(mode === 'semana' ? 'Escolha um treino em pelo menos um dia.' : 'Adicione pelo menos um dia de treino.'); return false; }
     setPlan(next); setSaved(true); setError(''); s.setNotice('Semana salva. O calendário já mudou.');
+    return true;
   };
+  // Quem avança de tela (onboarding) salva a agenda mexida em vez de perder em silêncio.
+  // Sem nada mexido, ou sem nenhum treino escolhido, avançar é pular de propósito: libera.
+  useEffect(() => {
+    if (!commitRef) return;
+    commitRef.current = () => {
+      if (!scheduleDirty(plan, c.today, mode, week, seq)) return true;
+      const hasTraining = mode === 'semana' ? week.some(Boolean) : seq.some(id => id && id !== REST);
+      return hasTraining ? commit() : true;
+    };
+    return () => { commitRef.current = null; };
+  });
   return <div className="ob-schedule sched">
     <div className="ob-modes" role="tablist" aria-label="Como montar">{([['semana', 'Dias da semana'], ['sequencia', 'Sequência']] as [Mode, string][]).map(([m, l]) =>
       <button key={m} type="button" role="tab" aria-selected={mode === m} className="ob-mode" data-active={mode === m} onClick={() => { setMode(m); touch(); }}>{l}</button>)}</div>
@@ -45,6 +57,6 @@ export function ScheduleEditor({ secondary = false }: { secondary?: boolean }) {
     <p className="e-muted sched-help">Para mudar só um dia, toque nele no calendário.</p>
     {error && <p role="alert" className="e-auth-error">{error}</p>}
     {saved && <p role="status" className="e-auth-ok">Salvo.</p>}
-    <Button variant="app" size="touch" className="e-wide sched-save" onClick={commit}>Salvar</Button>
+    <Button variant="app" size="touch" className="e-wide sched-save" onClick={() => commit()}>Salvar</Button>
   </div>;
 }
