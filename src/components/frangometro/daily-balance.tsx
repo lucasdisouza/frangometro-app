@@ -22,7 +22,7 @@ export function DailyBalance() {
    <div><dt>Gasto · basal até agora + treino</dt><dd>{result.spent===null?'Não disponível':`${format(result.spent)} kcal`}</dd></div>
    <div><dt>Saldo · ingerido − gasto</dt><dd>{result.balance===null?'Não disponível':`${result.balance>0?'+':''}${format(result.balance)} kcal`}</dd></div>
   </dl>
-  {result.spent===null?<><p className="e-muted">Preencha peso, altura e idade nos dados de base do Perfil para estimar o gasto.</p><Button asChild variant="tool" size="touch" className="e-wide e-outline"><Link to="/perfil" onClick={()=>setOpen(false)}>Abrir Perfil</Link></Button></>:<p className="e-muted">O gasto basal ({format(result.basalDay??0)} kcal no dia) vai subindo com as horas; somado a ele está o gasto em treino e atividades ({format(result.burned)} kcal, estimado). Não é uma medição do gasto real.</p>}
+  {result.spent===null?<><p className="e-muted">Preencha peso, altura e idade nos dados de base do Perfil para estimar o gasto.</p><Button asChild variant="tool" size="touch" className="e-wide e-outline"><Link to="/perfil" onClick={()=>setOpen(false)}>Abrir Perfil</Link></Button></>:<p className="e-muted">O gasto basal ({format(result.basalDay??0)} kcal no dia) vai subindo com as horas; somado a ele está o gasto líquido em treino e atividades ({format(result.burned)} kcal estimadas, já sem o repouso do período — ele já está no basal). Não é uma medição do gasto real.</p>}
   <p className="e-muted">Meta alimentar: {format(c.profile.calories)} kcal. Meta não é gasto. O saldo usa apenas refeições registradas, sem exemplos.</p>
  </Sheet></>;
 }

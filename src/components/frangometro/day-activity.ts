@@ -4,11 +4,10 @@ import type { Workout } from './complete-data';
 import { dateKey } from './training-plan';
 import { uniqueWorkouts } from './workout-analysis';
 import { isHidden } from './activity-edit-rules';
-import { fallbackKcal } from './activity-rules';
+import { activityDuplicatesWorkout, fallbackKcal, netKcal, strengthNetKcal } from './activity-rules';
 
-export type DayExercise = { id: string; name: string; minutes: number; kcal: number | null; km: number | null; sport?: string | undefined; source: string; at: number; kind: 'activity' | 'workout' };
+export type DayExercise = { id: string; name: string; minutes: number; kcal: number | null; km: number | null; sport?: string | undefined; source: string; at: number; kind: 'activity' | 'workout'; workSets?: number };
 
-const KCAL_PER_MIN = 5; // mesma estimativa do balanço do dia quando o Strava não manda calorias
 function parse(details?: string): { kcal?: number; distance?: number; km?: number; provider?: string; sport?: string } {
   try { const v = JSON.parse(details ?? '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
 }
@@ -22,21 +21,23 @@ export function recentActivities(records: JournalRecord[], limit: number): DayEx
   }).sort((a, b) => b.at - a.at).slice(0, limit);
 }
 export function activitiesOn(records: JournalRecord[], history: Workout[], date: string): DayExercise[] {
-  const acts = records.filter(r => r.kind === 'activity' && !isHidden(r) && dateKey(r.at) === date).map<DayExercise>(r => {
+  const dayWorkouts = uniqueWorkouts(history).filter(w => w.origin !== 'Painel' && dateKey(w.start) === date);
+  const acts = records.filter(r => r.kind === 'activity' && !isHidden(r) && dateKey(r.at) === date && !activityDuplicatesWorkout({ sport: parse(r.details).sport, name: r.name, at: r.at, minutes: r.value }, dayWorkouts)).map<DayExercise>(r => {
     const d = parse(r.details);
     return { id: r.id, name: r.name, minutes: Math.round(r.value), kcal: num(d.kcal), km: num(d.distance ?? d.km), sport: d.sport, source: d.provider ?? 'Manual', at: new Date(r.at).getTime(), kind: 'activity' };
   });
   const seen = new Set<string>();
-  const workouts = uniqueWorkouts(history).filter(w => w.origin !== 'Painel' && dateKey(w.start) === date && !seen.has(w.id) && (seen.add(w.id), true)).map<DayExercise>(w => {
+  const workouts = dayWorkouts.filter(w => !seen.has(w.id) && (seen.add(w.id), true)).map<DayExercise>(w => {
     const minutes = Math.max(0, Math.round(((w.end ?? w.start) - w.start) / 60000));
-    return { id: w.id, name: w.name, minutes, kcal: null, km: null, source: w.origin, at: w.start, kind: 'workout' };
+    const workSets = (w.exercises ?? []).reduce((n, e) => n + e.sets.filter(s => s.done && s.type !== 'W').length, 0);
+    return { id: w.id, name: w.name, minutes, kcal: null, km: null, source: w.origin, at: w.start, kind: 'workout', workSets };
   });
   return [...acts, ...workouts].sort((a, b) => a.at - b.at);
 }
-/** kcal mostradas: as do Strava; senão estimativa (MET do esporte × peso × tempo), marcada como estimada. */
+/** kcal LÍQUIDAS mostradas — a mesma conta do balanço: bruta do Strava menos repouso; senão (MET − 1) × peso × tempo, estimada. */
 export function shownKcal(e: DayExercise, weightKg?: number | null): { value: number; estimated: boolean } | null {
-  if (e.kcal !== null) return { value: Math.round(e.kcal), estimated: false };
-  return e.minutes > 0 ? { value: e.kind === 'activity' ? fallbackKcal({ sport: e.sport, name: e.name, minutes: e.minutes, weightKg }) : e.minutes * KCAL_PER_MIN, estimated: true } : null;
+  if (e.kcal !== null) return { value: netKcal(e.kcal, e.minutes, weightKg), estimated: false };
+  return e.minutes > 0 ? { value: e.kind === 'activity' ? fallbackKcal({ sport: e.sport, name: e.name, minutes: e.minutes, weightKg }) : strengthNetKcal({ minutes: e.minutes, workSets: e.workSets ?? 0, weightKg }), estimated: true } : null;
 }
 export function exerciseLine(e: DayExercise, weightKg?: number | null): string {
   const k = shownKcal(e, weightKg);

@@ -5,6 +5,7 @@ import type { Meal } from './state';
 import { bodySeries } from './body-goal-rules';
 import { dateKey } from './training-plan';
 import { isHidden } from './activity-edit-rules';
+import { activityDuplicatesWorkout, workoutRecordDuplicatesHistory } from './activity-rules';
 
 // Semanais (antigos, continuam funcionando) + metas com prazo (todas as novas têm número, prazo e plano).
 export type WeeklyKind = 'workouts_week' | 'protein_days' | 'calories_days' | 'water_days' | 'minutes_week';
@@ -241,6 +242,8 @@ export function sessionsIn(d: GoalData, sport: SportId, from: string, to: string
   const out: Session[] = [];
   for (const r of d.records) {
     if (r.kind !== 'activity' || isHidden(r) || !inside(dateKey(r.at))) continue;
+    // Atividade de força que repete treino do histórico não vira segunda sessão.
+    if (activityDuplicatesWorkout({ sport: typeof parse(r.details)['sport'] === 'string' ? parse(r.details)['sport'] as string : undefined, name: r.name, at: r.at, minutes: posNum(r.value) }, d.workouts)) continue;
     if (sport === 'treino' ? !matchesSport(r, 'treino') : !matchesSport(r, sport)) continue;
     const det = parse(r.details);
     out.push({ at: r.at, minutes: posNum(r.value), km: posNum(det['distance'] ?? det['km']) });
@@ -251,7 +254,8 @@ export function sessionsIn(d: GoalData, sport: SportId, from: string, to: string
       if (w.origin === 'Painel' || seen.has(w.id) || !inside(dateKey(w.start))) continue; seen.add(w.id);
       out.push({ at: new Date(w.start).toISOString(), minutes: Math.max(0, ((w.end ?? w.start) - w.start) / 60000), km: 0 });
     }
-    for (const r of d.records) if (r.kind === 'workout' && inside(dateKey(r.at))) out.push({ at: r.at, minutes: posNum(r.value), km: 0 });
+    // Registro-sombra antigo ('Treino concluído') não conta de novo: o treino já entrou pelo histórico.
+    for (const r of d.records) if (r.kind === 'workout' && inside(dateKey(r.at)) && !workoutRecordDuplicatesHistory(r.at, d.workouts)) out.push({ at: r.at, minutes: posNum(r.value), km: 0 });
   }
   return out;
 }

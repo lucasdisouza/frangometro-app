@@ -1,5 +1,5 @@
 import { describe,expect,it } from 'vitest';
-import { goalView,normalizeGoal,goalProblem,createGoal,weekDates,type Goal,type GoalData,type GoalKind } from '../components/frangometro/goal-rules';
+import { goalView,normalizeGoal,goalProblem,createGoal,weekDates,sessionsIn,type Goal,type GoalData,type GoalKind } from '../components/frangometro/goal-rules';
 import { targetProblem,changedTargets,targetOrigin } from '../components/frangometro/daily-targets-rules';
 import type { JournalRecord } from '../components/frangometro/journal-data';
 import type { Workout } from '../components/frangometro/complete-data';
@@ -65,5 +65,17 @@ describe('metas diárias',()=>{
   expect(targetProblem('calories',200)).toMatch(/800/);expect(targetProblem('calories',null)).not.toBeNull();expect(targetProblem('water',2500)).toBeNull();expect(targetProblem('protein',999)).not.toBeNull();
   expect(targetOrigin('protein',['protein'],true)).toBe('manual');expect(targetOrigin('fat',[],false)).toBe('genérica');
   expect(changedTargets({calories:2000,protein:140,carbs:240,fat:65,fiber:30,water:2500},{calories:2000,protein:150,carbs:null,fat:65,fiber:30,water:2500})).toEqual(['protein']);
+ });
+});
+
+describe('sessão de treino sem contagem dobrada',()=>{
+ it('treino finalizado conta 1: histórico + sombra antiga + força do Strava não viram 3',()=>{
+  const d=base({workouts:[wk('a','2026-11-18')],records:[
+   rec('workout','2026-11-18',1,'Treino concluído'),
+   rec('activity','2026-11-18',55,'A',JSON.stringify({sport:'WeightTraining',kcal:300})),
+   rec('activity','2026-11-18',30,'Patinação',JSON.stringify({sport:'InlineSkate',kcal:200})),
+  ]});
+  expect(sessionsIn(d,'qualquer','2026-11-01','2026-11-18')).toHaveLength(2); // treino + patinação
+  expect(sessionsIn(d,'treino','2026-11-01','2026-11-18')).toHaveLength(1);
  });
 });

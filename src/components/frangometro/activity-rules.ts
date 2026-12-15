@@ -47,11 +47,21 @@ export function metFor(sport: string | null | undefined, name?: string) {
  if (/patin|skate/.test(n)) return 7;
  return activityKinds.find(a => a.name.toLowerCase() === n)?.met ?? DEFAULT_MET;
 }
-/** Calorias ESTIMADAS (Strava não mandou): MET × peso × horas. Sem peso, cai nos 5 kcal/min antigos. */
+/** Repouso durante o exercício (1 MET): já está no gasto basal do dia, não pode contar 2×. */
+export function restKcal(minutes: number, weightKg?: number | null | undefined) {
+ if (!(minutes > 0) || !weightKg || !(weightKg > 0)) return 0;
+ return weightKg * minutes / 60;
+}
+/** kcal LÍQUIDA: bruta (Strava/manual) menos o repouso do período. Sem peso, mantém a bruta. */
+export function netKcal(gross: number, minutes: number, weightKg?: number | null | undefined) {
+ if (!(gross > 0)) return 0;
+ return Math.max(0, Math.round(gross - restKcal(minutes, weightKg)));
+}
+/** Calorias ESTIMADAS líquidas (Strava não mandou): (MET − 1) × peso × horas. Sem peso, 5 kcal/min líquidos. */
 export function fallbackKcal(o: { sport?: string | null | undefined; name?: string | undefined; minutes: number; weightKg?: number | null | undefined }) {
  if (!(o.minutes > 0)) return 0;
  if (!o.weightKg || !(o.weightKg > 0)) return Math.round(o.minutes * 5);
- return Math.round(metFor(o.sport, o.name) * o.weightKg * o.minutes / 60);
+ return Math.round(Math.max(0, metFor(o.sport, o.name) - 1) * o.weightKg * o.minutes / 60);
 }
 
 /** MET da musculação pela densidade de séries de trabalho por hora (descansos incluídos): 4,0 até 10 séries/h, linear até 6,0 com 28 ou mais. */
@@ -60,9 +70,42 @@ export function strengthMet(workSets: number, minutes: number) {
  const perHour = workSets / (minutes / 60);
  return 4 + 2 * Math.min(1, Math.max(0, (perHour - 10) / 18));
 }
-/** Calorias ESTIMADAS da musculação: MET por densidade × peso × horas. Sem peso, 5 kcal/min (conta antiga). */
+/** Calorias ESTIMADAS brutas da musculação: MET por densidade × peso × horas. Sem peso, 5 kcal/min. (Descrição do Strava usa a bruta.) */
 export function strengthKcal(o: { minutes: number; workSets: number; weightKg?: number | null | undefined }) {
  if (!(o.minutes > 0)) return 0;
  if (!o.weightKg || !(o.weightKg > 0)) return Math.round(o.minutes * 5);
  return Math.round(strengthMet(o.workSets, o.minutes) * o.weightKg * o.minutes / 60);
+}
+
+/** Calorias líquidas da musculação — a MESMA conta no balanço, na lista do dia e nas metas. */
+export function strengthNetKcal(o: { minutes: number; workSets: number; weightKg?: number | null | undefined }) {
+ if (!(o.minutes > 0)) return 0;
+ if (!o.weightKg || !(o.weightKg > 0)) return Math.round(o.minutes * 5);
+ return Math.round(Math.max(0, strengthMet(o.workSets, o.minutes) - 1) * o.weightKg * o.minutes / 60);
+}
+
+// Dedup cruzado atividade × treino: só atividade de força no horário de um treino do
+// histórico é o mesmo treino repetido (ex.: WeightTraining que foi ao Strava e voltou).
+// Esporte legítimo (corrida, patins, bike...) perto do treino NUNCA é descartado.
+const STRENGTH_SPORTS = new Set(['WeightTraining', 'Workout', 'Crossfit']);
+export function isStrengthActivity(sport?: string | null | undefined, name?: string | undefined) {
+ if (sport) return STRENGTH_SPORTS.has(sport);
+ return /muscula|weight ?training|treino de for[çc]a/i.test(name ?? '');
+}
+export type WorkoutWindow = { start: number; end?: number | undefined; name?: string | undefined };
+/** A atividade repete um treino do histórico? Força + sobreposição (tolerância de 20 min nas pontas). */
+export function activityDuplicatesWorkout(a: { sport?: string | null | undefined; name?: string | undefined; at: string | number; minutes: number }, workouts: WorkoutWindow[]): boolean {
+ if (!isStrengthActivity(a.sport, a.name)) return false;
+ const start = typeof a.at === 'number' ? a.at : Date.parse(a.at);
+ if (!Number.isFinite(start)) return false;
+ const end = start + Math.max(0, a.minutes) * 60000;
+ const tol = 20 * 60000;
+ return workouts.some(w => Number.isFinite(w.start) && start <= (w.end ?? w.start) + tol && end >= w.start - tol);
+}
+/** Registro-sombra de treino no diário ('Treino concluído' antigo): o treino já está no histórico. */
+export function workoutRecordDuplicatesHistory(at: string | number, workouts: WorkoutWindow[]): boolean {
+ const time = typeof at === 'number' ? at : Date.parse(at);
+ if (!Number.isFinite(time)) return false;
+ const tol = 30 * 60000;
+ return workouts.some(w => Number.isFinite(w.start) && time >= w.start - tol && time <= (w.end ?? w.start) + tol);
 }

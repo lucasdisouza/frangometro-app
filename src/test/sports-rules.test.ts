@@ -12,7 +12,13 @@ describe('stravaToImport', () => {
   const walk = { id: 'strava:1', name: 'Caminhada', at: '2026-11-20T12:00:00.000Z', minutes: 40, distanceKm: 3, kcal: 150, source: 'Strava' as const };
   it('importa caminhada nova', () => { expect(stravaToImport([], [walk], [])).toHaveLength(1); });
   it('não repete o que já foi importado', () => { expect(stravaToImport([{ legacyId: 'strava:1' }], [walk], [])).toHaveLength(0); });
-  it('não repete treino feito no app no mesmo horário', () => { expect(stravaToImport([], [walk], [{ start: Date.parse(walk.at) - 5 * 60000 }])).toHaveLength(0); });
+  it('esporte legítimo a ±20 min do treino NÃO é descartado', () => { expect(stravaToImport([], [walk], [{ start: Date.parse(walk.at) - 5 * 60000, end: Date.parse(walk.at) + 55 * 60000 }])).toHaveLength(1); });
+  it('força no horário do treino já no histórico não duplica (manual e automático)', () => {
+    const lift = { ...walk, id: 'strava:2', name: 'Push', sport: 'WeightTraining' };
+    const w = [{ start: Date.parse(walk.at) - 5 * 60000, end: Date.parse(walk.at) + 55 * 60000, name: 'Push' }];
+    expect(stravaToImport([], [lift], w)).toHaveLength(0);
+    expect(stravaToImport([], [lift], [])).toHaveLength(1);
+  });
 });
 it('reads calories only from the activity detail, ignoring zero or missing',()=>{expect(stravaCalories({calories:312.6})).toBe(313);expect(stravaCalories({calories:0})).toBeNull();expect(stravaCalories({})).toBeNull();});
 it('reads the Strava scope whether it comes with commas or spaces',()=>{expect(hasStravaScope('read,activity:read_all,activity:write','activity:write')).toBe(true);expect(hasStravaScope('activity:read_all activity:write read','activity:write')).toBe(true);expect(hasStravaScope('read,activity:read_all','activity:write')).toBe(false);expect(hasStravaScope(undefined,'x')).toBe(false);});

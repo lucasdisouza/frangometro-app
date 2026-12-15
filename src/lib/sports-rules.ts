@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { strengthKcal } from '@/components/frangometro/activity-rules';
+import { activityDuplicatesWorkout, strengthKcal, type WorkoutWindow } from '@/components/frangometro/activity-rules';
 import type { Routine, SetEntry, Workout, WorkoutExercise } from '@/components/frangometro/complete-data';
 
 export const sportProvider = z.enum(['strava', 'hevy']);
@@ -379,10 +379,7 @@ export function excludesStravaFromAI(record: { legacyId?: string; details?: stri
   try { return JSON.parse(record.details ?? '{}').provider === 'Strava'; } catch { return false; }
 }
 
-/** Atividades do Strava que ainda não viraram registro e não repetem um treino já feito no app (mesmo horário, ±20 min). */
-export function stravaToImport<T extends { id?: string; legacyId?: string }>(records: T[], activities: SportActivity[], workouts: { start: number }[]): SportActivity[] {
-  return freshActivities(records, activities).filter(a => {
-    const at = Date.parse(a.at);
-    return !workouts.some(w => Math.abs(w.start - at) <= 20 * 60000);
-  });
+/** Atividades do Strava que ainda não viraram registro e não repetem treino do histórico. Só força no horário do treino é repetição; esporte legítimo perto do treino entra. Vale para importação automática e manual. */
+export function stravaToImport<T extends { id?: string; legacyId?: string }>(records: T[], activities: SportActivity[], workouts: WorkoutWindow[]): SportActivity[] {
+  return freshActivities(records, activities).filter(a => !activityDuplicatesWorkout({ sport: a.sport, name: a.name, at: a.at, minutes: a.minutes }, workouts));
 }

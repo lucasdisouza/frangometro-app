@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bodyGoalProgress, bodySeries, bodyValueProblem } from '../components/frangometro/body-goal-rules';
-import { dailyBalance } from '../components/frangometro/daily-balance-rules';
+import { energyBalance } from '../components/frangometro/daily-balance-rules';
 import { emptyBase, type BaseData } from '../components/frangometro/personal-target-rules';
 import type { JournalRecord } from '../components/frangometro/journal-data';
 
@@ -42,7 +42,7 @@ describe('metas corporais', () => {
 describe('peso e balanço', () => {
  it('atualiza o gasto e o saldo quando o peso muda de 80 para 70 kg', () => {
   const base: BaseData = { ...emptyBase, weight: 80, height: 175, age: 30, formula: 'Masculina', activity: 'Sedentário', objective: 'Manter', targetWeight: 75 };
-  expect(dailyBalance(1800, base)).toEqual({ ingested: 1800, spent: 2099, balance: -299 });
-  expect(dailyBalance(1800, { ...base, weight: 70 })).toEqual({ ingested: 1800, spent: 1979, balance: -179 });
+  expect(energyBalance(1800, base, 0).balance).toBe(1800 - 1749);
+  expect(energyBalance(1800, { ...base, weight: 70 }, 0).balance).toBe(1800 - 1649);
  });
 });
