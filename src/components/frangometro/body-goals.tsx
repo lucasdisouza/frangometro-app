@@ -7,7 +7,7 @@ import { useComplete } from './complete-state';
 import { useFrango } from './state';
 import { useJournal } from './journal-state';
 import { bodyGoalProgress, bodyMetricConfigs, bodySeries, bodyValueProblem, type BodyGoalsDoc, type BodyMetricKey } from './body-goal-rules';
-import { calculateTargets, decimalValue, estimateDisclaimer } from './personal-target-rules';
+import { calculateTargets, decimalValue, estimateDisclaimer, syncTargets, targetKeys, type Targets } from './personal-target-rules';
 import { useDayBalance } from './use-day-balance';
 import { mealsForDate } from './meal-record-rules';
 import { dayLabel } from './day-labels';
@@ -70,7 +70,11 @@ export function BodyGoals() {
   c.setBodyGoals(nextDoc);
   if (kind === 'weight') {
    c.setBaseData({ ...c.baseData, targetWeight: target, ...(recordCurrent ? { weight: current } : {}) });
-   if (recordCurrent) s.setWeight(current);
+   if (recordCurrent) {
+    s.setWeight(current, new Date().toISOString());
+    // Mesmo toque confirma o peso nos dados base e recalcula as metas (manuais preservadas).
+    try { const calc = calculateTargets({ ...c.baseData, targetWeight: target, weight: current }); const profileNow = Object.fromEntries(targetKeys.map(k => [k, c.profile[k]])) as Targets; const targets = syncTargets(calc.targets, profileNow, c.targetManual); c.setProfile({ ...c.profile, ...targets }); c.setTargetHistory(v => [...v, { at: new Date().toISOString(), targets, source: 'Peso atualizado · Metas do corpo' }]); } catch { /* dados base incompletos: metas ficam como estão */ }
+   }
   } else if (recordCurrent) {
    j.record('metric', bodyMetricConfigs[kind].label, current, bodyMetricConfigs[kind].unit, { details: kind === 'fat' ? 'body-fat' : 'lean-mass' });
   }
@@ -119,7 +123,7 @@ export function BodyGoals() {
    <span>Gasto (basal + treino)<strong>{balance.spent === null ? '—' : format(balance.spent)} <small>kcal</small></strong></span>
    <span>Saldo<strong>{balance.balance === null ? '—' : `${balance.balance > 0 ? '+' : ''}${format(balance.balance)}`} <small>kcal</small></strong></span>
   </section>
-  <InfoText>O peso confirmado atualiza o gasto estimado do balanço. Suas metas alimentares não mudam sozinhas.</InfoText>
+  <InfoText>O peso confirmado atualiza dados base, gasto do balanço e metas calculadas. Meta ajustada à mão continua valendo.</InfoText>
   <Tabs options={keys.map(kind => bodyMetricConfigs[kind].label)} value={bodyMetricConfigs[selected].label} change={label => { const kind = keys.find(key => bodyMetricConfigs[key].label === label); if (kind) { setSelected(kind); setEditing(null); setPending(null); setError(''); } }}/>
   <div className="body-goal-list">
    {[selected].map(kind => {
@@ -151,8 +155,8 @@ export function BodyGoals() {
       <h4>Confirmar novo peso?</h4>
       <p>Peso: {format(latest?.value ?? pending.current)} → {format(pending.current)} kg</p>
       <p>Gasto estimado: {pending.before === null || pending.after === null ? 'complete os dados base para calcular' : `${format(pending.before)} → ${format(pending.after)} kcal/dia`}</p>
-      <p>O balanço será atualizado. As metas alimentares permanecem como estão.</p>
-      <Button variant="app" size="touch" className="e-wide" onClick={() => commit('weight', pending.current, pending.target, pending.nextDoc, true)}>Confirmar e atualizar balanço</Button>
+      <p>Balanço e metas calculadas serão atualizados com esse peso. Meta ajustada à mão continua valendo.</p>
+      <Button variant="app" size="touch" className="e-wide" onClick={() => commit('weight', pending.current, pending.target, pending.nextDoc, true)}>Confirmar e atualizar tudo</Button>
       <Button variant="tool" size="touch" className="e-wide" onClick={() => setPending(null)}>Voltar</Button>
      </div>}
      {series.length > 0 && <details className="body-goal-history"><summary>Últimos registros</summary>{series.slice(-3).reverse().map((entry, index) => <p key={`${entry.at}-${index}`}><strong>{format(entry.value)} {config.unit}</strong><span>{dayLabel(entry.at)}</span></p>)}</details>}

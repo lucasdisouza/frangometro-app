@@ -21,7 +21,7 @@ export const SYNC_KEYS = [
   'plate-bar', 'plate-stock', 'plate-total', 'plates', 'profile', 'records',
   'routines', 'hidden-routines', 'slots', 'sound', 'taf-log',
   'taf-plan', 'taf-tests', 'trained', 'training-notice-seen', 'training-plan',
-  'vibration', 'week', 'weight', 'rael-answers', 'rael-visits', 'base-data', 'target-manual', 'target-history', 'last-target-suggestion',
+  'vibration', 'week', 'rael-answers', 'rael-visits', 'base-data', 'target-manual', 'target-history', 'last-target-suggestion',
   'secondary-training-plan', 'primary-training-tracking', 'primary-training-log', 'progress-undo', 'legacy-imports', 'legacy-extras', 'ended-workouts', 'deleted-workouts', 'body-goals', 'painel-link', 'novidades-vista', 'shopping-list',
 ];
 

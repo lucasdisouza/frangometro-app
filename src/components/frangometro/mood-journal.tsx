@@ -6,11 +6,12 @@ import { useFrango } from './state';
 import { useJournal } from './journal-state';
 import { moodLabels, moodResponse, riskSignal, validMood } from './journal-data';
 import { RaelLine } from './rael';
+import { atForSelectedDay } from './weight-rules';
 export const moodIcons=[Frown,Meh,Smile,Heart,Laugh];
 export function SupportNotice(){return <section className="c-support" role="note"><h3>Você merece apoio.</h3><p>Se estiver em sofrimento, converse com alguém de confiança e procure ajuda profissional.</p><p><a href="tel:188">CVV · 188</a> — gratuito, 24 horas. <a href="https://cvv.org.br" target="_blank" rel="noreferrer">cvv.org.br</a></p><p>Em emergência ou perigo imediato, ligue <a href="tel:192">SAMU · 192</a> ou procure um serviço de urgência.</p></section>;}
 export function MoodPicker({close}:{close:()=>void}) {
  const s=useFrango();const j=useJournal();const [level,setLevel]=useState(0);const [text,setText]=useState('');const [tags,setTags]=useState<string[]>([]);
- function save(value:number){if(!validMood(value))return;const response=moodResponse(text,tags,value);j.record('mood',moodLabels[value-1]??'Humor',value,'nível',{text,tags});s.setNotice(`Humor anotado. ${response}`);close();}
+ function save(value:number){if(!validMood(value))return;const response=moodResponse(text,tags,value);j.record('mood',moodLabels[value-1]??'Humor',value,'nível',{text,tags,at:atForSelectedDay(s.selectedDate)});s.setNotice(`Humor anotado. ${response}`);close();}
  return <><div className="c-mood-levels">{moodLabels.map((name,i)=>{const Icon=moodIcons[i]??Smile;return <Button key={name} variant="tool" size="touch" aria-label={`${i+1} · ${name}`} aria-pressed={level===i+1} onClick={()=>setLevel(i+1)}><Icon/><span>{i+1}</span></Button>;})}</div><p className="e-muted" aria-live="polite">{level?moodLabels[level-1]:'Toque num rosto para escolher. Nada é salvo até você apertar Salvar.'}</p><label className="e-field">Anotação · opcional<textarea value={text} placeholder="Seu dia, sem precisar editar o sentimento." onChange={e=>setText(e.target.value)}/></label><div className="e-personalities" role="group" aria-label="Tags opcionais">{['sono','trabalho','TPM','treino','social'].map(tag=><Button key={tag} variant="tool" size="touch" aria-pressed={tags.includes(tag)} onClick={()=>setTags(v=>v.includes(tag)?v.filter(t=>t!==tag):[...v,tag])}>{tag}</Button>)}</div>{riskSignal(text,level||3)&&<SupportNotice/>}<Button variant="app" size="touch" className="e-wide" disabled={!level} onClick={()=>save(level)}><Check/>Salvar</Button></>;
 }
 export function MoodHistory() {

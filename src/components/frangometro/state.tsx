@@ -5,7 +5,8 @@ import { CompleteProvider } from './complete-state';
 import { StravaSyncProvider } from './strava-sync';
 import { useLocalState,storagePrefix } from './local-state';
 import { useComplete } from './complete-state';
-import { exampleMeals,emptyDefaults } from './display-rules';
+import { exampleMeals } from './display-rules';
+import { atForSelectedDay, legacyWeightToSeed } from './weight-rules';
 import { mealsForDate,copyMealToDate,reconcileMealRecords } from './meal-record-rules';
 import { removeWater, WATER_STEP } from './water-sleep-rules';
 
@@ -39,7 +40,7 @@ type AppState = {
   setMeals: React.Dispatch<React.SetStateAction<Meal[]>>;
   trained: boolean; setTrained: (v: boolean) => void;
   sessionActive: boolean; setSessionActive: (v: boolean) => void;
-  weight: number; setWeight: (v: number) => void;
+  weight: number; setWeight: (v: number, at?: string) => void;
   notice: string; noticeAction: { label: string; run: () => void } | null; setNotice: (v: string, action?: { label: string; run: () => void }) => void;
 };
 const AppContext = createContext<AppState | null>(null);
@@ -68,10 +69,12 @@ function FrangoSession({ children }: { children: ReactNode }) {
    function storeMeal(meal:Meal){const id=crypto.randomUUID();const stored={...meal,id,at:meal.at??new Date(`${selectedDate}T${new Date().toTimeString().slice(0,8)}`).toISOString()};setMeals(v=>[...v,stored]);journal.record('meal',stored.name,stored.calories,'kcal',{mealId:id,at:stored.at,...(stored.slotId?{slotId:stored.slotId}:{}),text:stored.detail,details:JSON.stringify({protein:stored.protein??null,carbs:stored.carbs??null,fat:stored.fat??null,fiber:stored.fiber??null})});}
   const [trained, setTrained] = useLocalState('trained',false);
   const [sessionActive, setSessionActive] = useLocalState('session-active',false);
-  const [storedWeight] = useLocalState('weight',emptyDefaults().weight);
-  // Peso atual vem do diário (fonte única); o número antigo só vale para quem ainda não tem nenhum registro de peso.
-  const weight=latestWeight(journal.records)??storedWeight;
-    return <AppContext.Provider value={{ showExamples,setShowExamples,selectedDate,setSelectedDate,allMeals,updateMeal,deleteMeal,copyMeal:(meal,date)=>storeMeal(copyMealToDate(meal,date,crypto.randomUUID())),setMeals,clearSession:()=>{setMeals([]);setTrained(false);setSessionActive(false);}, concept, setConcept, dark, setDark, water, drink: () => { journal.record("water","Água",250,"ml",{at:new Date(`${selectedDate}T${new Date().toTimeString().slice(0,8)}`).toISOString()}); setNotice("Água anotada. A garrafa pediu reconhecimento de firma."); }, unDrink: () => { if (water <= 0) return; journal.setRecords(v => removeWater(v, selectedDate, WATER_STEP)); setNotice("Tirei 250 ml. Conta de água honesta."); }, mood, meals, logMeal: meal => {storeMeal(meal);setNotice("Registrado. A geladeira perdeu o argumento."); }, trained, setTrained: v=>{setTrained(v);if(v)journal.record("workout","Treino concluído",1,"treino");}, sessionActive, setSessionActive, weight, setWeight:v=>{journal.record("weight","Peso",v,"kg");}, notice, noticeAction, setNotice }}>{children}</AppContext.Provider>;
+  const [legacyWeight,setLegacyWeight,legacyReady] = useLocalState('weight',0);
+  // Peso único: o diário é a fonte; sem registro, vale o peso confirmado nos dados base. O número legado não é fonte.
+  const weight=latestWeight(journal.records)??c.baseData.weight??0;
+  // Migração única do legado: sem peso no diário nem nos dados base, o valor antigo vira registro; a chave antiga morre em seguida.
+  useEffect(()=>{if(!legacyReady||!journal.recordsReady||!c.baseDataReady||!legacyWeight)return;const seed=legacyWeightToSeed(journal.records,legacyWeight,c.baseData.weight);if(seed!==null)journal.setRecords(v=>v.some(r=>r.kind==='weight')?v:[...v,{id:crypto.randomUUID(),at:new Date().toISOString(),kind:'weight' as const,name:'Peso',value:seed,unit:'kg',source:'registro manual' as const}]);setLegacyWeight(0);},[legacyReady,journal.recordsReady,c.baseDataReady,legacyWeight,journal.records,c.baseData.weight,journal.setRecords,setLegacyWeight]);
+    return <AppContext.Provider value={{ showExamples,setShowExamples,selectedDate,setSelectedDate,allMeals,updateMeal,deleteMeal,copyMeal:(meal,date)=>storeMeal(copyMealToDate(meal,date,crypto.randomUUID())),setMeals,clearSession:()=>{setMeals([]);setTrained(false);setSessionActive(false);}, concept, setConcept, dark, setDark, water, drink: () => { journal.record("water","Água",250,"ml",{at:new Date(`${selectedDate}T${new Date().toTimeString().slice(0,8)}`).toISOString()}); setNotice("Água anotada. A garrafa pediu reconhecimento de firma."); }, unDrink: () => { if (water <= 0) return; journal.setRecords(v => removeWater(v, selectedDate, WATER_STEP)); setNotice("Tirei 250 ml. Conta de água honesta."); }, mood, meals, logMeal: meal => {storeMeal(meal);setNotice("Registrado. A geladeira perdeu o argumento."); }, trained, setTrained: v=>{setTrained(v);if(v)journal.record("workout","Treino concluído",1,"treino");}, sessionActive, setSessionActive, weight, setWeight:(v,at)=>{journal.record("weight","Peso",v,"kg",{at:at??atForSelectedDay(selectedDate)});}, notice, noticeAction, setNotice }}>{children}</AppContext.Provider>;
 }
 export function useFrango() {
   const state = useContext(AppContext);
