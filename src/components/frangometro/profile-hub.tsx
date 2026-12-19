@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { Bell, ChevronRight, CircleHelp, Cloud, Database, Info, LogOut, MessageCircle, Palette, PlugZap, RefreshCw, ShieldCheck, Target, User, Utensils, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet } from './electric-parts';
+import { ProgressButton } from './animacoes';
 import { InfoText } from './info-text';
 import { useComplete } from './complete-state';
 import { useJournal } from './journal-state';
@@ -87,7 +88,7 @@ export function ProfileHub({ open, themePref, setThemePref, fallbackImg, testMod
     <Sheet title={screen ? TITLES[screen] : ''} open={screen !== ''} close={close}>
       {screen === 'conta' && <div className="ph-screen">{cloud.session
         ? <><div className="ph-field"><span className="e-label">E-MAIL</span><strong className="ph-mail">{cloud.email}</strong></div><p className="ph-status" data-state={cloud.syncState}><i aria-hidden="true" />{sync}</p>
-          <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => void cloud.syncNow()}><RefreshCw />Salvar agora</Button>
+          <ProgressButton onAction={() => cloud.syncNow()}><RefreshCw />Salvar agora</ProgressButton>
           <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => { void cloud.signOut(); close(); }}><LogOut />Sair da conta</Button></>
         : <><InfoText>Você não entrou. Seus registros ficam só neste aparelho e somem se o histórico do navegador for limpo.</InfoText><Button asChild variant="app" size="touch" className="e-wide"><Link to="/auth"><Cloud />Entrar ou criar conta</Link></Button></>}
         {cloud.lastError && <p className="e-auth-error" role="alert">{cloud.lastError}</p>}</div>}

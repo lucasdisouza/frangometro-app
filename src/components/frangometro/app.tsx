@@ -1,4 +1,5 @@
 import { Novidades } from './novidades';
+import { SlidingNavPill } from './animacoes';
 import { isTestMode } from '@/lib/test-mode';
 import { shareMeta } from '@/lib/share-meta';
 import { SportsConnections } from './sports-connections';
@@ -78,7 +79,7 @@ export function FrangoApp({ page }: { page: Page }) {
  {page==='hoje'&&<CompactToday open={open} moment={moment}/>}
  {page==='comer'&&<Food addMeal={()=>open('Refeição')}/>}{page==='treino'&&<Training/>}{page==='evolucao'&&<Evolution weight={()=>open('Peso')}/>}
  {page==='perfil'&&<ProfileHub open={open} themePref={theme.pref} setThemePref={theme.setPref} fallbackImg={suppliedRaelImages['maos-na-cintura']} testMode={testMode}/>}
- <footer className="e-footer"><span>{storageNotice}</span></footer></PageDeck></main>{page!=='treino'&&<WorkoutPill/>}<nav className="e-nav" aria-label="Navegação principal">{nav.map(n=><Button asChild variant="nav" size="touch" key={n.page} data-active={page===n.page} data-state={n.page==='perfil'&&cloud.session?cloud.syncState:undefined}><Link to={n.to} aria-current={page===n.page?'page':undefined} aria-label={n.page==='perfil'&&cloud.session?`Perfil · ${syncLabel}`:undefined}><n.icon/>{n.page==='perfil'&&cloud.session&&<i className="sync-dot" aria-hidden="true"/>}<span>{n.name}</span></Link></Button>)}</nav>
+ <footer className="e-footer"><span>{storageNotice}</span></footer></PageDeck></main>{page!=='treino'&&<WorkoutPill/>}<nav className="e-nav" aria-label="Navegação principal"><SlidingNavPill activeIndex={nav.findIndex(n=>n.page===page)}/>{nav.map(n=><Button asChild variant="nav" size="touch" key={n.page} data-active={page===n.page} data-state={n.page==='perfil'&&cloud.session?cloud.syncState:undefined}><Link to={n.to} aria-current={page===n.page?'page':undefined} aria-label={n.page==='perfil'&&cloud.session?`Perfil · ${syncLabel}`:undefined}><n.icon/>{n.page==='perfil'&&cloud.session&&<i className="sync-dot" aria-hidden="true"/>}<span>{n.name}</span></Link></Button>)}</nav>
  <Sheet className={modal==='Dados base'?'base-data-sheet':''} title={modal==='Dados base'?'Dados base (opcional)':modal==='Humor'?'Como tá aí dentro?':modal==='Refeição'?'O prato não depõe. Só registra.':modal||''} open={modal!==null} close={close}>
  {modal==='Aplicativos conectados'&&<SportsConnections/>}
  {modal==='IA'&&<GeminiSettings onDone={close}/>}
