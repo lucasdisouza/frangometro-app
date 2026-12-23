@@ -3007,3 +3007,25 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
    (print do Lucas, 23/12/2026 07:14: barra com 6 abas, sem a Loja). */
 .electric-app.electric-app.electric-app[data-page]>.e-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 .electric-app>.e-nav .nav-button{min-width:0!important}
+
+/* Contraste amarelo x branco (Lucas, 23/12/2026: "amarelo e branco não
+   funciona bem", print Dados base com "Masculino" branco no amarelo).
+   Causa: no tema escuro a regra genérica
+   a regra dark genérica do .tool-button (color foreground) tem
+   especificidade maior que o color:var(--ink) dos botões selecionados
+   (ex.: .base-sex button[aria-checked=true]) e o texto claro some no
+   amarelo. O remendo antigo só cobria aria-pressed/data-active dentro de
+   .e-sheet. Regra global: botão selecionado de fundo amarelo sempre com
+   texto preto, nos dois temas, filhos incluídos. Fora da regra só quem é
+   invertido/tintado de propósito (fundo preto com texto amarelo, fundo
+   foreground, tint de card ou só borda/outline), que já tem contraste. */
+button[aria-checked=true]:not(.e-tabs button):not(.meal-mode):not(.hv-chip):not(.hv-segment button):not(.suggestion-pref button):not(.tcal-plans button),
+button[aria-pressed=true]:not(.e-tabs button):not(.meal-mode):not(.hv-chip):not(.hv-segment button):not(.suggestion-pref button):not(.tcal-plans button),
+button[aria-selected=true]:not(.e-tabs button):not(.frangada-tabs button):not(.ofertas-cats button),
+button[data-selected=true]:not(.granja-day),
+button[data-active=true]:not(.e-tabs button):not(.frangada-tabs button):not(.ofertas-cats button):not(.theme-picker button):not(.wp-formats button):not(.wp-tabs button):not(.wp-chips button):not(.dt-options button):not(.ob-card):not(.ob-chip):not(.ob-mode):not(.social-actions button):not(.onboarding-options[data-active=true]),
+button[aria-checked=true]:not(.e-tabs button):not(.meal-mode):not(.hv-chip):not(.hv-segment button):not(.suggestion-pref button):not(.tcal-plans button) *,
+button[aria-pressed=true]:not(.e-tabs button):not(.meal-mode):not(.hv-chip):not(.hv-segment button):not(.suggestion-pref button):not(.tcal-plans button) *,
+button[aria-selected=true]:not(.e-tabs button):not(.frangada-tabs button):not(.ofertas-cats button) *,
+button[data-selected=true]:not(.granja-day) *,
+button[data-active=true]:not(.e-tabs button):not(.frangada-tabs button):not(.ofertas-cats button):not(.theme-picker button):not(.wp-formats button):not(.wp-tabs button):not(.wp-chips button):not(.dt-options button):not(.ob-card):not(.ob-chip):not(.ob-mode):not(.social-actions button):not(.onboarding-options[data-active=true]) *{color:#14130e!important}
