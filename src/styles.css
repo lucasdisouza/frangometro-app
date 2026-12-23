@@ -2972,3 +2972,29 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 .e-pop-x{width:44px;height:44px}
 .nv-skip{min-height:44px;padding:10px 14px}
 .e-head-text small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+
+/* ===== Desalinhamentos (print do Lucas, 23/12/2026) =====
+   Causa raiz: compactações pontuais brigando com regras globais antigas.
+   1) Cabeça do Perfil: a caixa da foto foi encolhida pra 56px, mas a foto
+      segue forçada a 84px (!important global) — vazava do cartão amarelo
+      por cima e por baixo e cortava o nome no topo. Caixa e foto: 64px.
+   2) Seção de 1 linha só (Amigos, Treino e aplicativos, Avisos) tinha o
+      título AO LADO do cartão pra economizar altura: cartão recuado e
+      título flutuando, diferente de todas as outras seções. Título sempre
+      acima, cartão sempre na largura toda — mesma borda esquerda em tudo.
+   3) Faixas de sub-aba (Treino 5, Evolução 7, Comer 4) rolavam pro lado e
+      a última aba aparecia cortada na borda ("Mapa", "Humor" pela metade),
+      parecendo quebrada. Agora cabem inteiras: Treino/Comer dividem a
+      largura em partes iguais; Evolução (7) quebra em 4+3 alinhadas. */
+.ph-head{padding:14px 16px}
+.ph-head .e-profile-icon{width:64px;height:64px;min-width:64px}
+.ph-head .avatar-button,.ph-head .avatar-button img{width:64px!important;height:64px!important;min-width:64px;max-height:64px}
+.ph-head .avatar-badge{width:24px;height:24px}
+.ph-id h2{line-height:1.3;padding-block:1px}
+.ph-group:has(>.ph-card>.ph-row:only-child){display:grid}
+.e-tabs{width:100%;overflow-x:visible}
+.e-tabs button{flex:1 1 0!important;min-width:0;padding-inline:2px!important;overflow:hidden;text-overflow:ellipsis}
+.electric-app .evolution-tabs-row>.e-tabs button{flex:1 1 0!important;padding-inline:2px!important}
+.electric-app[data-page=evolucao] .evolution-tabs-row>.e-tabs{flex-wrap:wrap;overflow-x:visible!important}
+.electric-app[data-page=evolucao] .evolution-tabs-row>.e-tabs button{flex:1 0 21%!important;padding-inline:2px!important}
+@media(max-width:400px){.electric-app .evolution-tabs-row>.e-tabs button{font-size:12px!important;letter-spacing:-.01em}}
