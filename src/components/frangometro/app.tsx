@@ -59,12 +59,12 @@ import { ActivitySheet } from './activity-sheet';
 import { formatSleep, sleepFor } from './water-sleep-rules';
 export type Page = 'hoje' | 'comer' | 'treino' | 'frangada' | 'evolucao' | 'perfil';
 export function pageHead(title: string, description: string) { return { meta: [{ title: `${title} · Frangômetro` }, { name: 'description', content: description }, { property: 'og:title', content: `${title} · Frangômetro` }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, ...shareMeta] }; }
-const nav = [{ page: 'hoje', to: '/', name: 'Hoje', icon: House }, { page: 'comer', to: '/comer', name: 'Comer', icon: Utensils }, { page: 'treino', to: '/treino', name: 'Treino', icon: Dumbbell }, { page: 'frangada', to: '/frangada', name: 'Frangada', icon: Users }, { page: 'evolucao', to: '/evolucao', name: 'Evolução', icon: TrendingUp }, { page:'perfil',to:'/perfil',name:'Perfil',icon:User }] as const;
+const nav = [{ page: 'hoje', to: '/', name: 'Hoje', icon: House }, { page: 'comer', to: '/comer', name: 'Comer', icon: Utensils }, { page: 'treino', to: '/treino', name: 'Treino', icon: Dumbbell }, { page: 'frangada', to: '/frangada', name: 'Granja', icon: Users }, { page: 'evolucao', to: '/evolucao', name: 'Evolução', icon: TrendingUp }, { page:'perfil',to:'/perfil',name:'Perfil',icon:User }] as const;
 const moods = [{name:'Péssimo',Icon:Frown},{name:'Meio bleh',Icon:Meh},{name:'De boa',Icon:Smile},{name:'Bem demais',Icon:Heart},{name:'No auge',Icon:Laugh}];
-const headTitle={hoje:'FRANGÔMETRO',comer:'COMER',treino:'TREINO',frangada:'FRANGADA',evolucao:'EVOLUÇÃO',perfil:'PERFIL'} as const;
+const headTitle={hoje:'FRANGÔMETRO',comer:'COMER',treino:'TREINO',frangada:'GRANJA',evolucao:'EVOLUÇÃO',perfil:'PERFIL'} as const;
 // Subtítulo da Hoje sorteia a cada abertura (nunca a mesma frase fixa). Curtas: o cabeçalho não quebra linha.
 const HOJE_SUBS=['Bom te ver por aqui, frango.','Guardei um cantinho no ninho.','Entra, a granja é sua.','Pode entrar, não bico ninguém.','Meu boné virou. Vem comigo?','Chocando seu dia. Vem junto?','Hoje a crista tá firme. Vem!','Abre o dia comigo?'] as const;
-const headSub={hoje:HOJE_SUBS[0],comer:COMER_LINES[0],treino:'',frangada:'Check-in, grupo e ranking.',evolucao:EVOLUCAO_LINES[0],perfil:PERFIL_LINES[0]} as const;
+const headSub={hoje:HOJE_SUBS[0],comer:COMER_LINES[0],treino:'',frangada:'Feed, grupos e a Frangada.',evolucao:EVOLUCAO_LINES[0],perfil:PERFIL_LINES[0]} as const;
 export function FrangoApp({ page }: { page: Page }) {
  const navigate=useNavigate();const c=useComplete();const j=useJournal(); const s=useFrango(); const cloud=useCloud();const avatarUrl=useAvatar();const theme=useThemeMode();
  const syncLabel={'sem-conta':'salvando aqui','buscando':'buscando…','em-dia':'tudo salvo','enviando':'salvando…','erro':'não salvou'}[cloud.syncState];
