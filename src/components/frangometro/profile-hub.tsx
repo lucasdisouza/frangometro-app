@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Bell, ChevronRight, Users, CircleHelp, Cloud, Database, Info, LogOut, MessageCircle, Palette, PlugZap, RefreshCw, ShieldCheck, Target, User, Utensils, Scale, Tag } from 'lucide-react';
+import { Bell, ChevronRight, Users, CircleHelp, Cloud, Database, Info, LogOut, MessageCircle, Palette, PlugZap, RefreshCw, ShieldCheck, Sparkles, Target, User, Utensils, Scale, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet } from './electric-parts';
 import { ProgressButton } from './animacoes';
@@ -85,6 +85,7 @@ export function ProfileHub({ open, themePref, setThemePref, fallbackImg, testMod
       <Row icon={<MessageCircle />} title="Rael e IA" onClick={() => setScreen('rael')} />
     </Group>
     <Group title="Sobre">
+      <Row icon={<Sparkles />} title="Novidades do Rael" value="Ver as últimas" onClick={() => window.dispatchEvent(new CustomEvent('frango-novidades-abrir'))} />
       <Row icon={<CircleHelp />} title="Ajuda" onClick={() => setScreen('ajuda')} />
       <Row icon={<Info />} title="Sobre e termos" onClick={() => setScreen('sobre')} />
     </Group>

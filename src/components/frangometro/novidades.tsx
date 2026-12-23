@@ -6,7 +6,7 @@ import { useComplete } from './complete-state';
 import { useJournal } from './journal-state';
 import { useLocalState } from './local-state';
 import { getRaelImage } from './rael-images';
-import { NOVIDADES_VERSAO, novidadesNovas, novidadesState, type Novidade } from './novidades-data';
+import { NOVIDADES_VERSAO, novidadesNovas, novidadesState, novidadesUltimas, type Novidade } from './novidades-data';
 import { TelaNovidade } from './novidades-tela';
 import { carregarPrintsNovidades } from './novidades-prints';
 
@@ -46,19 +46,27 @@ export function Novidades() {
   const state = raw === 'mostrar' && c.session ? 'nada' : raw;
   useEffect(() => { if (state === 'marcar') setSeen(NOVIDADES_VERSAO); }, [state, setSeen]);
   const [step, setStep] = useState(-1);
-  const close = () => setSeen(NOVIDADES_VERSAO);
-  const novidades = novidadesNovas(seen);
+  // Reabertura manual (Perfil › Novidades do Rael): mostra as últimas mesmo já vistas,
+  // mesmo com treino em andamento — quem pediu foi a pessoa.
+  const [manual, setManual] = useState(false);
+  useEffect(() => {
+    const abrir = () => { setStep(-1); setManual(true); };
+    window.addEventListener('frango-novidades-abrir', abrir);
+    return () => window.removeEventListener('frango-novidades-abrir', abrir);
+  }, []);
+  const close = () => { setManual(false); setStep(-1); setSeen(NOVIDADES_VERSAO); };
+  const novidades = manual ? novidadesUltimas() : novidadesNovas(seen);
   const item = step >= 0 ? novidades[step] : undefined;
   const rael = getRaelImage(item ? 'feliz' : 'acenando');
-  return <Dialog.Root open={state === 'mostrar'} onOpenChange={v => { if (!v) close(); }}>
+  return <Dialog.Root open={manual || state === 'mostrar'} onOpenChange={v => { if (!v) close(); }}>
     <Dialog.Portal>
       <Dialog.Overlay className="e-overlay" />
       <Dialog.Content className="e-pop novidades" aria-describedby="novidades-texto">
         <div className="e-pop-head"><span className="nv-count">{item ? `Novidade ${step + 1} de ${novidades.length}` : 'Novidades'}</span><Dialog.Close className="e-pop-x" aria-label="Fechar novidades"><X /></Dialog.Close></div>
         {!item ? <div className="nv-intro">
           <img src={rael.src} alt="Rael acenando" width={140} height={140} />
-          <Dialog.Title>Tem coisa nova no Frangômetro</Dialog.Title>
-          <p id="novidades-texto">Fala! Dei uma turbinada aqui: {novidades.length === 1 ? 'tem 1 novidade' : `são ${novidades.length} novidades`}. Te mostro rapidinho?</p>
+          <Dialog.Title>{manual ? 'Últimas novidades do Rael' : 'Tem coisa nova no Frangômetro'}</Dialog.Title>
+          <p id="novidades-texto">{manual ? `Fala! Estas são as ${novidades.length} últimas novidades, pra rever quando quiser.` : `Fala! Dei uma turbinada aqui: ${novidades.length === 1 ? 'tem 1 novidade' : `são ${novidades.length} novidades`}. Te mostro rapidinho?`}</p>
           <Button variant="app" size="touch" className="e-wide" onClick={() => setStep(0)}>Bora ver</Button>
           <Button variant="tool" size="touch" className="e-wide" onClick={close}>Agora não</Button>
         </div> : <div className="nv-slide" key={item.id}>

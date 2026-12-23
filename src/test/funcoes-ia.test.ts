@@ -7,7 +7,7 @@ import { plateauSuggestion, applyDeload } from '@/components/frangometro/progres
 import { swapSuggestions } from '@/components/frangometro/exercise-swap-rules';
 import { validBarcode, cleanBarcode, offToFood, labelToFood, packagedToPlate } from '@/components/frangometro/packaged-food-rules';
 import { weekStats, hasWeek } from '@/components/frangometro/weekly-summary-rules';
-import { novidades, novidadesNovas, novidadesState, NOVIDADES_VERSAO } from '@/components/frangometro/novidades-data';
+import { novidades, novidadesNovas, novidadesState, novidadesUltimas, NOVIDADES_VERSAO } from '@/components/frangometro/novidades-data';
 import { voiceError } from '@/components/frangometro/voice-input';
 import { orderKeys, arrayMove } from '@/components/frangometro/exercise-order';
 
@@ -88,10 +88,10 @@ describe('resumo da semana', () => {
 
 describe('novidades do Rael', () => {
   it('lista todas as funcionalidades novas, cada uma com onde achar', () => {
-    expect(novidades.length).toBe(41);
-    expect(novidadesNovas('2026-12-02.2').map(n => n.id)).toEqual(['carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades', 'origem-nutrientes', 'loja-frango', 'calendario-granja', 'nutrientes-estimados', 'prints-tema']);
-    expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades', 'origem-nutrientes', 'loja-frango', 'calendario-granja', 'nutrientes-estimados', 'prints-tema']);
-    expect(novidadesNovas('').length).toBe(41);
+    expect(novidades.length).toBe(42);
+    expect(novidadesNovas('2026-12-02.2').map(n => n.id)).toEqual(['carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades', 'origem-nutrientes', 'loja-frango', 'calendario-granja', 'nutrientes-estimados', 'prints-tema', 'novidades-quando-quiser']);
+    expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades', 'origem-nutrientes', 'loja-frango', 'calendario-granja', 'nutrientes-estimados', 'prints-tema', 'novidades-quando-quiser']);
+    expect(novidadesNovas('').length).toBe(42);
     expect(novidadesNovas(NOVIDADES_VERSAO)).toEqual([]);
     for (const n of novidades) { expect(n.titulo).toBeTruthy(); expect(n.texto.length).toBeLessThan(140); expect(n.onde).toBeTruthy(); expect(printsClaro[n.id], `print claro de ${n.id}`).toMatch(/^data:image\/webp;base64,/); expect(printsEscuro[n.id], `print escuro de ${n.id}`).toMatch(/^data:image\/webp;base64,/); expect(printsEscuro[n.id], `print escuro difere do claro em ${n.id}`).not.toBe(printsClaro[n.id]); }
   });
@@ -104,6 +104,12 @@ describe('novidades do Rael', () => {
     expect(novidadesState('2026-11-01', true, true, true)).toBe('mostrar');
     expect(novidadesState('2026-12-02', true, true, true)).toBe('mostrar');
     expect(novidadesState('2999-01-01', true, true, true)).toBe('nada');
+    // Regressão 23/12/2026: marca antiga + onboarding ainda sincronizando na abertura
+    // marcava a versão nova em silêncio e o diálogo nunca aparecia.
+    expect(novidadesState('2026-12-23.9.3', false, true, true)).toBe('mostrar');
+    expect(novidadesState('2026-12-23.9.3', false, false, true)).toBe('nada');
+    expect(novidadesState('2026-12-23.9.3', false, true, false)).toBe('nada');
+    expect(novidadesUltimas().map(n => n.id)).toEqual(['origem-nutrientes', 'loja-frango', 'calendario-granja', 'nutrientes-estimados', 'prints-tema', 'novidades-quando-quiser']);
   });
 });
 
