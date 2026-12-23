@@ -18,7 +18,7 @@ describe('abertura sem tela branca', () => {
   // vez, com trava anti-loop; o build confere os assets citados pelo servidor.
   it('recarrega uma vez se asset do app falhar no carregamento', () => {
     expect(root).toContain("src.indexOf('/assets/')<0");
-    expect(root).toContain('frangometro:asset-reload');
+    expect(root).toContain('frangometro:chunk-reload-at');
     expect(root).toContain('Date.now()-last<60000');
   });
   it('build trava se asset citado pelo servidor não estiver no output', () => {

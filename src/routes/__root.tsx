@@ -140,6 +140,9 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{__html:"try{var t=JSON.parse(localStorage.getItem('frangometro:v2:theme')||'\"auto\"');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.mode=d?'dark':'light';}catch(e){}"}}/>
+        {/* Chunk velho também pode falhar antes do app montar (index/CSS 404 no deploy):
+            recarrega uma vez, mesma trava de 60s do chunk-error.ts. */}
+        <script dangerouslySetInnerHTML={{__html:"try{addEventListener('error',function(e){var el=e&&e.target;var src=el&&(el.src||el.href);if(!src||src.indexOf('/assets/')<0)return;var k='frangometro:chunk-reload-at';var last=Number(sessionStorage.getItem(k)||0);if(Date.now()-last<60000)return;sessionStorage.setItem(k,String(Date.now()));setTimeout(function(){location.reload();},1500);},true);}catch(e){}"}}/>
         <HeadContent />
         {/* Fontes entram sem bloquear a tela: link de CSS externo no head deixa o app BRANCO até carregar (sinal fraco no iPhone). */}
         <script dangerouslySetInnerHTML={{__html:"try{var l=document.createElement('link');l.rel='stylesheet';l.href='"+FONTS_URL+"';document.head.appendChild(l);}catch(e){}"}}/>
