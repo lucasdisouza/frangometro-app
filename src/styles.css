@@ -2754,14 +2754,19 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 /* --- 3) Cortar rolagem desnecessária --- */
 /* Perfil: respiro final 120→28px, cabeça e linhas mais baixas (alvo ≥44px mantido) */
 .ph{gap:8px;padding:4px 0 28px}
-.ph-head{padding:8px 14px}
-.ph-head .e-profile-icon{width:56px;height:56px}
+/* Cabeça do Perfil: foto e caixa do mesmo tamanho (64px). Antes a caixa era
+   56px e a foto forçada a 84px (!important global), vazando pra fora do
+   cartão amarelo e cortando o nome no topo (print do Lucas, 23/12). */
+.ph-head{padding:14px 16px}
+.ph-head .e-profile-icon{width:64px;height:64px;min-width:64px}
+.ph-head .avatar-button,.ph-head .avatar-button img{width:64px!important;height:64px!important;min-width:64px;max-height:64px}
+.ph-head .avatar-badge{width:24px;height:24px}
+.ph-id h2{line-height:1.3;padding-block:1px}
 .ph-group{gap:4px}
 .ph-row{min-height:44px}
-/* grupo de 1 linha só: título ao lado do cartão, sem faixa própria */
-.ph-group:has(>.ph-card>.ph-row:only-child){display:flex;align-items:center;gap:10px}
-.ph-group:has(>.ph-card>.ph-row:only-child)>.ph-card{flex:1;min-width:0}
-.ph-group:has(>.ph-card>.ph-row:only-child)>.ph-group-title{flex:0 1 auto;min-width:0}
+/* Título da seção sempre ACIMA do cartão, em toda seção. Grupo de 1 linha só
+   (Amigos, Treino e aplicativos, Avisos) já foi título ao lado do cartão pra
+   economizar altura e ficou desalinhado do resto (print do Lucas, 23/12). */
 /* Balanço (Evolução) mais denso */
 .streaks-panel{gap:6px;margin-bottom:8px}
 .streak-tile{padding:10px}
