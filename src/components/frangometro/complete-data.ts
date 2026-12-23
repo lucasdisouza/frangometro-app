@@ -73,7 +73,7 @@ export function parseHevy(text:string):Workout[] {
   const name=at(row,'exercise_title');const key=normalize(name);const match=baseExercises.find(e=>normalize(e.nome)===key);const eid=matchImportExercise(name)??match?.id??`hv-${key}`;
   let e=w.exercises.find(e=>e.id===eid);if(!e){e={id:eid,sets:[],rest:90,min:8,max:12,note:name,title:name};w.exercises.push(e);}
   const t=at(row,'set_type').toLowerCase();const kg=Math.round(Number(at(row,'weight_kg')||Number(at(row,'weight_lbs'))*.4536)*10)/10;
-  e.sets.push({kg:Number.isFinite(kg)?kg:0,reps:Number(at(row,'reps')||at(row,'duration_seconds')||0),done:true,type:/warm|aquec/.test(t)?'W':/drop/.test(t)?'D':/fail|falha/.test(t)?'F':'',rpe:Number(at(row,'rpe')||8)});
+  const reps=Number(at(row,'reps')||at(row,'duration_seconds')||0);const rpe=Number(at(row,'rpe')||8);e.sets.push({kg:Number.isFinite(kg)?kg:0,reps:Number.isFinite(reps)&&reps>0?reps:0,done:true,type:/warm|aquec/.test(t)?'W':/drop/.test(t)?'D':/fail|falha/.test(t)?'F':'',rpe:Number.isFinite(rpe)?rpe:8});
  }return [...grouped.values()];
 }
 export function workoutFingerprint(w:Workout) {return JSON.stringify([w.exercises.some(e=>e.sets.length)?null:w.id,w.start,w.end??null,w.planId??'primary',normalize(w.name),w.exercises.map(e=>[e.id,e.sets.map(s=>[s.kg,s.reps,s.type,s.done])])]);}

@@ -36,7 +36,8 @@ export function setCompletion(exercises: WorkoutExercise[],index: number,setInde
  if(group.linked&&next>=0)return {rest:0,next:index+1+next};
  const pending=exercises.slice(group.first,index).findIndex(e=>!!e.sets[setIndex]&&!e.sets[setIndex]?.done);
  if(group.linked&&pending>=0)return {rest:0,next:group.first+pending};
- return {rest:exercises[group.last]?.rest??0,next:group.linked?group.first:null};
+ const upcoming=group.linked?exercises.slice(group.first,group.last+1).findIndex(e=>e.sets.some(s=>!s.done)):-1;
+ return {rest:exercises[group.last]?.rest??0,next:upcoming>=0?group.first+upcoming:null};
 }
 export function muscleStats(history: Workout[],library: Exercise[],name: string,days: number,now=Date.now(),includeExamples=false) {
  const matches=(group:string)=>name===group||(name==='Braços'&&['Bíceps','Tríceps','Antebraço'].includes(group))||(name==='Pernas'&&['Quadríceps','Posteriores'].includes(group))||(name==='Panturrilhas'&&group==='Panturrilha');

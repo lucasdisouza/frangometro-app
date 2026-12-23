@@ -15,10 +15,13 @@ export function useLocalState<T>(key: string, initial: T | (() => T)): [T, Dispa
     try {
       const stored = localStorage.getItem(storagePrefix + key);
       if (stored !== null) {
-        setValue(JSON.parse(stored));
-        saved.current = stored;
+        try { setValue(JSON.parse(stored)); saved.current = stored; }
+        catch { // corrompido: guarda cópia antes que o padrão sobrescreva
+          try { localStorage.setItem(storagePrefix + key + ':corrompido', stored); } catch { /* sem espaço nem pra cópia */ }
+          defaultWrite.current = true;
+        }
       } else defaultWrite.current = true;
-    } catch { /* An unavailable or corrupt store keeps the safe default. */ }
+    } catch { /* An unavailable store keeps the safe default. */ }
     setReady(true);
   }, [key]);
   useEffect(() => {
@@ -31,6 +34,7 @@ export function useLocalState<T>(key: string, initial: T | (() => T)): [T, Dispa
       if (defaultWrite.current) defaultWrite.current = false;
       else markUnsynced(localStorage, [key]);
     } catch {
+      saved.current = null; // não marcou como salvo: a próxima mudança tenta de novo
       window.dispatchEvent(new CustomEvent('frango-storage-error'));
       return;
     }

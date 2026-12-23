@@ -20,7 +20,7 @@ export async function deliverRestPush(db: SupabaseClient<Database>, message: z.i
   if (!claimed?.length) return { ok: true, sent: 0 };
   const { data: subscriptions, error: subscriptionError } = await db.from('push_subscriptions')
     .select('id, endpoint, p256dh, auth').eq('user_id', message.user_id);
-  if (subscriptionError) throw new Error('Falha ao consultar aparelhos.');
+  if (subscriptionError) { await release(db, message); throw new Error('Falha ao consultar aparelhos.'); }
   let sent = 0;
   await Promise.all((subscriptions ?? []).map(async (subscription) => {
     try {
@@ -29,5 +29,13 @@ export async function deliverRestPush(db: SupabaseClient<Database>, message: z.i
       else if (status >= 200 && status < 300) sent++;
     } catch { /* Keep one device failure from blocking the others; never log subscription secrets. */ }
   }));
+  // Nada entregue (ex.: chave de push ausente/trocada, rede): devolve o timer
+  // para a próxima tentativa em vez de queimar o aviso em silêncio.
+  if (!sent) await release(db, message);
   return { ok: true, sent };
+}
+
+async function release(db: SupabaseClient<Database>, message: z.infer<typeof restCallbackSchema>) {
+  await db.from('rest_timers').update({ sent: false })
+    .eq('user_id', message.user_id).eq('sent', true).eq('due_at', message.due_at);
 }

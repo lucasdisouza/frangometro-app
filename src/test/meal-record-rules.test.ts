@@ -1,9 +1,10 @@
 import { describe,it,expect } from 'vitest';
-import { mealsForDate,copyMealToDate,moveMealToSlot } from '@/components/frangometro/meal-record-rules';
+import { mealsForDate,copyMealToDate,moveMealToSlot,moveMealToOther } from '@/components/frangometro/meal-record-rules';
 const meal={id:'one',name:'Almoço',detail:'Arroz',calories:128,protein:2.5,carbs:28.1,fat:.2,fiber:1.6,time:'12:00',slotId:'lunch',at:new Date('2026-11-14T12:00:00').toISOString()};
 describe('Recorded meal dates and slots',()=>{
  it('copies to another date with a distinct identity and preserves nutrients',()=>{const copy=copyMealToDate(meal,'2026-11-15','two');expect(copy.id).toBe('two');expect(copy.calories).toBe(128);expect(copy.protein).toBe(2.5);expect(mealsForDate([meal,copy],'2026-11-15','2026-11-14')).toEqual([copy]);});
  it('moves between meal slots without altering calories or nutrients',()=>{const moved=moveMealToSlot(meal,{id:'dinner',name:'Jantar'});expect(moved.slotId).toBe('dinner');expect(moved.name).toBe('Jantar');expect(moved.calories).toBe(128);expect(moved.fiber).toBe(1.6);});
+ it('moves to Outros registros without matching any slot',()=>{const moved=moveMealToOther(meal);expect(moved.slotId).toBe('outros');expect(moved.calories).toBe(128);});
  it('keeps legacy undated samples only on today',()=>{expect(mealsForDate([{...meal,at:undefined} as unknown as typeof meal],'2026-11-15','2026-11-14')).toEqual([]);});
 });
 import { reconcileMealRecords } from '@/components/frangometro/meal-record-rules';

@@ -11,7 +11,7 @@ async function deliverDueAndRearm(durable: DurableLike) {
   const { deliverRestPush } = await import('@/lib/rest-delivery.server');
   const { sendPush } = await import('@/lib/web-push.server');
   const now = new Date();
-  const { data: due } = await supabaseAdmin.from('rest_timers')
+  const { data: due, error: dueError } = await supabaseAdmin.from('rest_timers')
     .select('user_id, due_at').eq('sent', false).lte('due_at', new Date(now.getTime() + 2000).toISOString())
     .order('due_at').limit(50);
   for (const timer of due ?? []) {
@@ -20,10 +20,18 @@ async function deliverDueAndRearm(durable: DurableLike) {
       await deliverRestPush(supabaseAdmin, { user_id: timer.user_id, due_at: timer.due_at, variant: variant < 100 ? variant : undefined }, sendPush, new Date(now.getTime() + 2000));
     } catch { /* um descanso falho não bloqueia os outros */ }
   }
-  const { data: next } = await supabaseAdmin.from('rest_timers')
+  const { data: next, error: nextError } = await supabaseAdmin.from('rest_timers')
     .select('due_at').eq('sent', false).gt('due_at', new Date().toISOString())
     .order('due_at').limit(1).maybeSingle();
-  if (next) await durable.ctx.storage.setAlarm(new Date(next.due_at).getTime());
+  // Erro de consulta não apaga o alarme: tenta de novo em 1 min.
+  if (dueError || nextError) { await durable.ctx.storage.setAlarm(Date.now() + 60000); return; }
+  if (next) { await durable.ctx.storage.setAlarm(new Date(next.due_at).getTime()); return; }
+  // Vencido que não entregou (timer devolvido): nova tentativa em 1 min,
+  // só dentro de 5 min do vencimento — depois disso o aviso já perdeu a hora.
+  const { data: pending } = await supabaseAdmin.from('rest_timers')
+    .select('due_at').eq('sent', false).lte('due_at', new Date().toISOString())
+    .gt('due_at', new Date(Date.now() - 5 * 60000).toISOString()).limit(1).maybeSingle();
+  if (pending) await durable.ctx.storage.setAlarm(Date.now() + 60000);
   else await durable.ctx.storage.deleteAlarm();
 }
 

@@ -14,6 +14,7 @@ export const Route = createFileRoute('/api/public/jobs/send-due-reminders')({
         const { data: prefs } = await supabaseAdmin.from('reminder_prefs').select('user_id, enabled, timezone, types, paused_on').eq('enabled', true);
         let sent = 0;
         for (const p of prefs ?? []) {
+         try {
           const tz = p.timezone || 'America/Bahia'; const today = localParts(now, tz).date;
           const { data: log } = await supabaseAdmin.from('reminder_log').select('kind').eq('user_id', p.user_id).eq('local_date', today);
           const due = dueReminders({ now, timeZone: tz, enabled: p.enabled, types: (p.types ?? {}) as ReminderTypes, pausedOn: p.paused_on, sentToday: (log ?? []).map(l => l.kind) });
@@ -30,6 +31,7 @@ export const Route = createFileRoute('/api/public/jobs/send-due-reminders')({
             }
             if (!delivered) await supabaseAdmin.from('reminder_log').delete().eq('user_id', p.user_id).eq('kind', kind).eq('local_date', today);
           }
+         } catch { /* fuso/horário inválido de um usuário não derruba o lembrete dos outros */ }
         }
         return Response.json({ ok: true, sent });
       },

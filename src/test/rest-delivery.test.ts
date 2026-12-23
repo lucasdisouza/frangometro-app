@@ -8,8 +8,10 @@ const due = '2026-11-20T10:00:00.000Z';
 function database(timer: { due: string; sent: boolean } | null) {
   const filters = new Map<string, unknown>();
   let limit = '';
+  let pending: { sent: boolean } | null = null;
   const builder = {
-    update: () => builder,
+    update: (values: { sent: boolean }) => { pending = values; return builder; },
+    then: (resolve: (v: { data: null; error: null }) => void) => { if (pending && timer) timer.sent = pending.sent; pending = null; resolve({ data: null, error: null }); },
     eq: (key: string, value: unknown) => { filters.set(key, value); return builder; },
     lte: (_: string, value: string) => { limit = value; return builder; },
     select: async () => {
@@ -33,6 +35,12 @@ describe('single rest callback', () => {
     expect(await deliverRestPush(db, { user_id: user, due_at: due }, push, new Date(due))).toEqual({ ok: true, sent: 2 });
     expect(await deliverRestPush(db, { user_id: user, due_at: due }, push, new Date(due))).toEqual({ ok: true, sent: 0 });
     expect(push).toHaveBeenCalledTimes(2);
+  });
+  it('releases the timer when no device receives, so a retry can deliver', async () => {
+    const timer = { due, sent: false }; const db = database(timer);
+    expect(await deliverRestPush(db, { user_id: user, due_at: due }, vi.fn(async () => 403), new Date(due))).toEqual({ ok: true, sent: 0 });
+    expect(timer.sent).toBe(false);
+    expect(await deliverRestPush(db, { user_id: user, due_at: due }, vi.fn(async () => 201), new Date(due))).toEqual({ ok: true, sent: 2 });
   });
   it('does not send a cancelled rest', async () => {
     const push = vi.fn(async () => 201);

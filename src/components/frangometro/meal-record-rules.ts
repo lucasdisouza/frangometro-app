@@ -3,6 +3,8 @@ import { dateKey } from './training-plan';
 export function mealsForDate(meals:Meal[],date:string,today:string) {return meals.filter(m=>m.at?dateKey(m.at)===date:date===today);}
 export function copyMealToDate(meal:Meal,date:string,id:string):Meal {return {...meal,id,at:new Date(`${date}T12:00:00`).toISOString()};}
 export function moveMealToSlot(meal:Meal,slot:{id:string;name:string}):Meal {return {...meal,name:slot.name,slotId:slot.id};}
+// 'outros' não casa com refeição nenhuma: o registro cai em Outros registros sem sumir do dia.
+export function moveMealToOther(meal:Meal):Meal {return {...meal,slotId:'outros'};}
 // Cada refeição existe em dois lugares: `meals` (o que as telas somam) e `records` (kind 'meal', usado por relatórios e histórico).
 // `meals` é a fonte da verdade; esta função só ALINHA o espelho em `records` e NUNCA apaga nada.
 import type { JournalRecord } from './journal-data';

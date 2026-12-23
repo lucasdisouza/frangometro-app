@@ -12,12 +12,12 @@ export const DEFAULTS: Record<ReminderKind, ReminderType> = {
   relatorio: { on: false, time: '19:00', days: [0] },
 };
 // Texto curto, sem culpa; peso/corpo neutro porque aparece na tela bloqueada.
-export const TEXTS: Record<ReminderKind, { title: string; body: string; path: string }> = {
-  agua: { title: 'Frangômetro', body: 'A garrafa mandou lembrança. Um gole conta.', path: '/' },
-  refeicoes: { title: 'Frangômetro', body: 'Hora de anotar a refeição. Sem julgamento, só registro.', path: '/comer' },
-  treino: { title: 'Frangômetro', body: 'O halter perguntou de você. Vale até treino curto.', path: '/treino' },
-  peso: { title: 'Frangômetro', body: 'Lembrete semanal de registro.', path: '/evolucao' },
-  relatorio: { title: 'Frangômetro', body: 'O Rael fechou a semana. Quer ver?', path: '/' },
+export const TEXTS: Record<ReminderKind, { title: string; body: string; path: string; tag: string }> = {
+  agua: { title: 'Frangômetro', body: 'A garrafa mandou lembrança. Um gole conta.', path: '/', tag: 'frangometro-lembrete-agua' },
+  refeicoes: { title: 'Frangômetro', body: 'Hora de anotar a refeição. Sem julgamento, só registro.', path: '/comer', tag: 'frangometro-lembrete-refeicoes' },
+  treino: { title: 'Frangômetro', body: 'O halter perguntou de você. Vale até treino curto.', path: '/treino', tag: 'frangometro-lembrete-treino' },
+  peso: { title: 'Frangômetro', body: 'Lembrete semanal de registro.', path: '/evolucao', tag: 'frangometro-lembrete-peso' },
+  relatorio: { title: 'Frangômetro', body: 'O Rael fechou a semana. Quer ver?', path: '/', tag: 'frangometro-lembrete-relatorio' },
 };
 export const MAX_PER_DAY = 4;
 export const QUIET_START = 22; export const QUIET_END = 7;
