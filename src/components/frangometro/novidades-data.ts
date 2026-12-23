@@ -46,17 +46,17 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
 ], [
   { id: 'amigos', titulo: 'Amigos no Frangômetro', texto: 'Cria seu @, amigo pede e você aceita: só então veem o feed um do outro. Peso e dieta nunca aparecem.', onde: 'Barra de baixo › Granja' },
 ], [
-  { id: 'frangada', titulo: 'Frangada: competição com amigos', texto: 'Grupo por código, desafio de 7, 21 ou 30 dias, meta semanal de cada um. Descanso conta, ranking pela % da meta.', onde: 'Barra de baixo › Granja' },
+  { id: 'frangada', titulo: 'Granja: competição com amigos', texto: 'Grupo por código, desafio de 7, 21 ou 30 dias, meta semanal de cada um. Descanso conta, ranking pela % da meta.', onde: 'Barra de baixo › Granja' },
 ], [
-  { id: 'frases-rael', titulo: 'Rael ganhou repertório', texto: 'Mais de 90 frases de meme, incentivo e provocação leve na foto, no post e na Frangada. Reações cresceram também.', onde: 'Foto do treino e Barra de baixo › Granja' },
+  { id: 'frases-rael', titulo: 'Rael ganhou repertório', texto: 'Mais de 90 frases de meme, incentivo e provocação leve na foto, no post e na Granja. Reações cresceram também.', onde: 'Foto do treino e Barra de baixo › Granja' },
 ], [
   { id: 'meme-checkin', titulo: 'Meme do check-in', texto: 'Check-in vira meme do Rael: template, frase, selo e sua foto se quiser. A imagem nasce no seu aparelho.', onde: 'Barra de baixo › Granja › desafio' },
 ], [
-  { id: 'frangada-ritmo', titulo: 'Frangada com ritmo e conquistas', texto: 'Desafio pronto em um toque, ritmo sem vergonha, conquistas e resumo com no máximo 3 avisos.', onde: 'Barra de baixo › Granja' },
+  { id: 'frangada-ritmo', titulo: 'Granja com ritmo e conquistas', texto: 'Desafio pronto em um toque, ritmo sem vergonha, conquistas e resumo com no máximo 3 avisos.', onde: 'Barra de baixo › Granja' },
 ], [
   { id: 'foto-prova', titulo: 'Foto de prova no check-in', texto: 'Check-in de treino aceita foto opcional e dá +2 pts. Só o grupo vê, sem GPS nem metadados.', onde: 'Barra de baixo › Granja' },
 ], [
-  { id: 'desafio-rael', titulo: 'Desafio do Rael toda semana', texto: 'Toda semana eu proponho um desafio novo pra sua Frangada, e o convite já vai pronto pra mandar no WhatsApp ou Instagram.', onde: 'Barra de baixo › Granja' },
+  { id: 'desafio-rael', titulo: 'Desafio do Rael toda semana', texto: 'Toda semana eu proponho um desafio novo pra sua Granja, e o convite já vai pronto pra mandar no WhatsApp ou Instagram.', onde: 'Barra de baixo › Granja' },
   { id: 'frangada-aba', titulo: 'Granja ganhou aba própria', texto: 'Saiu do Perfil: a Granja é a aba social na barra de baixo, com Feed, Grupos, Ranking e Amigos. Dentro dela mora a Frangada, a competição.', onde: 'Barra de baixo › Granja' },
 ], [
   { id: 'prints-novidades', titulo: 'Novidade agora vem com print', texto: 'Cada novidade mostra a tela de exemplo, pra você ver como fica antes de procurar no app.', onde: 'Aqui mesmo, nas Novidades do Rael' },
