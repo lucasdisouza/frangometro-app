@@ -7,6 +7,7 @@ import { repairExerciseRefs,repairCustomExercises,repairHevyRefs,repairLegacyRef
 import { dateKey,plannedRoutine,type TrainingPlan } from './training-plan';
 import { migrateRestRoutines } from './onboarding-schedule-rules';
 import { uniqueWorkouts } from './workout-analysis';
+import { countsAsWorkout } from './workout-finish-rules';
 import { exerciseNames,previousExercise,alignedPrevious } from './exercise-match';
 import { closeSessionReason,rememberEnded,forgetDeleted,withoutDeleted } from './workout-session-rules';
 import { emptyBodyGoals, type BodyGoalsDoc } from './body-goal-rules';
@@ -48,7 +49,7 @@ export function useCompleteValues(){
  const [progressUndo,setProgressUndo]=useLocalState<Record<string,Routine>>('progress-undo',{});
  const plannedFor=(date:string)=>plannedRoutine(plan,date);
  const todayRoutine=routines.find(r=>r.id===plannedFor(today));
- const todayWorkouts=uniqueWorkouts(history).filter(w=>w.origin!=='Painel'&&dateKey(w.start)===today);
+ const todayWorkouts=uniqueWorkouts(history).filter(w=>w.origin!=='Painel'&&countsAsWorkout(w)&&dateKey(w.start)===today);
  const [profile,setProfile,profileReady]=useLocalState('profile',{name:'você',...genericTargets,step:2,taf:false});
  // Espelho morto: idade/altura/sexo/atividade/objetivo vivem em Dados base (base-data); profile só guarda nome, metas, passo e TAF.
  // Dado antigo (local ou vindo da nuvem de outro aparelho) perde os campos mortos sem tocar no resto.

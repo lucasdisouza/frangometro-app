@@ -23,10 +23,13 @@ export function bodyValueProblem(kind: BodyMetricKey, value: number) {
   : null;
 }
 
-export function bodySeries(records: JournalRecord[], kind: BodyMetricKey) {
+export function bodySeries(records: JournalRecord[], kind: BodyMetricKey, now: number = Date.now()) {
+ const config = bodyMetricConfigs[kind];
  return records
   .filter(record => {
-   if (!Number.isFinite(record.value)) return false;
+   if (!Number.isFinite(record.value) || record.value < config.min || record.value > config.max) return false;
+   const at = Date.parse(record.at);
+   if (!Number.isFinite(at) || at > now) return false;
    if (kind === 'weight') return record.kind === 'weight';
    if (record.kind !== 'metric') return false;
    if (kind === 'fat') return record.details === 'body-fat' || record.name === bodyMetricConfigs.fat.label;

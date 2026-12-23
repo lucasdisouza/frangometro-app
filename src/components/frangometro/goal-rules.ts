@@ -8,6 +8,7 @@ import { isHidden } from './activity-edit-rules';
 import { activityDuplicatesWorkout, workoutRecordDuplicatesHistory } from './activity-rules';
 import { burnedKcal } from './daily-balance-rules';
 import { effectiveCalorieGoal } from './meter-levels';
+import { countsAsWorkout } from './workout-finish-rules';
 
 // Semanais (antigos, continuam funcionando) + metas com prazo (todas as novas têm número, prazo e plano).
 export type WeeklyKind = 'workouts_week' | 'protein_days' | 'calories_days' | 'water_days' | 'minutes_week';
@@ -79,14 +80,14 @@ export function normalizeGoal(g: Goal): Goal {
 
 function trainedDays(d: GoalData): Set<string> {
   const out = new Set<string>();
-  for (const w of d.workouts) if (w.origin !== 'Painel') out.add(dateKey(w.start));
+  for (const w of d.workouts) if (w.origin !== 'Painel' && countsAsWorkout(w)) out.add(dateKey(w.start));
   for (const r of d.records) if ((r.kind === 'activity' && !isHidden(r)) || r.kind === 'workout') out.add(dateKey(r.at));
   return out;
 }
 function minutesOn(d: GoalData, date: string) {
   const act = d.records.filter(r => r.kind === 'activity' && !isHidden(r) && dateKey(r.at) === date).reduce((n, r) => n + (Number.isFinite(r.value) ? r.value : 0), 0);
   const seen = new Set<string>();
-  const gym = d.workouts.filter(w => w.origin !== 'Painel' && dateKey(w.start) === date && !seen.has(w.id) && (seen.add(w.id), true)).reduce((n, w) => n + Math.max(0, ((w.end ?? w.start) - w.start) / 60000), 0);
+  const gym = d.workouts.filter(w => w.origin !== 'Painel' && countsAsWorkout(w) && dateKey(w.start) === date && !seen.has(w.id) && (seen.add(w.id), true)).reduce((n, w) => n + Math.max(0, ((w.end ?? w.start) - w.start) / 60000), 0);
   return Math.round(act + gym);
 }
 function mealsOn(d: GoalData, date: string, today: string) { return d.meals.filter(m => (m.at ? dateKey(m.at) === date : date === today)); }

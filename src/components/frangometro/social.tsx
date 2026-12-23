@@ -235,7 +235,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
         Salvar nome e bio
       </Button>
       <Button variant="tool" size="touch" className="e-wide e-outline" disabled={busy}
-        onClick={() => { if (window.confirm('Apagar seu perfil social, posts e amizades? Treino e dieta ficam.')) void run(() => deleteSocialIdentity()); }}>
+        onClick={() => { if (window.confirm('Apagar seu perfil social inteiro? Posts, amizades, grupos que você criou, desafios, check-ins e fotos somem. Treino e dieta ficam.')) void run(() => deleteSocialIdentity()); }}>
         <Trash2 />Apagar meu social
       </Button>
     </section>

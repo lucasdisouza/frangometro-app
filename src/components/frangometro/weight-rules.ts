@@ -2,10 +2,21 @@ import { dateKey } from "./training-plan";
 
 type WeightPoint = { id: string; at: string; value: number };
 
+export const WEIGHT_MIN = 30;
+export const WEIGHT_MAX = 300;
+export const isWeightValue = (v: number) => Number.isFinite(v) && v >= WEIGHT_MIN && v <= WEIGHT_MAX;
+/** Registro no futuro não é "atual": vale quando a data chegar, sem apagar. */
+export const isFutureAt = (at: string, now: number = Date.now()) => {
+  const t = Date.parse(at);
+  return Number.isFinite(t) && t > now;
+};
+export const isFutureDay = (day: string, now: Date = new Date()) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(day ?? '') && day > dateKey(now);
+
 /** Um peso por dia (o último lançado), do mais recente para o mais antigo. */
-export function dailyWeights<T extends WeightPoint>(records: T[]): T[] {
+export function dailyWeights<T extends WeightPoint>(records: T[], now: number = Date.now()): T[] {
   const byDay = new Map<string, T>();
-  for (const r of [...records].sort((a, b) => a.at.localeCompare(b.at)))
+  for (const r of [...records].filter(r => isWeightValue(r.value) && !isFutureAt(r.at, now)).sort((a, b) => a.at.localeCompare(b.at)))
     byDay.set(dateKey(r.at), r);
   return [...byDay.values()].sort((a, b) => b.at.localeCompare(a.at));
 }
@@ -23,7 +34,7 @@ export function weekChange(daily: WeightPoint[]): { delta: number; since: string
 
 /** Instante de um registro feito olhando outro dia: o dia selecionado, na hora atual. Hoje = agora. */
 export function atForSelectedDay(day: string, now: Date = new Date()): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') || day === dateKey(now)) return now.toISOString();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') || day === dateKey(now) || isFutureDay(day, now)) return now.toISOString();
   const at = new Date(`${day}T${now.toTimeString().slice(0, 8)}`);
   return Number.isFinite(at.getTime()) ? at.toISOString() : now.toISOString();
 }

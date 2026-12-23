@@ -11,6 +11,21 @@ export function doneSetCount(exercises: WorkoutExercise[]): number {
   return exercises.reduce((n, e) => n + e.sets.filter(s => s.done).length, 0);
 }
 
+/** Séries feitas que contam como treino: aquecimento (W) sozinho não conta. */
+export function doneWorkingSetCount(exercises: WorkoutExercise[]): number {
+  return exercises.reduce((n, e) => n + e.sets.filter(s => s.done && s.type !== 'W').length, 0);
+}
+
+/**
+ * Este registro conta como treino feito? Treino rápido manual (sem
+ * exercícios, com duração) conta; treino com exercícios só conta com pelo
+ * menos uma série feita que não seja aquecimento.
+ */
+export function countsAsWorkout(w: Pick<Workout, 'exercises'>): boolean {
+  if (!w.exercises?.length) return true;
+  return doneWorkingSetCount(w.exercises) > 0;
+}
+
 /** Descarta as séries não feitas e os exercícios que ficaram sem série. */
 export function dropPendingSets(exercises: WorkoutExercise[]): WorkoutExercise[] {
   const kept = exercises.map(e => ({ ...e, sets: e.sets.filter(s => s.done) })).filter(e => e.sets.length > 0);

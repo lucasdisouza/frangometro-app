@@ -6,7 +6,7 @@ import { StravaSyncProvider } from './strava-sync';
 import { useLocalState,storagePrefix } from './local-state';
 import { useComplete } from './complete-state';
 import { exampleMeals } from './display-rules';
-import { atForSelectedDay, legacyWeightToSeed } from './weight-rules';
+import { atForSelectedDay, isWeightValue, legacyWeightToSeed } from './weight-rules';
 import { mealsForDate,copyMealToDate,reconcileMealRecords } from './meal-record-rules';
 import { removeWater, WATER_STEP } from './water-sleep-rules';
 import { sanitizeMeal } from './meal-sanitize';
@@ -21,12 +21,12 @@ export const mealOptions: Meal[] = [
 ];
 export function addWater(current: number) { return current + 250; }
 // Último peso anotado no diário (pela data do registro); sem nenhum, devolve null.
-export function latestWeight(records: { kind: string; at: string; value: number }[]): number | null {
+export function latestWeight(records: { kind: string; at: string; value: number }[], now: number = Date.now()): number | null {
   let best: { time: number; value: number } | null = null;
   for (const r of records) {
-    if (r.kind !== 'weight' || !Number.isFinite(r.value) || r.value <= 0) continue;
+    if (r.kind !== 'weight' || !isWeightValue(r.value)) continue;
     const time = Date.parse(r.at);
-    if (Number.isFinite(time) && (!best || time >= best.time)) best = { time, value: r.value };
+    if (Number.isFinite(time) && time <= now && (!best || time >= best.time)) best = { time, value: r.value };
   }
   return best ? best.value : null;
 }
@@ -70,7 +70,7 @@ function FrangoSession({ children }: { children: ReactNode }) {
   const weight=latestWeight(journal.records)??c.baseData.weight??0;
   // Migração única do legado: sem peso no diário nem nos dados base, o valor antigo vira registro; a chave antiga morre em seguida.
   useEffect(()=>{if(!legacyReady||!journal.recordsReady||!c.baseDataReady||!legacyWeight)return;const seed=legacyWeightToSeed(journal.records,legacyWeight,c.baseData.weight);if(seed!==null)journal.setRecords(v=>v.some(r=>r.kind==='weight')?v:[...v,{id:crypto.randomUUID(),at:new Date().toISOString(),kind:'weight' as const,name:'Peso',value:seed,unit:'kg',source:'registro manual' as const}]);setLegacyWeight(0);},[legacyReady,journal.recordsReady,c.baseDataReady,legacyWeight,journal.records,c.baseData.weight,journal.setRecords,setLegacyWeight]);
-    return <AppContext.Provider value={{ showExamples,setShowExamples,selectedDate,setSelectedDate,allMeals,updateMeal,deleteMeal,copyMeal:(meal,date)=>storeMeal(copyMealToDate(meal,date,crypto.randomUUID())),setMeals,clearSession:()=>{setMeals([]);}, concept, setConcept, water, drink: () => { journal.record("water","Água",250,"ml",{at:new Date(`${selectedDate}T${new Date().toTimeString().slice(0,8)}`).toISOString()}); setNotice("Água anotada. A garrafa pediu reconhecimento de firma."); }, unDrink: () => { if (water <= 0) return; journal.setRecords(v => removeWater(v, selectedDate, WATER_STEP)); setNotice("Tirei 250 ml. Conta de água honesta."); }, mood, meals, logMeal: meal => {storeMeal(meal);setNotice("Registrado. A geladeira perdeu o argumento."); }, weight, setWeight:(v,at)=>{journal.record("weight","Peso",v,"kg",{at:at??atForSelectedDay(selectedDate)});}, notice, noticeAction, setNotice }}>{children}</AppContext.Provider>;
+    return <AppContext.Provider value={{ showExamples,setShowExamples,selectedDate,setSelectedDate,allMeals,updateMeal,deleteMeal,copyMeal:(meal,date)=>storeMeal(copyMealToDate(meal,date,crypto.randomUUID())),setMeals,clearSession:()=>{setMeals([]);}, concept, setConcept, water, drink: () => { journal.record("water","Água",250,"ml",{at:new Date(`${selectedDate}T${new Date().toTimeString().slice(0,8)}`).toISOString()}); setNotice("Água anotada. A garrafa pediu reconhecimento de firma."); }, unDrink: () => { if (water <= 0) return; journal.setRecords(v => removeWater(v, selectedDate, WATER_STEP)); setNotice("Tirei 250 ml. Conta de água honesta."); }, mood, meals, logMeal: meal => {storeMeal(meal);setNotice("Registrado. A geladeira perdeu o argumento."); }, weight, setWeight:(v,at)=>{if(!isWeightValue(v))return;const when=at&&Date.parse(at)<=Date.now()?at:atForSelectedDay(selectedDate);journal.record("weight","Peso",v,"kg",{at:when});}, notice, noticeAction, setNotice }}>{children}</AppContext.Provider>;
 }
 export function useFrango() {
   const state = useContext(AppContext);

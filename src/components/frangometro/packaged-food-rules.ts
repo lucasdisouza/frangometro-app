@@ -61,6 +61,11 @@ export function offToFood(json: unknown, code: string): PackagedFood | null {
   const prot = v('proteins_100g'), carb = v('carbohydrates_100g'), fat = v('fat_100g');
   if (![kcal, prot, carb, fat].every(Number.isFinite)) return null;
   const fib = v('fiber_100g');
+  // Mesmos tetos do rótulo: acima disso é dado errado da base, não alimento.
+  // Rejeita (fluxo oferece ler o rótulo) em vez de clamp silencioso.
+  if (kcal > 950 || prot > 100 || carb > 100 || fat > 100) return null;
+  if (Number.isFinite(fib) && fib > 100) return null;
+  if (prot + carb + fat > 101) return null;
   const name = (o.product.product_name_pt || o.product.product_name || o.product.generic_name_pt || '').trim();
   const brand = (o.product.brands ?? '').split(',')[0]?.trim() ?? '';
   const serving = Number(coerceNumber(o.product.serving_quantity));

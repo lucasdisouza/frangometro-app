@@ -7,14 +7,18 @@ export type PadResult = { value: number; text: string | null };
 
 const clean = (n: number) => Math.max(0, Math.round(n * 100) / 100);
 
+/** Tetos do teclado: carga 1000 kg, reps 1000. Tempo/cardio passam cap próprio. */
+export const PAD_CAPS: Record<PadField, number> = { kg: 1000, reps: 1000 };
+
 /** text = o que a pessoa já digitou neste campo (null = ainda não digitou: a primeira tecla substitui o valor). */
-export function padPress(current: number, text: string | null, key: PadKey, field: PadField, step: number): PadResult {
+export function padPress(current: number, text: string | null, key: PadKey, field: PadField, step: number, cap: number = PAD_CAPS[field]): PadResult {
   const decimal = field === 'kg';
-  if (key.t === 'plus' || key.t === 'minus') return { value: clean(current + (key.t === 'plus' ? step : -step)), text: null };
+  if (key.t === 'plus' || key.t === 'minus') return { value: Math.min(cap, clean(current + (key.t === 'plus' ? step : -step))), text: null };
   if (key.t === 'digit') {
     const base = text === null || text === '0' ? '' : text;
     if (base.replace('.', '').length >= 6) return { value: current, text };
     const next = base + key.d;
+    if (Number(next) > cap) return { value: current, text };
     return { value: Number(next), text: next };
   }
   if (key.t === 'dot') {

@@ -4,7 +4,13 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { termsVersion } from './test-release';
 import { storagePrefix } from './local-state';
-import { mergeDoc, readUnsynced } from './sync-merge';
+import { mergeDoc, readDeletedItems, readUnsynced, markUnsynced } from './sync-merge';
+import {
+  DELETED_ITEMS_KEY,
+  mergeDeletedItems,
+  normalizeSyncValue,
+  withoutDeletedItems,
+} from './state-normalize';
 import { encodeCloudValue, decodeCloudValue } from './cloud-value';
 import { changedMonths, fingerprint, isMonthlyKey, parseDocKey, resolveMonthly } from '@/lib/doc-months';
 
@@ -22,7 +28,7 @@ export const SYNC_KEYS = [
   'routines', 'hidden-routines', 'slots', 'sound', 'taf-log',
   'taf-plan', 'taf-tests', 'training-notice-seen', 'training-plan',
   'vibration', 'rael-answers', 'rael-visits', 'base-data', 'target-manual', 'target-history', 'last-target-suggestion',
-  'onboarding-draft', 'onboarding-extras', 'reminders', 'secondary-training-plan', 'primary-training-tracking', 'primary-training-log', 'progress-undo', 'legacy-imports', 'legacy-extras', 'ended-workouts', 'deleted-workouts', 'body-goals', 'painel-link', 'novidades-vista', 'shopping-list',
+  'onboarding-draft', 'onboarding-extras', 'reminders', 'secondary-training-plan', 'primary-training-tracking', 'primary-training-log', 'progress-undo', 'legacy-imports', 'legacy-extras', 'ended-workouts', 'deleted-workouts', 'body-goals', 'painel-link', 'novidades-vista', 'shopping-list', 'deleted-items',
 ];
 
 type PhotoLike = { id?: string; src?: unknown; path?: unknown };
@@ -182,7 +188,13 @@ export async function pullFromCloud(userId: string, isCurrent: () => boolean = (
   if (!isCurrent()) return { ok: false, wrote: 0, error: 'Conta alterada durante a busca.' };
   let wrote = 0;
   const merged: string[] = [];
-  for (const [base] of needed) {
+  // Tombstones primeiro: exclusão feita em qualquer aparelho vale para
+  // todas as listas baixadas nesta rodada, mesmo com cópia velha na conta.
+  let deletedItems = readDeletedItems(localStorage);
+  const orderedNeeded = [...needed].sort(([a], [b]) =>
+    a === DELETED_ITEMS_KEY ? -1 : b === DELETED_ITEMS_KEY ? 1 : 0,
+  );
+  for (const [base] of orderedNeeded) {
     const rows = fetched.filter(row => parseDocKey(row.key).base === base);
     if (!rows.length) continue;
     let fromMonths = false;
@@ -197,14 +209,33 @@ export async function pullFromCloud(userId: string, isCurrent: () => boolean = (
       value = base === 'photos' ? await restorePhotoSources(decoded) : decoded;
     }
     if (!isCurrent()) return { ok: false, wrote, error: 'Conta alterada durante a busca.' };
+    // Formato errado vindo da conta entra normalizado, nunca cru.
+    value = normalizeSyncValue(base, value);
+    if (base === DELETED_ITEMS_KEY) {
+      deletedItems = mergeDeletedItems(deletedItems, value);
+      value = deletedItems;
+    }
     // O que mudou aqui e ainda não subiu é juntado com a conta, nunca apagado pela busca.
+    // Exceção: item com tombstone foi apagado de propósito e não ressuscita.
     const wasUnsynced = unsynced.has(base);
-    if (wasUnsynced) {
+    const deletedIds = new Set(Object.keys(deletedItems[base] ?? {}));
+    if (wasUnsynced && base !== DELETED_ITEMS_KEY) {
       try {
         const raw = localStorage.getItem(storagePrefix + base);
-        if (raw !== null) { value = mergeDoc(JSON.parse(raw), value, base === 'photos' ? photoPrefersRemote : undefined); merged.push(base); }
+        if (raw !== null) {
+          const local = normalizeSyncValue(base, JSON.parse(raw));
+          value = mergeDoc(local, value, base === 'photos' ? photoPrefersRemote : undefined, deletedIds);
+          merged.push(base);
+        }
       } catch { /* cópia local ilegível: vale a da conta */ }
     }
+    if (base !== DELETED_ITEMS_KEY && deletedIds.size) {
+      const cleaned = withoutDeletedItems(base, value, deletedItems);
+      // Lista da conta ainda tinha item apagado: marca para subir limpa.
+      if (cleaned !== value && !wasUnsynced) markUnsynced(localStorage, [base]);
+      value = cleaned;
+    }
+    value = normalizeSyncValue(base, value);
     try {
       localStorage.setItem(storagePrefix + base, JSON.stringify(value));
       wrote += 1;
@@ -241,7 +272,11 @@ export async function pushToCloud(userId: string, keys: string[]): Promise<PushR
     const raw = localStorage.getItem(storagePrefix + key);
     if (raw === null) continue;
     let value: unknown;
-    try { value = JSON.parse(raw); } catch { continue; }
+    try { value = normalizeSyncValue(key, JSON.parse(raw)); } catch { continue; }
+    if (key !== DELETED_ITEMS_KEY) {
+      value = withoutDeletedItems(key, value, readDeletedItems(localStorage));
+      value = normalizeSyncValue(key, value);
+    }
     if (isMonthlyKey(key) && Array.isArray(value)) {
       // Só os meses que mudaram sobem; sem mudança nenhuma, a chave já está em dia.
       for (const month of changedMonths(key, value, meta.sent)) {

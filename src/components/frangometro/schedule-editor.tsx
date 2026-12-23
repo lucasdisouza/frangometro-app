@@ -40,7 +40,7 @@ export function ScheduleEditor({ secondary = false, commitRef }: { secondary?: b
     <div className="ob-modes" role="tablist" aria-label="Como montar">{([['semana', 'Dias da semana'], ['sequencia', 'Sequência']] as [Mode, string][]).map(([m, l]) =>
       <button key={m} type="button" role="tab" aria-selected={mode === m} className="ob-mode" data-active={mode === m} onClick={() => { setMode(m); touch(); }}>{l}</button>)}</div>
     {mode === 'semana' && <>
-      <p className="e-muted sched-help">Escolha o treino de cada dia. Deixe em Descanso os dias sem treino. Repete toda semana.</p>
+      <p className="e-muted sched-help">Escolha o treino de cada dia. Deixe em Descanso os dias sem treino: descanso não penaliza. Repete toda semana.</p>
       <div className="ob-week">{weekdayNames.map((d, i) => <label key={d} className="ob-week-row"><span>{d}</span>
         <select aria-label={d} value={week[i] ?? ''} onChange={e => { setWeek(week.map((v, j) => j === i ? e.target.value : v)); touch(); }}>{options(true)}</select></label>)}</div>
     </>}

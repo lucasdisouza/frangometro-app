@@ -74,7 +74,18 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
     else if (f.requested_by === me) outgoing.push(person);
     else incoming.push(person);
   }
-  const blocked = (blocks ?? []).map((b: Db) => byId.get(b.blocked_id)).filter(Boolean);
+  let blocked = (blocks ?? []).map((b: Db) => byId.get(b.blocked_id)).filter(Boolean);
+  const missingBlocked = (blocks ?? []).map((b: Db) => b.blocked_id)
+    .filter((id: string) => !byId.has(id));
+  if (missingBlocked.length) {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { data: rows } = await (supabaseAdmin as Db).from('social_profiles')
+      .select('user_id, username, display_name').in('user_id', missingBlocked);
+    blocked = [...blocked, ...(rows ?? []).map((r: Db) => ({
+      userId: r.user_id, username: r.username, displayName: r.display_name,
+      bio: '', discoverable: false, paused: false,
+    }))];
+  }
   const reportedByMe = new Set((myReports ?? []).map((r: Db) => r.target_id));
   const visible = (posts ?? []).filter((p: Db) => !reportedByMe.has(p.id));
   const { data: reactions } = visible.length
@@ -277,12 +288,49 @@ export const reportSocial = createServerFn({ method: 'POST' }).middleware([requi
 export const deleteSocialIdentity = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const me = context.userId; const s = db(context);
   if (!await myProfile(s, me)) return { ok: true };
-  await s.from('social_posts').delete().eq('author_id', me);
-  await s.from('friendships').delete().or(`user_a.eq.${me},user_b.eq.${me}`);
-  await s.from('blocks').delete().eq('blocker_id', me);
-  await s.from('invite_codes').delete().eq('owner_id', me);
-  const { error } = await s.from('social_profiles').delete().eq('user_id', me);
-  if (error) throw new Error('Não consegui apagar a identidade social.');
+  // Apagar a identidade apaga o social INTEIRO, competição incluída: nada de
+  // grupo/check-in/foto ressuscitar ao criar um @ novo com a mesma conta.
+  // Service role porque RLS não deixa apagar linha de outros (ex.: check-ins
+  // dentro do grupo que eu criei, que some junto). Bloqueios CONTRA mim ficam:
+  // quem me bloqueou não perde a proteção porque apaguei o perfil.
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const admin = supabaseAdmin as Db;
+  // Fotos primeiro (posts + check-ins + qualquer arquivo na minha pasta).
+  const paths = new Set<string>();
+  const { data: myPosts } = await admin.from('social_posts')
+    .select('photo_path, media_path').eq('author_id', me);
+  for (const row of myPosts ?? []) {
+    if (row.photo_path) paths.add(row.photo_path);
+    if (row.media_path) paths.add(row.media_path);
+  }
+  const { data: myCheckins } = await admin.from('challenge_checkins')
+    .select('photo_path').eq('user_id', me);
+  for (const row of myCheckins ?? []) if (row.photo_path) paths.add(row.photo_path);
+  for (const folder of [me, `${me}/checkins`]) {
+    const { data: files } = await admin.storage.from('social-media').list(folder, { limit: 1000 });
+    for (const f of files ?? []) if (f.name && f.id) paths.add(`${folder}/${f.name}`);
+  }
+  if (paths.size) await admin.storage.from('social-media').remove([...paths]);
+  const wipe = async (table: string, build: (q: Db) => Db) => {
+    const { error } = await build(admin.from(table).delete());
+    if (error) throw new Error('Não consegui apagar a identidade social.');
+  };
+  await wipe('challenge_checkin_comments', q => q.eq('author_id', me));
+  await wipe('challenge_checkin_reactions', q => q.eq('user_id', me));
+  await wipe('challenge_checkins', q => q.eq('user_id', me));
+  await wipe('challenge_participants', q => q.eq('user_id', me));
+  await wipe('challenges', q => q.eq('creator_id', me));
+  await wipe('social_group_invites', q => q.eq('owner_id', me));
+  await wipe('social_group_members', q => q.eq('user_id', me));
+  await wipe('social_groups', q => q.eq('owner_id', me));
+  await wipe('social_comments', q => q.eq('author_id', me));
+  await wipe('social_reactions', q => q.eq('user_id', me));
+  await wipe('social_posts', q => q.eq('author_id', me));
+  await wipe('friendships', q => q.or(`user_a.eq.${me},user_b.eq.${me}`));
+  await wipe('blocks', q => q.eq('blocker_id', me));
+  await wipe('invite_codes', q => q.eq('owner_id', me));
+  await wipe('social_reports', q => q.eq('reporter_id', me));
+  await wipe('social_profiles', q => q.eq('user_id', me));
   return { ok: true };
 });
 

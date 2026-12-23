@@ -5,6 +5,7 @@ import { dateKey } from './training-plan';
 import { uniqueWorkouts } from './workout-analysis';
 import { isHidden } from './activity-edit-rules';
 import { activityDuplicatesWorkout, fallbackKcal, netKcal, strengthNetKcal } from './activity-rules';
+import { countsAsWorkout } from './workout-finish-rules';
 
 export type DayExercise = { id: string; name: string; minutes: number; kcal: number | null; km: number | null; sport?: string | undefined; source: string; at: number; kind: 'activity' | 'workout'; workSets?: number };
 
@@ -21,7 +22,7 @@ export function recentActivities(records: JournalRecord[], limit: number): DayEx
   }).sort((a, b) => b.at - a.at).slice(0, limit);
 }
 export function activitiesOn(records: JournalRecord[], history: Workout[], date: string): DayExercise[] {
-  const dayWorkouts = uniqueWorkouts(history).filter(w => w.origin !== 'Painel' && dateKey(w.start) === date);
+  const dayWorkouts = uniqueWorkouts(history).filter(w => w.origin !== 'Painel' && countsAsWorkout(w) && dateKey(w.start) === date);
   const acts = records.filter(r => r.kind === 'activity' && !isHidden(r) && dateKey(r.at) === date && !activityDuplicatesWorkout({ sport: parse(r.details).sport, name: r.name, at: r.at, minutes: r.value }, dayWorkouts)).map<DayExercise>(r => {
     const d = parse(r.details);
     return { id: r.id, name: r.name, minutes: Math.round(r.value), kcal: num(d.kcal), km: num(d.distance ?? d.km), sport: d.sport, source: d.provider ?? 'Manual', at: new Date(r.at).getTime(), kind: 'activity' };

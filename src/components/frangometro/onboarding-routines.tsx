@@ -6,7 +6,7 @@ import { Sheet } from './electric-parts';
 import { HevyImport } from './hevy-import';
 import { OnboardingTraining } from './onboarding-training';
 import type { Routine } from './complete-data';
-import { isReservedRoutineName, RESERVED_ROUTINE_NAME_ERROR } from './onboarding-schedule-rules';
+import { cleanRoutine, routineProblem } from './routine-rules';
 
 /** Tela "Suas rotinas": criar quantas quiser, editar, remover e importar do Hevy. */
 export function OnboardingRoutines() {
@@ -16,10 +16,11 @@ export function OnboardingRoutines() {
   const [hevy, setHevy] = useState(false);
   const save = () => {
     if (!draft) return;
-    if (!draft.name.trim() || !draft.exercises.length) { setError('Dê um nome e adicione pelo menos um exercício.'); return; }
-    if (isReservedRoutineName(draft.name)) { setError(RESERVED_ROUTINE_NAME_ERROR); return; }
+    const problem = routineProblem(c.routines, draft);
+    if (problem) { setError(problem); return; }
+    const clean = cleanRoutine(draft);
     const exists = c.routines.some(r => r.id === draft.id);
-    c.setRoutines(exists ? c.routines.map(r => r.id === draft.id ? draft : r) : [...c.routines, { ...draft, name: draft.name.trim() }]);
+    c.setRoutines(exists ? c.routines.map(r => r.id === draft.id ? clean : r) : [...c.routines, clean]);
     setDraft(null); setError('');
   };
   const blank = (): Routine => ({ id: crypto.randomUUID(), name: `Rotina ${String.fromCharCode(65 + (c.routines.length % 26))}`, exercises: [] });
