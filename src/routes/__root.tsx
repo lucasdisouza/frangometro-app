@@ -129,6 +129,9 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{__html:"try{var t=JSON.parse(localStorage.getItem('frangometro:v2:theme')||'\"auto\"');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.mode=d?'dark':'light';}catch(e){}"}}/>
+        {/* Deploy novo pode chegar ao aparelho antes dos assets dele (HTML novo + chunk 404 = tela inicial quebrada).
+            Se um asset do próprio app falhar, recarrega uma vez para pegar o conjunto consistente; trava anti-loop de 60s. */}
+        <script dangerouslySetInnerHTML={{__html:"try{addEventListener('error',function(e){var el=e&&e.target;var src=el&&(el.src||el.href);if(!src||src.indexOf('/assets/')<0)return;var k='frangometro:asset-reload';var last=Number(sessionStorage.getItem(k)||0);if(Date.now()-last<60000)return;sessionStorage.setItem(k,String(Date.now()));setTimeout(function(){location.reload();},1500);},true);}catch(e){}"}}/>
         <HeadContent />
         {/* Fontes entram sem bloquear a tela: link de CSS externo no head deixa o app BRANCO até carregar (sinal fraco no iPhone). */}
         <script dangerouslySetInnerHTML={{__html:"try{var l=document.createElement('link');l.rel='stylesheet';l.href='"+FONTS_URL+"';document.head.appendChild(l);}catch(e){}"}}/>

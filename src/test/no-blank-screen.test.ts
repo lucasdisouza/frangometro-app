@@ -13,4 +13,19 @@ describe('abertura sem tela branca', () => {
     expect(root).toContain('errorComponent: ErrorComponent');
     expect(root).toContain('Tentar de novo');
   });
+  // 23/12/2026: deploy novo chegou antes dos assets e a tela inicial quebrou
+  // (HTML novo + chunk/CSS 404). Asset do próprio app falhando recarrega uma
+  // vez, com trava anti-loop; o build confere os assets citados pelo servidor.
+  it('recarrega uma vez se asset do app falhar no carregamento', () => {
+    expect(root).toContain("src.indexOf('/assets/')<0");
+    expect(root).toContain('frangometro:asset-reload');
+    expect(root).toContain('Date.now()-last<60000');
+  });
+  it('build trava se asset citado pelo servidor não estiver no output', () => {
+    const pkg = readFileSync('package.json', 'utf8');
+    const script = readFileSync('scripts/verificar-assets-build.mjs', 'utf8');
+    expect(pkg).toContain('verificar-assets-build.mjs');
+    expect(script).toContain('.output/public');
+    expect(script).toContain('process.exit(1)');
+  });
 });
