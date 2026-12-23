@@ -1,3 +1,4 @@
+import { printsNovidades } from '@/components/frangometro/novidades-prints';
 import { describe, expect, it } from 'vitest';
 import type { Workout } from '@/components/frangometro/complete-data';
 import { exercises } from '@/components/frangometro/complete-data';
@@ -86,12 +87,12 @@ describe('resumo da semana', () => {
 
 describe('novidades do Rael', () => {
   it('lista todas as funcionalidades novas, cada uma com onde achar', () => {
-    expect(novidades.length).toBe(35);
-    expect(novidadesNovas('2026-12-02.2').map(n => n.id)).toEqual(['carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba']);
-    expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba']);
-    expect(novidadesNovas('').length).toBe(35);
+    expect(novidades.length).toBe(36);
+    expect(novidadesNovas('2026-12-02.2').map(n => n.id)).toEqual(['carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades']);
+    expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades']);
+    expect(novidadesNovas('').length).toBe(36);
     expect(novidadesNovas(NOVIDADES_VERSAO)).toEqual([]);
-    for (const n of novidades) { expect(n.titulo).toBeTruthy(); expect(n.texto.length).toBeLessThan(140); expect(n.onde).toBeTruthy(); }
+    for (const n of novidades) { expect(n.titulo).toBeTruthy(); expect(n.texto.length).toBeLessThan(140); expect(n.onde).toBeTruthy(); expect(printsNovidades[n.id], `print de ${n.id}`).toMatch(/^data:image\/webp;base64,/); }
   });
   it('aparece uma vez para quem já usava; quem chega agora não vê', () => {
     expect(novidadesState('', true, true, true)).toBe('mostrar');
