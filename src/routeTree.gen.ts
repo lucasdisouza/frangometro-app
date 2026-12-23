@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ComerRouteImport } from './routes/comer'
 import { Route as EvolucaoRouteImport } from './routes/evolucao'
 import { Route as FrangadaRouteImport } from './routes/frangada'
+import { Route as OfertasRouteImport } from './routes/ofertas'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as RaelRouteImport } from './routes/rael'
@@ -49,6 +50,11 @@ const EvolucaoRoute = EvolucaoRouteImport.update({
 const FrangadaRoute = FrangadaRouteImport.update({
   id: '/frangada',
   path: '/frangada',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfertasRoute = OfertasRouteImport.update({
+  id: '/ofertas',
+  path: '/ofertas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/comer': typeof ComerRoute
   '/evolucao': typeof EvolucaoRoute
   '/frangada': typeof FrangadaRoute
+  '/ofertas': typeof OfertasRoute
   '/onboarding': typeof OnboardingRoute
   '/perfil': typeof PerfilRoute
   '/rael': typeof RaelRoute
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/comer': typeof ComerRoute
   '/evolucao': typeof EvolucaoRoute
   '/frangada': typeof FrangadaRoute
+  '/ofertas': typeof OfertasRoute
   '/onboarding': typeof OnboardingRoute
   '/perfil': typeof PerfilRoute
   '/rael': typeof RaelRoute
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/comer': typeof ComerRoute
   '/evolucao': typeof EvolucaoRoute
   '/frangada': typeof FrangadaRoute
+  '/ofertas': typeof OfertasRoute
   '/onboarding': typeof OnboardingRoute
   '/perfil': typeof PerfilRoute
   '/rael': typeof RaelRoute
@@ -172,6 +181,7 @@ export interface FileRouteTypes {
     | '/comer'
     | '/evolucao'
     | '/frangada'
+    | '/ofertas'
     | '/onboarding'
     | '/perfil'
     | '/rael'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/comer'
     | '/evolucao'
     | '/frangada'
+    | '/ofertas'
     | '/onboarding'
     | '/perfil'
     | '/rael'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/comer'
     | '/evolucao'
     | '/frangada'
+    | '/ofertas'
     | '/onboarding'
     | '/perfil'
     | '/rael'
@@ -227,6 +239,7 @@ export interface RootRouteChildren {
   ComerRoute: typeof ComerRoute
   EvolucaoRoute: typeof EvolucaoRoute
   FrangadaRoute: typeof FrangadaRoute
+  OfertasRoute: typeof OfertasRoute
   OnboardingRoute: typeof OnboardingRoute
   PerfilRoute: typeof PerfilRoute
   RaelRoute: typeof RaelRoute
@@ -275,6 +288,13 @@ declare module '@tanstack/react-router' {
       path: '/frangada'
       fullPath: '/frangada'
       preLoaderRoute: typeof FrangadaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ofertas': {
+      id: '/ofertas'
+      path: '/ofertas'
+      fullPath: '/ofertas'
+      preLoaderRoute: typeof OfertasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -363,6 +383,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComerRoute: ComerRoute,
   EvolucaoRoute: EvolucaoRoute,
   FrangadaRoute: FrangadaRoute,
+  OfertasRoute: OfertasRoute,
   OnboardingRoute: OnboardingRoute,
   PerfilRoute: PerfilRoute,
   RaelRoute: RaelRoute,

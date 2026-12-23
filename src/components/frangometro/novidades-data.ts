@@ -5,7 +5,7 @@
 // novidades-prints-escuro.ts, capturas reais da tela de exemplo em novidades-tela.tsx nos dois temas;
 // o slide mostra o tema atual do aparelho). Sem print nos dois temas, não anuncia.
 export type Novidade = { id: string; titulo: string; texto: string; onde: string; versao: string };
-const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2'; const v12 = '2026-12-23.3'; const v13 = '2026-12-23.4'; const v14 = '2026-12-23.5'; const v15 = '2026-12-23.6'; const v16 = '2026-12-23.7'; const v17 = '2026-12-23.8'; const v18 = '2026-12-23.9'; const v19 = '2026-12-23.10';
+const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2'; const v12 = '2026-12-23.3'; const v13 = '2026-12-23.4'; const v14 = '2026-12-23.5'; const v15 = '2026-12-23.6'; const v16 = '2026-12-23.7'; const v17 = '2026-12-23.8'; const v18 = '2026-12-23.9'; const v19 = '2026-12-23.9.1'; const v20 = '2026-12-23.9.2';
 const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'falar', titulo: 'Falar a refeição', texto: 'Toca em Falar, diz o que comeu e toca em Parar. A IA separa os itens e você confere antes de lançar.', onde: 'Comer › Adicionar › Descrever ou falar' },
   { id: 'rotulo', titulo: 'Ler rótulo', texto: 'Foto da tabela nutricional da embalagem vira alimento seu, com os valores certos.', onde: 'Comer › Adicionar › Ler rótulo' },
@@ -62,8 +62,10 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'prints-novidades', titulo: 'Novidade agora vem com print', texto: 'Cada novidade mostra a tela de exemplo, pra você ver como fica antes de procurar no app.', onde: 'Aqui mesmo, nas Novidades do Rael' },
 ], [
   { id: 'origem-nutrientes', titulo: 'De onde veio esse nutriente?', texto: 'Toca em proteína, calorias ou ferro e eu mostro quais refeições trouxeram quanto, com a fatia de cada uma no dia.', onde: 'Comer › Refeições › tocar num nutriente' },
+], [
+  { id: 'loja-frango', titulo: 'Loja do Frango', texto: 'Whey, creatina e suplemento com preço conferido na aba Loja. Pelo meu link não custa mais e ajuda a manter o app.', onde: 'Barra de baixo › Loja' },
 ]];
-const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19];
+const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20];
 export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));
 export const NOVIDADES_VERSAO = versoes.at(-1)!;
 /** O que a pessoa ainda não viu: tudo das versões depois da marca dela. */

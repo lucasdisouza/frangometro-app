@@ -36,7 +36,7 @@ async function renderPath(path: string) {
 }
 
 describe('todas as telas renderizam sem error boundary', () => {
-  it.each(['/', '/comer', '/treino', '/evolucao', '/perfil', '/frangada'])('renderiza %s', async (path) => {
+  it.each(['/', '/comer', '/treino', '/evolucao', '/perfil', '/frangada', '/ofertas'])('renderiza %s', async (path) => {
     expect(await renderPath(path)).toBe(false);
   }, 60000);
 });

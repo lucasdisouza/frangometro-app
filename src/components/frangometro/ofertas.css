@@ -1,0 +1,59 @@
+/* Aba Ofertas fitness: vitrine com preço conferido e link do Lucas.
+   Arquivo próprio, mesmo padrão da frangada.css. */
+
+.ofertas{display:grid;gap:14px;min-width:0;padding-bottom:8px}
+.ofertas-hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 16px;
+  background:linear-gradient(135deg,#F6E58D 0%,#f3d95c 55%,#e9c93f 100%);color:#14130e;
+  box-shadow:0 10px 24px rgba(20,19,14,.18)}
+.ofertas-hero::after{content:"";position:absolute;right:-34px;top:-34px;width:150px;height:150px;
+  border-radius:50%;background:rgba(255,253,242,.45)}
+.ofertas-hero h2{font-family:var(--font-display);font-size:34px;line-height:1;margin:0;letter-spacing:.5px}
+.ofertas-hero p{margin:8px 0 0;font-size:14px;font-weight:600;max-width:34ch;position:relative;z-index:1}
+.ofertas-hero-tag{display:inline-block;background:#14130e;color:#F6E58D;font-weight:800;
+  font-size:11px;letter-spacing:1.2px;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+
+.ofertas-cats{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.ofertas-cats::-webkit-scrollbar{display:none}
+.ofertas-cats button{flex:0 0 auto;border:1px solid var(--border);background:var(--card);
+  color:var(--foreground);font:inherit;font-weight:700;font-size:13px;min-height:44px;
+  padding:8px 14px;border-radius:999px;cursor:pointer}
+.ofertas-cats button[data-active=true]{background:#14130e;color:#F6E58D;border-color:#14130e}
+
+.ofertas-state{display:grid;justify-items:center;gap:10px;text-align:center;
+  padding:36px 20px;border:1px dashed var(--border);border-radius:20px;
+  color:var(--muted-foreground);font-size:14px;line-height:1.55}
+.ofertas-state svg{width:34px;height:34px}
+.ofertas-state p{margin:0;max-width:36ch}
+
+.ofertas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.oferta-card{background:var(--card);border:1px solid var(--border);border-radius:20px;
+  overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 14px rgba(20,19,14,.08)}
+.oferta-img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;padding:10px}
+.oferta-body{display:grid;gap:4px;padding:12px;flex:1;align-content:start}
+.oferta-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oferta-store{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--muted-foreground)}
+.oferta-off{background:#14130e;color:#F6E58D;font-weight:800;font-size:12px;
+  padding:2px 8px;border-radius:999px}
+.oferta-body h3{margin:0;font-size:15px;line-height:1.3}
+.oferta-old{font-size:13px;color:var(--muted-foreground);text-decoration:line-through}
+.oferta-price{font-size:24px;line-height:1.1}
+.oferta-note{font-size:12px;font-weight:700;color:var(--muted-foreground)}
+.oferta-coupon{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  border:1.5px dashed var(--border);background:transparent;color:var(--foreground);
+  font:inherit;border-radius:12px;padding:8px 10px;min-height:44px;cursor:pointer;margin-top:6px}
+.oferta-coupon svg{width:18px;height:18px;flex:0 0 auto}
+.oferta-coupon span{flex:1;min-width:0;display:grid}
+.oferta-coupon b{font-size:14px;letter-spacing:.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oferta-coupon small{font-size:11px;color:var(--muted-foreground);line-height:1.35}
+.oferta-coupon em{font-style:normal;font-weight:800;font-size:12px}
+.oferta-checked{font-size:11px;color:var(--muted-foreground);line-height:1.4;margin-top:6px}
+.oferta-buy{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:auto;
+  background:#14130e;color:#F6E58D;font-weight:800;font-size:14px;min-height:48px;
+  border-radius:12px;padding:10px;text-decoration:none}
+.oferta-buy svg{width:16px;height:16px}
+.ofertas-foot{font-size:12px;color:var(--muted-foreground);line-height:1.55;margin:0}
+
+/* Lembrete da Loja fora da aba (anti-spam em @/lib/loja-avisos) */
+.loja-aviso .e-label{display:inline-flex;align-items:center;gap:6px}
+.loja-aviso .e-label svg{width:15px;height:15px}

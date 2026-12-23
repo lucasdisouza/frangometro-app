@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Bell, ChevronRight, Users, CircleHelp, Cloud, Database, Info, LogOut, MessageCircle, Palette, PlugZap, RefreshCw, ShieldCheck, Target, User, Utensils, Scale } from 'lucide-react';
+import { Bell, ChevronRight, Users, CircleHelp, Cloud, Database, Info, LogOut, MessageCircle, Palette, PlugZap, RefreshCw, ShieldCheck, Target, User, Utensils, Scale, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet } from './electric-parts';
 import { ProgressButton } from './animacoes';
@@ -63,6 +63,7 @@ export function ProfileHub({ open, themePref, setThemePref, fallbackImg, testMod
     </Group>
     <Group title="Amigos">
       <Row icon={<Users />} title="Granja" value="Feed, grupos e desafios" to="/frangada" />
+      <Row icon={<Tag />} title="Loja do Frango" value="Whey e suplemento com preço conferido" to="/ofertas" />
     </Group>
     <Group title="Metas e objetivos">
       <Row icon={<Target />} title="Metas diárias" value={`${Number(c.profile.calories).toLocaleString('pt-BR')} kcal`} onClick={() => open('Metas diárias')} />
