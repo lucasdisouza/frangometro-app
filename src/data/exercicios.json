@@ -2,6 +2,7 @@
  {
   "id": "supino-reto-barra",
   "nome": "Supino reto com barra",
+  "nome_en": "Barbell Bench Press",
   "grupo_muscular": "Peito",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -22,6 +23,7 @@
  {
   "id": "supino-reto-halter",
   "nome": "Supino reto com halteres",
+  "nome_en": "Dumbbell Bench Press",
   "grupo_muscular": "Peito",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -42,6 +44,7 @@
  {
   "id": "supino-incl-barra",
   "nome": "Supino inclinado com barra",
+  "nome_en": "Incline Barbell Bench Press",
   "grupo_muscular": "Peito",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -62,6 +65,7 @@
  {
   "id": "supino-incl-halter",
   "nome": "Supino inclinado com halteres",
+  "nome_en": "Incline Dumbbell Press",
   "grupo_muscular": "Peito",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -82,6 +86,7 @@
  {
   "id": "supino-decl-barra",
   "nome": "Supino declinado com barra",
+  "nome_en": "Decline Barbell Bench Press",
   "grupo_muscular": "Peito",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -102,6 +107,7 @@
  {
   "id": "supino-maquina",
   "nome": "Supino na máquina",
+  "nome_en": "Machine Bench Press",
   "grupo_muscular": "Peito",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -122,6 +128,7 @@
  {
   "id": "supino-smith",
   "nome": "Supino no Smith",
+  "nome_en": "Smith Machine Bench Press",
   "grupo_muscular": "Peito",
   "equipamento": "Smith",
   "tipo": "carga",
@@ -142,6 +149,7 @@
  {
   "id": "crucifixo-halter",
   "nome": "Crucifixo com halteres",
+  "nome_en": "Dumbbell Flyes",
   "grupo_muscular": "Peito",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -161,7 +169,8 @@
  },
  {
   "id": "peck-deck",
-  "nome": "Voador (peck deck)",
+  "nome": "Voador (pec deck)",
+  "nome_en": "Butterfly Pec Deck",
   "grupo_muscular": "Peito",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -182,6 +191,7 @@
  {
   "id": "crossover",
   "nome": "Crossover na polia",
+  "nome_en": "Cable Crossover",
   "grupo_muscular": "Peito",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -202,6 +212,7 @@
  {
   "id": "flexao",
   "nome": "Flexão de braço",
+  "nome_en": "Pushups",
   "grupo_muscular": "Peito",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -222,6 +233,7 @@
  {
   "id": "paralelas-peito",
   "nome": "Paralelas (foco peito)",
+  "nome_en": "Dips - Chest Version",
   "grupo_muscular": "Peito",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -242,6 +254,7 @@
  {
   "id": "pullover",
   "nome": "Pullover com halter",
+  "nome_en": "Bent-Arm Dumbbell Pullover",
   "grupo_muscular": "Peito",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -262,6 +275,7 @@
  {
   "id": "barra-fixa",
   "nome": "Barra fixa pronada",
+  "nome_en": "Pullups",
   "grupo_muscular": "Costas",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -282,6 +296,7 @@
  {
   "id": "barra-supinada",
   "nome": "Barra fixa supinada",
+  "nome_en": "Chin-Up",
   "grupo_muscular": "Costas",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -302,6 +317,7 @@
  {
   "id": "puxada-frente",
   "nome": "Puxada frontal",
+  "nome_en": "Wide-Grip Lat Pulldown",
   "grupo_muscular": "Costas",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -322,6 +338,7 @@
  {
   "id": "puxada-triangulo",
   "nome": "Puxada com triângulo",
+  "nome_en": "Close-Grip Front Lat Pulldown",
   "grupo_muscular": "Costas",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -342,6 +359,7 @@
  {
   "id": "remada-curvada",
   "nome": "Remada curvada com barra",
+  "nome_en": "Bent Over Barbell Row",
   "grupo_muscular": "Costas",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -362,6 +380,7 @@
  {
   "id": "remada-unilateral",
   "nome": "Remada unilateral com halter",
+  "nome_en": "One-Arm Dumbbell Row",
   "grupo_muscular": "Costas",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -382,6 +401,7 @@
  {
   "id": "remada-baixa",
   "nome": "Remada baixa sentada",
+  "nome_en": "Seated Cable Rows",
   "grupo_muscular": "Costas",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -402,6 +422,7 @@
  {
   "id": "remada-maquina",
   "nome": "Remada na máquina",
+  "nome_en": "Leverage Iso Row",
   "grupo_muscular": "Costas",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -421,6 +442,7 @@
  {
   "id": "remada-cavalinho",
   "nome": "Remada cavalinho (T-bar)",
+  "nome_en": "T-Bar Row with Handle",
   "grupo_muscular": "Costas",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -441,6 +463,7 @@
  {
   "id": "pulldown",
   "nome": "Pulldown braço estendido",
+  "nome_en": "Straight-Arm Pulldown",
   "grupo_muscular": "Costas",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -461,6 +484,7 @@
  {
   "id": "levantamento-terra",
   "nome": "Levantamento terra",
+  "nome_en": "Barbell Deadlift",
   "grupo_muscular": "Costas",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -481,6 +505,7 @@
  {
   "id": "hiperextensao",
   "nome": "Hiperextensão lombar",
+  "nome_en": "Hyperextensions Back Extensions",
   "grupo_muscular": "Costas",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -500,6 +525,7 @@
  {
   "id": "encolhimento",
   "nome": "Encolhimento com halteres",
+  "nome_en": "Dumbbell Shrug",
   "grupo_muscular": "Costas",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -520,6 +546,7 @@
  {
   "id": "desenvolvimento-barra",
   "nome": "Desenvolvimento com barra",
+  "nome_en": "Barbell Shoulder Press",
   "grupo_muscular": "Ombros",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -539,6 +566,7 @@
  {
   "id": "desenvolvimento-halter",
   "nome": "Desenvolvimento com halteres",
+  "nome_en": "Dumbbell Shoulder Press",
   "grupo_muscular": "Ombros",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -558,6 +586,7 @@
  {
   "id": "desenvolvimento-maquina",
   "nome": "Desenvolvimento na máquina",
+  "nome_en": "Machine Shoulder Press",
   "grupo_muscular": "Ombros",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -577,6 +606,7 @@
  {
   "id": "arnold",
   "nome": "Desenvolvimento Arnold",
+  "nome_en": "Arnold Dumbbell Press",
   "grupo_muscular": "Ombros",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -596,6 +626,7 @@
  {
   "id": "elevacao-lateral",
   "nome": "Elevação lateral",
+  "nome_en": "Side Lateral Raise",
   "grupo_muscular": "Ombros",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -615,6 +646,7 @@
  {
   "id": "elevacao-lateral-polia",
   "nome": "Elevação lateral na polia",
+  "nome_en": "Standing Low-Pulley Deltoid Raise",
   "grupo_muscular": "Ombros",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -634,6 +666,7 @@
  {
   "id": "elevacao-frontal",
   "nome": "Elevação frontal",
+  "nome_en": "Front Dumbbell Raise",
   "grupo_muscular": "Ombros",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -653,6 +686,7 @@
  {
   "id": "crucifixo-inverso",
   "nome": "Crucifixo inverso",
+  "nome_en": "Reverse Flyes",
   "grupo_muscular": "Ombros",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -673,6 +707,7 @@
  {
   "id": "face-pull",
   "nome": "Face pull",
+  "nome_en": "Face Pull",
   "grupo_muscular": "Ombros",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -692,6 +727,7 @@
  {
   "id": "remada-alta",
   "nome": "Remada alta",
+  "nome_en": "Upright Barbell Row",
   "grupo_muscular": "Ombros",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -711,6 +747,7 @@
  {
   "id": "rosca-direta",
   "nome": "Rosca direta com barra",
+  "nome_en": "Barbell Curl",
   "grupo_muscular": "Bíceps",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -730,6 +767,7 @@
  {
   "id": "rosca-w",
   "nome": "Rosca com barra W",
+  "nome_en": "EZ-Bar Curl",
   "grupo_muscular": "Bíceps",
   "equipamento": "Barra W",
   "tipo": "carga",
@@ -749,6 +787,7 @@
  {
   "id": "rosca-alternada",
   "nome": "Rosca alternada",
+  "nome_en": "Dumbbell Alternate Bicep Curl",
   "grupo_muscular": "Bíceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -768,6 +807,7 @@
  {
   "id": "rosca-martelo",
   "nome": "Rosca martelo",
+  "nome_en": "Hammer Curls",
   "grupo_muscular": "Bíceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -787,6 +827,7 @@
  {
   "id": "rosca-scott",
   "nome": "Rosca Scott",
+  "nome_en": "Preacher Curl",
   "grupo_muscular": "Bíceps",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -806,6 +847,7 @@
  {
   "id": "rosca-concentrada",
   "nome": "Rosca concentrada",
+  "nome_en": "Concentration Curls",
   "grupo_muscular": "Bíceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -825,6 +867,7 @@
  {
   "id": "rosca-polia",
   "nome": "Rosca na polia",
+  "nome_en": "Standing Biceps Cable Curl",
   "grupo_muscular": "Bíceps",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -844,6 +887,7 @@
  {
   "id": "rosca-inclinada",
   "nome": "Rosca no banco inclinado",
+  "nome_en": "Incline Dumbbell Curl",
   "grupo_muscular": "Bíceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -863,6 +907,7 @@
  {
   "id": "triceps-corda",
   "nome": "Tríceps corda",
+  "nome_en": "Triceps Pushdown - Rope Attachment",
   "grupo_muscular": "Tríceps",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -882,6 +927,7 @@
  {
   "id": "triceps-pulley",
   "nome": "Tríceps pulley (barra)",
+  "nome_en": "Triceps Pushdown",
   "grupo_muscular": "Tríceps",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -901,6 +947,7 @@
  {
   "id": "triceps-testa",
   "nome": "Tríceps testa",
+  "nome_en": "EZ-Bar Skullcrusher",
   "grupo_muscular": "Tríceps",
   "equipamento": "Barra W",
   "tipo": "carga",
@@ -920,6 +967,7 @@
  {
   "id": "triceps-frances",
   "nome": "Tríceps francês",
+  "nome_en": "Standing Dumbbell Triceps Extension",
   "grupo_muscular": "Tríceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -939,6 +987,7 @@
  {
   "id": "triceps-coice",
   "nome": "Tríceps coice",
+  "nome_en": "Tricep Dumbbell Kickback",
   "grupo_muscular": "Tríceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -958,6 +1007,7 @@
  {
   "id": "supino-fechado",
   "nome": "Supino fechado",
+  "nome_en": "Close-Grip Barbell Bench Press",
   "grupo_muscular": "Tríceps",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -977,6 +1027,7 @@
  {
   "id": "mergulho-banco",
   "nome": "Mergulho no banco",
+  "nome_en": "Bench Dips",
   "grupo_muscular": "Tríceps",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -996,6 +1047,7 @@
  {
   "id": "paralelas",
   "nome": "Paralelas (foco tríceps)",
+  "nome_en": "Dips - Triceps Version",
   "grupo_muscular": "Tríceps",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1015,6 +1067,7 @@
  {
   "id": "rosca-punho",
   "nome": "Rosca de punho",
+  "nome_en": "Palms-Up Barbell Wrist Curl Over A Bench",
   "grupo_muscular": "Antebraço",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -1034,6 +1087,7 @@
  {
   "id": "rosca-inversa",
   "nome": "Rosca inversa",
+  "nome_en": "Reverse Barbell Curl",
   "grupo_muscular": "Antebraço",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -1053,6 +1107,7 @@
  {
   "id": "farmer-walk",
   "nome": "Caminhada do fazendeiro",
+  "nome_en": "Farmer's Walk",
   "grupo_muscular": "Antebraço",
   "equipamento": "Halter",
   "tipo": "tempo",
@@ -1072,6 +1127,7 @@
  {
   "id": "agachamento-livre",
   "nome": "Agachamento livre",
+  "nome_en": "Barbell Full Squat",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -1092,6 +1148,7 @@
  {
   "id": "agachamento-frontal",
   "nome": "Agachamento frontal",
+  "nome_en": "Front Barbell Squat",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -1111,6 +1168,7 @@
  {
   "id": "agachamento-smith",
   "nome": "Agachamento no Smith",
+  "nome_en": "Smith Machine Squat",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Smith",
   "tipo": "carga",
@@ -1130,6 +1188,7 @@
  {
   "id": "agachamento-goblet",
   "nome": "Agachamento goblet",
+  "nome_en": "Goblet Squat",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -1150,6 +1209,7 @@
  {
   "id": "hack",
   "nome": "Hack machine",
+  "nome_en": "Hack Squat",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1169,6 +1229,7 @@
  {
   "id": "leg-press-45",
   "nome": "Leg press 45°",
+  "nome_en": "Leg Press",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1188,6 +1249,7 @@
  {
   "id": "leg-press-horizontal",
   "nome": "Leg press horizontal",
+  "nome_en": "Leg Press",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1207,6 +1269,7 @@
  {
   "id": "cadeira-extensora",
   "nome": "Cadeira extensora",
+  "nome_en": "Leg Extensions",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1226,6 +1289,7 @@
  {
   "id": "afundo",
   "nome": "Afundo com halteres",
+  "nome_en": "Dumbbell Lunges",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -1245,6 +1309,7 @@
  {
   "id": "bulgaro",
   "nome": "Agachamento búlgaro",
+  "nome_en": "Split Squat with Dumbbells",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -1264,6 +1329,7 @@
  {
   "id": "passada",
   "nome": "Passada (avanço caminhando)",
+  "nome_en": "Dumbbell Lunges",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -1283,6 +1349,7 @@
  {
   "id": "agachamento-livre-pc",
   "nome": "Agachamento sem peso",
+  "nome_en": "Bodyweight Squat",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1303,6 +1370,7 @@
  {
   "id": "sissy",
   "nome": "Agachamento sissy",
+  "nome_en": "Weighted Sissy Squat",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1322,6 +1390,7 @@
  {
   "id": "stiff",
   "nome": "Stiff com barra",
+  "nome_en": "Stiff-Legged Barbell Deadlift",
   "grupo_muscular": "Posteriores",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -1341,6 +1410,7 @@
  {
   "id": "stiff-halter",
   "nome": "Stiff com halteres",
+  "nome_en": "Stiff-Legged Dumbbell Deadlift",
   "grupo_muscular": "Posteriores",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -1360,6 +1430,7 @@
  {
   "id": "terra-romeno",
   "nome": "Levantamento terra romeno",
+  "nome_en": "Romanian Deadlift",
   "grupo_muscular": "Posteriores",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -1379,6 +1450,7 @@
  {
   "id": "mesa-flexora",
   "nome": "Mesa flexora",
+  "nome_en": "Lying Leg Curls",
   "grupo_muscular": "Posteriores",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1398,6 +1470,7 @@
  {
   "id": "cadeira-flexora",
   "nome": "Cadeira flexora",
+  "nome_en": "Seated Leg Curl",
   "grupo_muscular": "Posteriores",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1417,6 +1490,7 @@
  {
   "id": "flexora-pe",
   "nome": "Flexora em pé",
+  "nome_en": "Standing Leg Curl",
   "grupo_muscular": "Posteriores",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1436,6 +1510,7 @@
  {
   "id": "good-morning",
   "nome": "Good morning",
+  "nome_en": "Good Morning",
   "grupo_muscular": "Posteriores",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -1455,6 +1530,7 @@
  {
   "id": "nordico",
   "nome": "Flexão nórdica",
+  "nome_en": "Natural Glute Ham Raise",
   "grupo_muscular": "Posteriores",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1474,6 +1550,7 @@
  {
   "id": "elevacao-pelvica",
   "nome": "Elevação pélvica (hip thrust)",
+  "nome_en": "Barbell Hip Thrust",
   "grupo_muscular": "Glúteos",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -1493,6 +1570,7 @@
  {
   "id": "elevacao-pelvica-maq",
   "nome": "Elevação pélvica na máquina",
+  "nome_en": "Barbell Hip Thrust",
   "grupo_muscular": "Glúteos",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1512,6 +1590,7 @@
  {
   "id": "ponte-gluteo",
   "nome": "Ponte de glúteo",
+  "nome_en": "Butt Lift Bridge",
   "grupo_muscular": "Glúteos",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1531,6 +1610,7 @@
  {
   "id": "gluteo-polia",
   "nome": "Coice na polia",
+  "nome_en": "One-Legged Cable Kickback",
   "grupo_muscular": "Glúteos",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -1550,6 +1630,7 @@
  {
   "id": "gluteo-maquina",
   "nome": "Glúteo na máquina (4 apoios)",
+  "nome_en": "Glute Kickback",
   "grupo_muscular": "Glúteos",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1569,6 +1650,7 @@
  {
   "id": "abducao",
   "nome": "Cadeira abdutora",
+  "nome_en": "Thigh Abductor",
   "grupo_muscular": "Glúteos",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1588,6 +1670,7 @@
  {
   "id": "aducao",
   "nome": "Cadeira adutora",
+  "nome_en": "Thigh Adductor",
   "grupo_muscular": "Glúteos",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1607,6 +1690,7 @@
  {
   "id": "abducao-elastico",
   "nome": "Abdução com elástico",
+  "nome_en": "Band Hip Abductions",
   "grupo_muscular": "Glúteos",
   "equipamento": "Elástico",
   "tipo": "corpo",
@@ -1626,6 +1710,7 @@
  {
   "id": "sumo",
   "nome": "Agachamento sumô",
+  "nome_en": "Plie Dumbbell Squat",
   "grupo_muscular": "Glúteos",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -1645,6 +1730,7 @@
  {
   "id": "panturrilha-pe",
   "nome": "Panturrilha em pé",
+  "nome_en": "Standing Calf Raises",
   "grupo_muscular": "Panturrilha",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1664,6 +1750,7 @@
  {
   "id": "panturrilha-sentado",
   "nome": "Panturrilha sentado",
+  "nome_en": "Seated Calf Raise",
   "grupo_muscular": "Panturrilha",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1683,6 +1770,7 @@
  {
   "id": "panturrilha-leg",
   "nome": "Panturrilha no leg press",
+  "nome_en": "Calf Press On The Leg Press Machine",
   "grupo_muscular": "Panturrilha",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1702,6 +1790,7 @@
  {
   "id": "panturrilha-pc",
   "nome": "Panturrilha no degrau",
+  "nome_en": "Calf Raise On A Dumbbell",
   "grupo_muscular": "Panturrilha",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1721,6 +1810,7 @@
  {
   "id": "abdominal-supra",
   "nome": "Abdominal supra",
+  "nome_en": "Crunches",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1740,6 +1830,7 @@
  {
   "id": "abdominal-infra",
   "nome": "Abdominal infra",
+  "nome_en": "Reverse Crunch",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1759,6 +1850,7 @@
  {
   "id": "prancha",
   "nome": "Prancha",
+  "nome_en": "Plank",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "tempo",
@@ -1778,6 +1870,7 @@
  {
   "id": "prancha-lateral",
   "nome": "Prancha lateral",
+  "nome_en": "Side Bridge",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "tempo",
@@ -1798,6 +1891,7 @@
  {
   "id": "abdominal-polia",
   "nome": "Abdominal na polia",
+  "nome_en": "Cable Crunch",
   "grupo_muscular": "Abdômen",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -1818,6 +1912,7 @@
  {
   "id": "abdominal-maquina",
   "nome": "Abdominal na máquina",
+  "nome_en": "Ab Crunch Machine",
   "grupo_muscular": "Abdômen",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -1837,6 +1932,7 @@
  {
   "id": "elevacao-pernas",
   "nome": "Elevação de pernas na barra",
+  "nome_en": "Hanging Leg Raise",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1856,6 +1952,7 @@
  {
   "id": "russian-twist",
   "nome": "Giro russo",
+  "nome_en": "Russian Twist",
   "grupo_muscular": "Abdômen",
   "equipamento": "Anilha",
   "tipo": "corpo",
@@ -1876,6 +1973,7 @@
  {
   "id": "roda-abdominal",
   "nome": "Roda abdominal",
+  "nome_en": "Ab Roller",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1895,6 +1993,7 @@
  {
   "id": "bicicleta-abd",
   "nome": "Abdominal bicicleta",
+  "nome_en": "Air Bike",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1914,6 +2013,7 @@
  {
   "id": "kb-swing",
   "nome": "Kettlebell swing",
+  "nome_en": "One-Arm Kettlebell Swings",
   "grupo_muscular": "Corpo inteiro",
   "equipamento": "Kettlebell",
   "tipo": "carga",
@@ -1933,6 +2033,7 @@
  {
   "id": "burpee",
   "nome": "Burpee",
+  "nome_en": "Burpees",
   "grupo_muscular": "Corpo inteiro",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -1955,6 +2056,7 @@
  {
   "id": "thruster",
   "nome": "Thruster",
+  "nome_en": "Kettlebell Thruster",
   "grupo_muscular": "Corpo inteiro",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -1975,6 +2077,7 @@
  {
   "id": "clean",
   "nome": "Power clean",
+  "nome_en": "Power Clean",
   "grupo_muscular": "Corpo inteiro",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -1994,6 +2097,7 @@
  {
   "id": "polichinelo",
   "nome": "Polichinelo",
+  "nome_en": "Jumping Jacks",
   "grupo_muscular": "Corpo inteiro",
   "equipamento": "Peso corporal",
   "tipo": "tempo",
@@ -2014,6 +2118,7 @@
  {
   "id": "mountain-climber",
   "nome": "Escalador (mountain climber)",
+  "nome_en": "Mountain Climbers",
   "grupo_muscular": "Corpo inteiro",
   "equipamento": "Peso corporal",
   "tipo": "tempo",
@@ -2034,6 +2139,7 @@
  {
   "id": "esteira",
   "nome": "Esteira",
+  "nome_en": "Running Treadmill",
   "grupo_muscular": "Cardio",
   "equipamento": "Equipamento cardio",
   "tipo": "cardio",
@@ -2053,6 +2159,7 @@
  {
   "id": "bike",
   "nome": "Bicicleta ergométrica",
+  "nome_en": "Bicycling Stationary",
   "grupo_muscular": "Cardio",
   "equipamento": "Equipamento cardio",
   "tipo": "cardio",
@@ -2072,6 +2179,7 @@
  {
   "id": "eliptico",
   "nome": "Elíptico",
+  "nome_en": "Elliptical Trainer",
   "grupo_muscular": "Cardio",
   "equipamento": "Equipamento cardio",
   "tipo": "cardio",
@@ -2092,6 +2200,7 @@
  {
   "id": "escada",
   "nome": "Escada / stepper",
+  "nome_en": "Stairmaster",
   "grupo_muscular": "Cardio",
   "equipamento": "Equipamento cardio",
   "tipo": "cardio",
@@ -2112,6 +2221,7 @@
  {
   "id": "remo-ergometro",
   "nome": "Remo ergômetro",
+  "nome_en": "Rowing Stationary",
   "grupo_muscular": "Cardio",
   "equipamento": "Equipamento cardio",
   "tipo": "cardio",
@@ -2132,6 +2242,7 @@
  {
   "id": "corrida-rua",
   "nome": "Corrida na rua",
+  "nome_en": "Running Outdoor",
   "grupo_muscular": "Cardio",
   "equipamento": "Peso corporal",
   "tipo": "cardio",
@@ -2151,9 +2262,10 @@
  {
   "id": "corda",
   "nome": "Pular corda",
+  "nome_en": "Rope Jumping",
   "grupo_muscular": "Cardio",
   "equipamento": "Peso corporal",
-  "tipo": "tempo",
+  "tipo": "cardio",
   "musculos": "Cardio, panturrilha",
   "como_fazer": [
    "Segure a corda com os cotovelos junto ao corpo e os punhos girando",
@@ -2171,6 +2283,7 @@
  {
   "id": "supino-incl-smith",
   "nome": "Supino inclinado no Smith",
+  "nome_en": "Smith Machine Incline Bench Press",
   "grupo_muscular": "Peito",
   "equipamento": "Smith",
   "tipo": "carga",
@@ -2183,11 +2296,15 @@
   ],
   "dica": "Boa para focar a parte superior com mais estabilidade.",
   "erro_comum": "Banco muito inclinado, o ombro faz tudo.",
-  "imagens": []
+  "imagens": [
+   "Smith_Machine_Incline_Bench_Press/0.jpg",
+   "Smith_Machine_Incline_Bench_Press/1.jpg"
+  ]
  },
  {
   "id": "supino-halter-neutro",
   "nome": "Supino com halteres (pegada neutra)",
+  "nome_en": "Dumbbell Bench Press with Neutral Grip",
   "grupo_muscular": "Peito",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -2208,6 +2325,7 @@
  {
   "id": "crucifixo-inclinado",
   "nome": "Crucifixo inclinado com halteres",
+  "nome_en": "Incline Dumbbell Flyes",
   "grupo_muscular": "Peito",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -2220,11 +2338,15 @@
   ],
   "dica": "Carga moderada: é um exercício de alongamento e controle.",
   "erro_comum": "Jogar peso demais e perder a postura.",
-  "imagens": []
+  "imagens": [
+   "Incline_Dumbbell_Flyes/0.jpg",
+   "Incline_Dumbbell_Flyes/1.jpg"
+  ]
  },
  {
   "id": "crossover-baixo",
   "nome": "Crossover na polia baixa",
+  "nome_en": "Low Cable Crossover",
   "grupo_muscular": "Peito",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -2237,11 +2359,15 @@
   ],
   "dica": "Mantenha o tronco firme e o movimento só nos ombros.",
   "erro_comum": "Usar o impulso do corpo.",
-  "imagens": []
+  "imagens": [
+   "Low_Cable_Crossover/0.jpg",
+   "Low_Cable_Crossover/1.jpg"
+  ]
  },
  {
   "id": "flexao-inclinada",
   "nome": "Flexão com os pés elevados",
+  "nome_en": "Push-Ups With Feet Elevated",
   "grupo_muscular": "Peito",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2262,6 +2388,7 @@
  {
   "id": "flexao-apoiada",
   "nome": "Flexão com apoio elevado (fácil)",
+  "nome_en": "Incline Push-Up",
   "grupo_muscular": "Peito",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2282,6 +2409,7 @@
  {
   "id": "flexao-diamante",
   "nome": "Flexão diamante",
+  "nome_en": "Push-Ups - Close Triceps Position",
   "grupo_muscular": "Tríceps",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2302,6 +2430,7 @@
  {
   "id": "puxada-neutra",
   "nome": "Puxada com pegada neutra",
+  "nome_en": "V-Bar Pulldown",
   "grupo_muscular": "Costas",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -2322,6 +2451,7 @@
  {
   "id": "puxada-unilateral",
   "nome": "Puxada unilateral na polia",
+  "nome_en": "One Arm Lat Pulldown",
   "grupo_muscular": "Costas",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -2342,6 +2472,7 @@
  {
   "id": "barra-neutra",
   "nome": "Barra fixa pegada neutra",
+  "nome_en": "Pullups",
   "grupo_muscular": "Costas",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2362,6 +2493,7 @@
  {
   "id": "remada-invertida",
   "nome": "Remada invertida (australiana)",
+  "nome_en": "Inverted Row",
   "grupo_muscular": "Costas",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2382,6 +2514,7 @@
  {
   "id": "remada-polia-alta",
   "nome": "Remada alta na polia",
+  "nome_en": "Upright Cable Row",
   "grupo_muscular": "Costas",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -2402,6 +2535,7 @@
  {
   "id": "remada-smith",
   "nome": "Remada curvada no Smith",
+  "nome_en": "Smith Machine Bent Over Row",
   "grupo_muscular": "Costas",
   "equipamento": "Smith",
   "tipo": "carga",
@@ -2414,11 +2548,15 @@
   ],
   "dica": "Boa para treinar com mais estabilidade.",
   "erro_comum": "Arredondar a coluna.",
-  "imagens": []
+  "imagens": [
+   "Smith_Machine_Bent_Over_Row/0.jpg",
+   "Smith_Machine_Bent_Over_Row/1.jpg"
+  ]
  },
  {
   "id": "terra-sumo",
   "nome": "Levantamento terra sumô",
+  "nome_en": "Sumo Deadlift",
   "grupo_muscular": "Costas",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -2431,11 +2569,15 @@
   ],
   "dica": "Joelhos acompanham a direção dos pés.",
   "erro_comum": "Quadril subindo antes do peito.",
-  "imagens": []
+  "imagens": [
+   "Sumo_Deadlift/0.jpg",
+   "Sumo_Deadlift/1.jpg"
+  ]
  },
  {
   "id": "rack-pull",
   "nome": "Rack pull",
+  "nome_en": "Rack Pulls",
   "grupo_muscular": "Costas",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -2448,11 +2590,15 @@
   ],
   "dica": "Permite carga alta com menos amplitude.",
   "erro_comum": "Hiperestender a lombar no topo.",
-  "imagens": []
+  "imagens": [
+   "Rack_Pulls/0.jpg",
+   "Rack_Pulls/1.jpg"
+  ]
  },
  {
   "id": "encolhimento-barra",
   "nome": "Encolhimento com barra",
+  "nome_en": "Barbell Shrug",
   "grupo_muscular": "Costas",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -2465,11 +2611,15 @@
   ],
   "dica": "Uso de straps ajuda quando a pegada limita.",
   "erro_comum": "Mover a cabeça junto.",
-  "imagens": []
+  "imagens": [
+   "Barbell_Shrug/0.jpg",
+   "Barbell_Shrug/1.jpg"
+  ]
  },
  {
   "id": "desenvolvimento-smith",
   "nome": "Desenvolvimento no Smith",
+  "nome_en": "Smith Machine Overhead Shoulder Press",
   "grupo_muscular": "Ombros",
   "equipamento": "Smith",
   "tipo": "carga",
@@ -2482,11 +2632,15 @@
   ],
   "dica": "Alinhe o banco para a barra subir acima do ombro.",
   "erro_comum": "Costas muito arqueadas.",
-  "imagens": []
+  "imagens": [
+   "Smith_Machine_Overhead_Shoulder_Press/0.jpg",
+   "Smith_Machine_Overhead_Shoulder_Press/1.jpg"
+  ]
  },
  {
   "id": "desenvolvimento-militar",
   "nome": "Desenvolvimento militar em pé",
+  "nome_en": "Standing Military Press",
   "grupo_muscular": "Ombros",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -2499,11 +2653,15 @@
   ],
   "dica": "Segure a barra com firmeza e feche as costelas.",
   "erro_comum": "Jogar o quadril para frente.",
-  "imagens": []
+  "imagens": [
+   "Standing_Military_Press/0.jpg",
+   "Standing_Military_Press/1.jpg"
+  ]
  },
  {
   "id": "elevacao-lateral-inclinado",
   "nome": "Elevação lateral deitado de lado",
+  "nome_en": "Lying One-Arm Lateral Raise",
   "grupo_muscular": "Ombros",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -2516,11 +2674,15 @@
   ],
   "dica": "Boa para quem balança o corpo na versão em pé.",
   "erro_comum": "Usar carga pesada demais.",
-  "imagens": []
+  "imagens": [
+   "Lying_One-Arm_Lateral_Raise/0.jpg",
+   "Lying_One-Arm_Lateral_Raise/1.jpg"
+  ]
  },
  {
   "id": "crucifixo-inverso-polia",
   "nome": "Crucifixo inverso na polia",
+  "nome_en": "Cable Rear Delt Fly",
   "grupo_muscular": "Ombros",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -2533,11 +2695,15 @@
   ],
   "dica": "Controle a volta, é onde o ombro mais trabalha.",
   "erro_comum": "Puxar com os braços dobrados.",
-  "imagens": []
+  "imagens": [
+   "Cable_Rear_Delt_Fly/0.jpg",
+   "Cable_Rear_Delt_Fly/1.jpg"
+  ]
  },
  {
   "id": "pike-pushup",
   "nome": "Flexão pike (ombro)",
+  "nome_en": "Pike Push-Up",
   "grupo_muscular": "Ombros",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2550,11 +2716,15 @@
   ],
   "dica": "Eleve os pés para dificultar.",
   "erro_comum": "Pegar pouca amplitude.",
-  "imagens": []
+  "imagens": [
+   "Pike_Frango-0.jpg",
+   "Pike_Frango-1.jpg"
+  ]
  },
  {
   "id": "rosca-spider",
   "nome": "Rosca spider",
+  "nome_en": "Spider Curl",
   "grupo_muscular": "Bíceps",
   "equipamento": "Barra W",
   "tipo": "carga",
@@ -2575,6 +2745,7 @@
  {
   "id": "rosca-polia-alta",
   "nome": "Rosca na polia alta (duplo bíceps)",
+  "nome_en": "Cable Curl",
   "grupo_muscular": "Bíceps",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -2595,6 +2766,7 @@
  {
   "id": "rosca-zottman",
   "nome": "Rosca Zottman",
+  "nome_en": "Zottman Curl",
   "grupo_muscular": "Bíceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -2607,11 +2779,15 @@
   ],
   "dica": "Excelente para antebraço, use carga leve.",
   "erro_comum": "Descer rápido.",
-  "imagens": []
+  "imagens": [
+   "Zottman_Curl/0.jpg",
+   "Zottman_Curl/1.jpg"
+  ]
  },
  {
   "id": "rosca-21",
   "nome": "Rosca 21",
+  "nome_en": "21s Curl",
   "grupo_muscular": "Bíceps",
   "equipamento": "Barra W",
   "tipo": "carga",
@@ -2624,11 +2800,15 @@
   ],
   "dica": "Use metade da carga normal, é muito intenso.",
   "erro_comum": "Usar carga pesada e perder a técnica.",
-  "imagens": []
+  "imagens": [
+   "Barbell_Curl/0.jpg",
+   "Barbell_Curl/1.jpg"
+  ]
  },
  {
   "id": "triceps-halter-testa",
   "nome": "Tríceps testa com halter",
+  "nome_en": "Dumbbell Skullcrusher",
   "grupo_muscular": "Tríceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -2649,6 +2829,7 @@
  {
   "id": "triceps-halter-cabeca",
   "nome": "Tríceps francês unilateral com halter",
+  "nome_en": "One-Arm Dumbbell Triceps Extension",
   "grupo_muscular": "Tríceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -2669,6 +2850,7 @@
  {
   "id": "triceps-polia-unilateral",
   "nome": "Tríceps polia unilateral",
+  "nome_en": "Cable Triceps Pushdown",
   "grupo_muscular": "Tríceps",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -2689,6 +2871,7 @@
  {
   "id": "triceps-corda-testa",
   "nome": "Tríceps testa na polia com corda",
+  "nome_en": "Triceps Overhead Extension with Rope",
   "grupo_muscular": "Tríceps",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -2709,6 +2892,7 @@
  {
   "id": "dead-hang",
   "nome": "Pendurar na barra (dead hang)",
+  "nome_en": "Dead Hang",
   "grupo_muscular": "Antebraço",
   "equipamento": "Peso corporal",
   "tipo": "tempo",
@@ -2721,11 +2905,15 @@
   ],
   "dica": "Ótimo para descomprimir a coluna e treinar a pegada.",
   "erro_comum": "Encolher os ombros em direção às orelhas.",
-  "imagens": []
+  "imagens": [
+   "DeadHang_Frango-0.jpg",
+   "DeadHang_Frango-1.jpg"
+  ]
  },
  {
   "id": "rosca-punho-inversa",
   "nome": "Rosca de punho inversa",
+  "nome_en": "Reverse Wrist Curl",
   "grupo_muscular": "Antebraço",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -2746,6 +2934,7 @@
  {
   "id": "step-up",
   "nome": "Step-up (subida no banco)",
+  "nome_en": "Step-Up",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -2766,6 +2955,7 @@
  {
   "id": "afundo-reverso",
   "nome": "Afundo reverso",
+  "nome_en": "Reverse Lunge",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -2786,6 +2976,7 @@
  {
   "id": "agachamento-salto",
   "nome": "Agachamento com salto",
+  "nome_en": "Jump Squat",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2806,6 +2997,7 @@
  {
   "id": "wall-sit",
   "nome": "Agachamento isométrico na parede",
+  "nome_en": "Wall Sit",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Peso corporal",
   "tipo": "tempo",
@@ -2818,11 +3010,15 @@
   ],
   "dica": "Pés na linha dos joelhos.",
   "erro_comum": "Apoiar as mãos nas coxas.",
-  "imagens": []
+  "imagens": [
+   "WallSit_Frango-0.jpg",
+   "WallSit_Frango-1.jpg"
+  ]
  },
  {
   "id": "extensora-unilateral",
   "nome": "Cadeira extensora unilateral",
+  "nome_en": "Single-Leg Leg Extension",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -2835,11 +3031,15 @@
   ],
   "dica": "Corrige desequilíbrio entre as pernas.",
   "erro_comum": "Usar impulso.",
-  "imagens": []
+  "imagens": [
+   "Single-Leg_Leg_Extension/0.jpg",
+   "Single-Leg_Leg_Extension/1.jpg"
+  ]
  },
  {
   "id": "agachamento-caixa",
   "nome": "Agachamento na caixa",
+  "nome_en": "Box Squat",
   "grupo_muscular": "Quadríceps",
   "equipamento": "Barra",
   "tipo": "carga",
@@ -2860,6 +3060,7 @@
  {
   "id": "stiff-unilateral",
   "nome": "Stiff unilateral com halter",
+  "nome_en": "Single-Leg Romanian Deadlift",
   "grupo_muscular": "Posteriores",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -2872,11 +3073,15 @@
   ],
   "dica": "Use uma mão em apoio para equilíbrio no começo.",
   "erro_comum": "Girar o quadril.",
-  "imagens": []
+  "imagens": [
+   "Stiff-Legged_Dumbbell_Deadlift/0.jpg",
+   "Stiff-Legged_Dumbbell_Deadlift/1.jpg"
+  ]
  },
  {
   "id": "flexora-unilateral",
   "nome": "Mesa flexora unilateral",
+  "nome_en": "Single-Leg Leg Curl",
   "grupo_muscular": "Posteriores",
   "equipamento": "Máquina",
   "tipo": "carga",
@@ -2889,11 +3094,15 @@
   ],
   "dica": "Ótimo para equilibrar as pernas.",
   "erro_comum": "Usar impulso.",
-  "imagens": []
+  "imagens": [
+   "Standing_Leg_Curl/0.jpg",
+   "Standing_Leg_Curl/1.jpg"
+  ]
  },
  {
   "id": "flexora-bola",
   "nome": "Flexão de pernas na bola",
+  "nome_en": "Ball Leg Curl",
   "grupo_muscular": "Posteriores",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2914,6 +3123,7 @@
  {
   "id": "hip-thrust-unilateral",
   "nome": "Hip thrust unilateral",
+  "nome_en": "Single-Leg Hip Thrust",
   "grupo_muscular": "Glúteos",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2926,11 +3136,15 @@
   ],
   "dica": "Mantenha o quadril nivelado.",
   "erro_comum": "Girar o quadril.",
-  "imagens": []
+  "imagens": [
+   "Barbell_Hip_Thrust/0.jpg",
+   "Barbell_Hip_Thrust/1.jpg"
+  ]
  },
  {
   "id": "kickback-quadrupede",
   "nome": "Coice no chão (quatro apoios)",
+  "nome_en": "Glute Kickback",
   "grupo_muscular": "Glúteos",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2943,11 +3157,15 @@
   ],
   "dica": "Coluna neutra, sem arquear a lombar.",
   "erro_comum": "Balançar o corpo.",
-  "imagens": []
+  "imagens": [
+   "Glute_Kickback/0.jpg",
+   "Glute_Kickback/1.jpg"
+  ]
  },
  {
   "id": "agachamento-gluteo",
   "nome": "Agachamento sumô com halter",
+  "nome_en": "Plie Dumbbell Squat",
   "grupo_muscular": "Glúteos",
   "equipamento": "Halter",
   "tipo": "carga",
@@ -2960,11 +3178,15 @@
   ],
   "dica": "Boa para iniciantes.",
   "erro_comum": "Joelhos para dentro.",
-  "imagens": []
+  "imagens": [
+   "Plie_Dumbbell_Squat/0.jpg",
+   "Plie_Dumbbell_Squat/1.jpg"
+  ]
  },
  {
   "id": "panturrilha-unilateral",
   "nome": "Panturrilha unilateral no degrau",
+  "nome_en": "Single-Leg Calf Raise",
   "grupo_muscular": "Panturrilha",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -2977,11 +3199,15 @@
   ],
   "dica": "Segure em um apoio para equilíbrio.",
   "erro_comum": "Dobrar o joelho.",
-  "imagens": []
+  "imagens": [
+   "Calf_Raise_On_A_Dumbbell/0.jpg",
+   "Calf_Raise_On_A_Dumbbell/1.jpg"
+  ]
  },
  {
   "id": "panturrilha-smith",
   "nome": "Panturrilha no Smith",
+  "nome_en": "Smith Machine Calf Raise",
   "grupo_muscular": "Panturrilha",
   "equipamento": "Smith",
   "tipo": "carga",
@@ -2994,11 +3220,15 @@
   ],
   "dica": "Mantenha o tronco ereto.",
   "erro_comum": "Usar impulso.",
-  "imagens": []
+  "imagens": [
+   "Smith_Machine_Calf_Raise/0.jpg",
+   "Smith_Machine_Calf_Raise/1.jpg"
+  ]
  },
  {
   "id": "dead-bug",
   "nome": "Dead bug",
+  "nome_en": "Dead Bug",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -3011,11 +3241,15 @@
   ],
   "dica": "Lombar sempre colada no chão.",
   "erro_comum": "Deixar a lombar arquear.",
-  "imagens": []
+  "imagens": [
+   "Dead_Bug/0.jpg",
+   "Dead_Bug/1.jpg"
+  ]
  },
  {
   "id": "hollow-hold",
   "nome": "Prancha hollow (canoa)",
+  "nome_en": "Hollow Hold",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "tempo",
@@ -3028,11 +3262,15 @@
   ],
   "dica": "Quanto mais baixas as pernas, mais difícil.",
   "erro_comum": "Lombar saindo do chão.",
-  "imagens": []
+  "imagens": [
+   "Hollow_Frango-0.jpg",
+   "Hollow_Frango-1.jpg"
+  ]
  },
  {
   "id": "elevacao-pernas-solo",
   "nome": "Elevação de pernas deitado",
+  "nome_en": "Flat Bench Lying Leg Raise",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -3052,6 +3290,7 @@
  {
   "id": "pallof-press",
   "nome": "Pallof press",
+  "nome_en": "Pallof Press",
   "grupo_muscular": "Abdômen",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -3064,11 +3303,15 @@
   ],
   "dica": "Mantenha o quadril parado.",
   "erro_comum": "Girar o tronco.",
-  "imagens": []
+  "imagens": [
+   "Pallof_Press/0.jpg",
+   "Pallof_Press/1.jpg"
+  ]
  },
  {
   "id": "woodchop",
   "nome": "Lenhador na polia",
+  "nome_en": "Cable Woodchop",
   "grupo_muscular": "Abdômen",
   "equipamento": "Polia",
   "tipo": "carga",
@@ -3089,6 +3332,7 @@
  {
   "id": "abd-canivete",
   "nome": "Abdominal canivete",
+  "nome_en": "Jackknife Sit-Up",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -3101,11 +3345,15 @@
   ],
   "dica": "Mantenha o movimento fluido.",
   "erro_comum": "Usar impulso.",
-  "imagens": []
+  "imagens": [
+   "Jackknife_Sit-Up/0.jpg",
+   "Jackknife_Sit-Up/1.jpg"
+  ]
  },
  {
   "id": "prancha-toque",
   "nome": "Prancha com toque no ombro",
+  "nome_en": "Plank Shoulder Tap",
   "grupo_muscular": "Abdômen",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -3118,11 +3366,15 @@
   ],
   "dica": "Abra um pouco os pés para estabilidade.",
   "erro_comum": "Girar o quadril.",
-  "imagens": []
+  "imagens": [
+   "Plank/0.jpg",
+   "Plank/1.jpg"
+  ]
  },
  {
   "id": "turkish-getup",
   "nome": "Turkish get-up",
+  "nome_en": "Turkish Get-Up",
   "grupo_muscular": "Corpo inteiro",
   "equipamento": "Kettlebell",
   "tipo": "carga",
@@ -3143,6 +3395,7 @@
  {
   "id": "kb-clean",
   "nome": "Kettlebell clean",
+  "nome_en": "Kettlebell Clean",
   "grupo_muscular": "Corpo inteiro",
   "equipamento": "Kettlebell",
   "tipo": "carga",
@@ -3163,6 +3416,7 @@
  {
   "id": "box-jump",
   "nome": "Salto na caixa",
+  "nome_en": "Box Jump",
   "grupo_muscular": "Corpo inteiro",
   "equipamento": "Peso corporal",
   "tipo": "corpo",
@@ -3183,8 +3437,9 @@
  {
   "id": "battle-rope",
   "nome": "Cordas navais",
+  "nome_en": "Battle Ropes",
   "grupo_muscular": "Corpo inteiro",
-  "equipamento": "Equipamento cardio",
+  "equipamento": "Outro",
   "tipo": "tempo",
   "musculos": "Ombros, core, cardio",
   "como_fazer": [
@@ -3203,6 +3458,7 @@
  {
   "id": "bear-crawl",
   "nome": "Caminhada do urso",
+  "nome_en": "Bear Crawl",
   "grupo_muscular": "Corpo inteiro",
   "equipamento": "Peso corporal",
   "tipo": "tempo",
@@ -3215,13 +3471,17 @@
   ],
   "dica": "Mantenha as costas retas e o quadril baixo.",
   "erro_comum": "Quadril alto.",
-  "imagens": []
+  "imagens": [
+   "Bear_Crawl_Sled_Drags/0.jpg",
+   "Bear_Crawl_Sled_Drags/1.jpg"
+  ]
  },
  {
   "id": "caminhada",
   "nome": "Caminhada",
+  "nome_en": "Walking Outdoor",
   "grupo_muscular": "Cardio",
-  "equipamento": "Equipamento cardio",
+  "equipamento": "Outro",
   "tipo": "cardio",
   "musculos": "Cardio, pernas",
   "como_fazer": [
@@ -3240,6 +3500,7 @@
  {
   "id": "esteira-inclinada",
   "nome": "Esteira inclinada (caminhada)",
+  "nome_en": "Walking Treadmill",
   "grupo_muscular": "Cardio",
   "equipamento": "Equipamento cardio",
   "tipo": "cardio",
@@ -3260,8 +3521,9 @@
  {
   "id": "natacao",
   "nome": "Natação",
+  "nome_en": "Swimming Freestyle",
   "grupo_muscular": "Cardio",
-  "equipamento": "Equipamento cardio",
+  "equipamento": "Outro",
   "tipo": "cardio",
   "musculos": "Corpo inteiro, cardio",
   "como_fazer": [
@@ -3272,13 +3534,17 @@
   ],
   "dica": "Aquecer com alguns minutos leves.",
   "erro_comum": "Prender a respiração.",
-  "imagens": []
+  "imagens": [
+   "Natacao_Frango-0.jpg",
+   "Natacao_Frango-1.jpg"
+  ]
  },
  {
   "id": "patins",
   "nome": "Patins",
+  "nome_en": "Skating",
   "grupo_muscular": "Cardio",
-  "equipamento": "Equipamento cardio",
+  "equipamento": "Outro",
   "tipo": "cardio",
   "musculos": "Pernas, glúteos, equilíbrio, cardio",
   "como_fazer": [
@@ -3297,8 +3563,9 @@
  {
   "id": "bike-rua",
   "nome": "Bicicleta na rua",
+  "nome_en": "Bicycling Outdoor",
   "grupo_muscular": "Cardio",
-  "equipamento": "Equipamento cardio",
+  "equipamento": "Outro",
   "tipo": "cardio",
   "musculos": "Pernas, cardio",
   "como_fazer": [
@@ -3317,6 +3584,7 @@
  {
   "id": "spinning",
   "nome": "Spinning",
+  "nome_en": "Bicycling Stationary",
   "grupo_muscular": "Cardio",
   "equipamento": "Equipamento cardio",
   "tipo": "cardio",
@@ -3329,6 +3597,9 @@
   ],
   "dica": "Mantenha a hidratação.",
   "erro_comum": "Apertar o guidão e tensionar o ombro.",
-  "imagens": []
+  "imagens": [
+   "Bicycling_Stationary/0.jpg",
+   "Bicycling_Stationary/1.jpg"
+  ]
  }
 ]

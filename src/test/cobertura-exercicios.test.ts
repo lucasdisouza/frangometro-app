@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { exercises, baseExercises } from '@/components/frangometro/complete-data';
+import { exercises, baseExercises, academiaExercises } from '@/components/frangometro/complete-data';
+import { matchesExercise } from '@/components/frangometro/exercise-library';
 import { trainingHeadline, routineFocus, NEUTRAL_LINES, REST_LINES, COMER_LINES, EVOLUCAO_LINES, PERFIL_LINES, dailyPick } from '@/components/frangometro/treino-sub';
 
 describe('cobertura do catálogo de exercícios', () => {
@@ -8,8 +9,29 @@ describe('cobertura do catálogo de exercícios', () => {
     expect(faltando).toEqual([]);
     expect(new Set(exercises.map(e => e.id)).size).toBe(exercises.length);
   });
+  it('catálogo inteiro: todo exercício tem foto de início e fim, passo a passo, dica e erro comum', () => {
+    expect(exercises.length).toBe(982);
+    expect(academiaExercises.length).toBe(66);
+    expect(exercises.filter(e => e.imagens.length < 2 || e.como_fazer.length < 3 || !e.dica || !e.erro_comum || !e.musculos).map(e => e.id)).toEqual([]);
+    expect(new Set(exercises.map(e => e.nome.toLowerCase())).size).toBe(exercises.length);
+  });
+  it('academia brasileira presente: máquinas e apelidos que faltavam', () => {
+    const ids = new Set(exercises.map(e => e.id));
+    for (const id of ['peck-deck','supino-convergente','remada-peito-apoiado','barra-assistida-graviton','pullover-polia','elevacao-lateral-maquina','rosca-bayesiana','rosca-scott-maquina','mergulho-assistido','hack-pendular','belt-squat','leg-press-unilateral','hip-thrust-halter','abducao-polia','elevacao-tibial','elevacao-joelhos-suspenso','prancha-copenhague','air-bike-cardio','ski-erg','wall-ball','devil-press','supino-landmine','voador-unilateral','puxada-articulada-hammer','remada-pendlay','extensao-lombar-maquina','elevacao-lateral-egipcia','elevacao-frontal-barra','voador-inverso-unilateral','rosca-concentrada-polia','triceps-pulley-unilateral-supinado','triceps-corda-unilateral']) expect(ids.has(id), id).toBe(true);
+    const find = (q: string) => exercises.filter(e => matchesExercise(e, q)).map(e => e.id);
+    expect(find('voador')).toContain('peck-deck');
+    expect(find('pec deck')).toContain('peck-deck');
+    expect(find('crucifixo na máquina')).toContain('peck-deck');
+    expect(find('remada serrote')).toContain('remada-unilateral');
+    expect(find('puxada alta pulley')).toContain('puxada-frente');
+    expect(find('hip thrust')).toContain('elevacao-pelvica');
+    expect(find('leg extension')).toContain('cadeira-extensora');
+    expect(find('seated leg curl')).toContain('cadeira-flexora');
+    expect(find('gêmeos')).toContain('panturrilha-pe');
+    expect(find('ab wheel')).toContain('roda-abdominal');
+  });
   it('os do banco público têm nome, músculos, fotos de início e fim e passo a passo completo em português', () => {
-    const extras = exercises.slice(baseExercises.length);
+    const extras = exercises.slice(baseExercises.length + academiaExercises.length);
     expect(extras.length).toBe(741);
     expect(extras.filter(e => !e.nome || !e.musculos || e.imagens.length < 2).map(e => e.id)).toEqual([]);
     const semTexto = extras.filter(e => e.como_fazer.length < 3 || e.como_fazer.some(s => s.trim().split(/\s+/).length < 2) || e.dica.trim().split(/\s+/).length < 3 || e.erro_comum.trim().split(/\s+/).length < 3).map(e => e.id);

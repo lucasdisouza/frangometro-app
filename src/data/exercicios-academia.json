@@ -1,0 +1,1388 @@
+[
+ {
+  "id": "supino-convergente",
+  "nome": "Supino convergente na máquina",
+  "nome_en": "Converging Chest Press",
+  "grupo_muscular": "Peito",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Peitoral, tríceps, ombro anterior",
+  "como_fazer": [
+   "Ajuste o banco para as pegadas ficarem na linha do peito",
+   "Escápulas apoiadas e pés firmes no chão",
+   "Empurre juntando as mãos sem travar os cotovelos",
+   "Volte até sentir o peito alongar, sem bater os pesos"
+  ],
+  "dica": "A convergência aproxima as mãos no fim: aperte o peito por um instante.",
+  "erro_comum": "Banco alto demais, empurrando com o ombro.",
+  "imagens": [
+   "Machine_Bench_Press/0.jpg",
+   "Machine_Bench_Press/1.jpg"
+  ]
+ },
+ {
+  "id": "crucifixo-polia-baixa",
+  "nome": "Crucifixo na polia baixa",
+  "nome_en": "Low Cable Fly",
+  "grupo_muscular": "Peito",
+  "equipamento": "Polia",
+  "tipo": "carga",
+  "musculos": "Peitoral superior, ombro anterior",
+  "como_fazer": [
+   "Polias baixas, um passo à frente e tronco levemente inclinado",
+   "Cotovelos semiflexionados e fixos",
+   "Suba as mãos em arco até se encontrarem na frente do peito",
+   "Desça devagar até alongar, sem perder a postura"
+  ],
+  "dica": "Pense em abraçar uma árvore grande.",
+  "erro_comum": "Dobrar e estender o cotovelo, virando supino.",
+  "imagens": [
+   "Low_Cable_Crossover/0.jpg",
+   "Low_Cable_Crossover/1.jpg"
+  ]
+ },
+ {
+  "id": "flexao-arqueiro",
+  "nome": "Flexão arqueiro",
+  "nome_en": "Archer Push-Up",
+  "grupo_muscular": "Peito",
+  "equipamento": "Peso corporal",
+  "tipo": "corpo",
+  "musculos": "Peitoral, tríceps, ombro anterior",
+  "como_fazer": [
+   "Mãos bem afastadas, corpo reto da cabeça aos pés",
+   "Desça deslocando o peso para um braço e estenda o outro",
+   "Empurre até voltar ao centro",
+   "Alterne os lados a cada repetição"
+  ],
+  "dica": "É a ponte para a flexão de um braço: comece com apoio elevado se precisar.",
+  "erro_comum": "Girar o quadril para facilitar.",
+  "imagens": [
+   "Pushups/0.jpg",
+   "Pushups/1.jpg"
+  ]
+ },
+ {
+  "id": "remada-peito-apoiado",
+  "nome": "Remada com peito apoiado na máquina",
+  "nome_en": "Chest Supported Row",
+  "grupo_muscular": "Costas",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Dorsais, romboides, bíceps",
+  "como_fazer": [
+   "Ajuste o apoio para o peito ficar firme e os braços esticarem",
+   "Pegue as alças e puxe os cotovelos para trás",
+   "Aperte as escápulas no fim",
+   "Volte até alongar sem descolar o peito do apoio"
+  ],
+  "dica": "Sem roubar com a lombar, dá para caprichar na carga com segurança.",
+  "erro_comum": "Descolar o peito e balançar o tronco.",
+  "imagens": [
+   "Leverage_Iso_Row/0.jpg",
+   "Leverage_Iso_Row/1.jpg"
+  ]
+ },
+ {
+  "id": "remada-articulada-unilateral",
+  "nome": "Remada articulada unilateral",
+  "nome_en": "Iso Lateral Row",
+  "grupo_muscular": "Costas",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Dorsais, romboides, bíceps",
+  "como_fazer": [
+   "Sente com o peito no apoio e pegue uma alça",
+   "Puxe o cotovelo para trás, rente ao corpo",
+   "Segure um instante com a escápula apertada",
+   "Volte devagar e troque de lado"
+  ],
+  "dica": "Um lado de cada vez corrige diferença de força.",
+  "erro_comum": "Girar o tronco para puxar mais.",
+  "imagens": [
+   "Leverage_Iso_Row/0.jpg",
+   "Leverage_Iso_Row/1.jpg"
+  ]
+ },
+ {
+  "id": "remada-meadows",
+  "nome": "Remada Meadows",
+  "nome_en": "Meadows Row",
+  "grupo_muscular": "Costas",
+  "equipamento": "Barra",
+  "tipo": "carga",
+  "musculos": "Dorsais, trapézio, bíceps",
+  "como_fazer": [
+   "Barra presa numa ponta, fique de lado para ela",
+   "Pegada pronada na ponta da barra, tronco inclinado",
+   "Puxe a ponta em direção ao quadril",
+   "Desça até alongar e troque de lado"
+  ],
+  "dica": "A pegada grossa na ponta também treina a mão.",
+  "erro_comum": "Arredondar a lombar.",
+  "imagens": [
+   "T-Bar_Row_with_Handle/0.jpg",
+   "T-Bar_Row_with_Handle/1.jpg"
+  ]
+ },
+ {
+  "id": "remada-seal",
+  "nome": "Remada seal no banco",
+  "nome_en": "Seal Row",
+  "grupo_muscular": "Costas",
+  "equipamento": "Barra",
+  "tipo": "carga",
+  "musculos": "Dorsais, romboides, trapézio",
+  "como_fazer": [
+   "Deite de bruços num banco alto, barra no chão embaixo",
+   "Pegada um pouco além dos ombros",
+   "Puxe a barra até tocar a parte de baixo do banco",
+   "Desça até os braços esticarem"
+  ],
+  "dica": "Zero embalo: se não sobe, é carga demais.",
+  "erro_comum": "Levantar o peito do banco.",
+  "imagens": [
+   "Bent_Over_Barbell_Row/0.jpg",
+   "Bent_Over_Barbell_Row/1.jpg"
+  ]
+ },
+ {
+  "id": "barra-assistida-graviton",
+  "nome": "Barra fixa assistida no graviton",
+  "nome_en": "Assisted Pull-Up Machine",
+  "grupo_muscular": "Costas",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Dorsais, bíceps",
+  "como_fazer": [
+   "Escolha a ajuda: quanto mais peso, mais fácil",
+   "Joelhos ou pés na plataforma, pegada além dos ombros",
+   "Suba até o queixo passar a barra",
+   "Desça até estender os braços"
+  ],
+  "dica": "Reduza a ajuda aos poucos até a barra livre.",
+  "erro_comum": "Subir só metade do caminho.",
+  "imagens": [
+   "Pullups/0.jpg",
+   "Pullups/1.jpg"
+  ]
+ },
+ {
+  "id": "pullover-polia",
+  "nome": "Pullover na polia (lat prayer)",
+  "nome_en": "Cable Lat Prayer",
+  "grupo_muscular": "Costas",
+  "equipamento": "Polia",
+  "tipo": "carga",
+  "musculos": "Dorsais, tríceps longo",
+  "como_fazer": [
+   "Polia alta com corda ou barra, um passo atrás",
+   "Tronco inclinado, braços esticados à frente",
+   "Puxe em arco até as mãos chegarem às coxas",
+   "Volte até alongar os dorsais"
+  ],
+  "dica": "Cotovelo quase reto o tempo todo: quem move é o ombro.",
+  "erro_comum": "Dobrar o cotovelo e virar tríceps.",
+  "imagens": [
+   "Straight-Arm_Pulldown/0.jpg",
+   "Straight-Arm_Pulldown/1.jpg"
+  ]
+ },
+ {
+  "id": "encolhimento-maquina",
+  "nome": "Encolhimento na máquina",
+  "nome_en": "Machine Shrug",
+  "grupo_muscular": "Costas",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Trapézio",
+  "como_fazer": [
+   "Pegue as alças com os braços esticados",
+   "Suba os ombros em direção às orelhas",
+   "Segure um instante no alto",
+   "Desça até alongar o trapézio"
+  ],
+  "dica": "Suba reto, sem girar os ombros.",
+  "erro_comum": "Dobrar os cotovelos e puxar com o bíceps.",
+  "imagens": [
+   "Barbell_Shrug/0.jpg",
+   "Barbell_Shrug/1.jpg"
+  ]
+ },
+ {
+  "id": "hiperextensao-gluteo",
+  "nome": "Hiperextensão 45° para glúteo",
+  "nome_en": "45 Degree Hyperextension Glute Focus",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Outro",
+  "tipo": "corpo",
+  "musculos": "Glúteos, posteriores de coxa",
+  "como_fazer": [
+   "Ajuste o banco romano abaixo do quadril",
+   "Cruze os braços e arredonde levemente as costas",
+   "Desça dobrando o quadril",
+   "Suba apertando o glúteo até alinhar o corpo"
+  ],
+  "dica": "Costas arredondadas tiram a lombar da jogada.",
+  "erro_comum": "Subir arqueando a lombar.",
+  "imagens": [
+   "Hyperextensions_Back_Extensions/0.jpg",
+   "Hyperextensions_Back_Extensions/1.jpg"
+  ]
+ },
+ {
+  "id": "elevacao-lateral-maquina",
+  "nome": "Elevação lateral na máquina",
+  "nome_en": "Machine Lateral Raise",
+  "grupo_muscular": "Ombros",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Deltoide lateral",
+  "como_fazer": [
+   "Ajuste o banco para os cotovelos ficarem nos apoios",
+   "Suba os braços até a altura dos ombros",
+   "Segure um instante",
+   "Desça devagar sem bater os pesos"
+  ],
+  "dica": "A máquina mantém tensão onde o halter perde.",
+  "erro_comum": "Encolher o trapézio para subir.",
+  "imagens": [
+   "Side_Lateral_Raise/0.jpg",
+   "Side_Lateral_Raise/1.jpg"
+  ]
+ },
+ {
+  "id": "desenvolvimento-landmine",
+  "nome": "Desenvolvimento landmine unilateral",
+  "nome_en": "Landmine Press",
+  "grupo_muscular": "Ombros",
+  "equipamento": "Barra",
+  "tipo": "carga",
+  "musculos": "Deltoide anterior, tríceps, core",
+  "como_fazer": [
+   "Barra presa numa ponta, segure a outra na altura do ombro",
+   "Aperte glúteo e abdômen",
+   "Empurre para cima e para frente até estender",
+   "Desça controlado e troque de lado"
+  ],
+  "dica": "Amigo do ombro que não gosta de desenvolvimento vertical.",
+  "erro_comum": "Arquear a lombar no fim.",
+  "imagens": [
+   "Barbell_Shoulder_Press/0.jpg",
+   "Barbell_Shoulder_Press/1.jpg"
+  ]
+ },
+ {
+  "id": "elevacao-y-polia",
+  "nome": "Elevação em Y na polia",
+  "nome_en": "Cable Y Raise",
+  "grupo_muscular": "Ombros",
+  "equipamento": "Polia",
+  "tipo": "carga",
+  "musculos": "Deltoide lateral, trapézio inferior",
+  "como_fazer": [
+   "Polias baixas cruzadas, um passo à frente",
+   "Suba os braços em Y, polegares para cima",
+   "Pare na altura da cabeça",
+   "Desça devagar mantendo a tensão"
+  ],
+  "dica": "Carga leve: é precisão, não força bruta.",
+  "erro_comum": "Usar embalo do tronco.",
+  "imagens": [
+   "Standing_Low-Pulley_Deltoid_Raise/0.jpg",
+   "Standing_Low-Pulley_Deltoid_Raise/1.jpg"
+  ]
+ },
+ {
+  "id": "rosca-bayesiana",
+  "nome": "Rosca bayesiana na polia",
+  "nome_en": "Bayesian Cable Curl",
+  "grupo_muscular": "Bíceps",
+  "equipamento": "Polia",
+  "tipo": "carga",
+  "musculos": "Bíceps",
+  "como_fazer": [
+   "Polia baixa atrás de você, segure a alça e dê um passo à frente",
+   "Braço atrás do tronco, cotovelo fixo",
+   "Flexione até a mão chegar ao ombro",
+   "Desça até estender, sentindo o alongamento"
+  ],
+  "dica": "O braço atrás alonga a cabeça longa do bíceps.",
+  "erro_comum": "Mover o cotovelo para frente.",
+  "imagens": [
+   "Standing_Biceps_Cable_Curl/0.jpg",
+   "Standing_Biceps_Cable_Curl/1.jpg"
+  ]
+ },
+ {
+  "id": "rosca-scott-maquina",
+  "nome": "Rosca Scott na máquina",
+  "nome_en": "Machine Preacher Curls",
+  "grupo_muscular": "Bíceps",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Bíceps, braquial",
+  "como_fazer": [
+   "Ajuste o banco para a axila apoiar no suporte",
+   "Braços apoiados e esticados no início",
+   "Flexione até contrair forte",
+   "Desça quase até estender, sem relaxar"
+  ],
+  "dica": "Não trave o cotovelo embaixo com carga alta.",
+  "erro_comum": "Tirar o braço do apoio.",
+  "imagens": [
+   "Machine_Preacher_Curls/0.jpg",
+   "Machine_Preacher_Curls/1.jpg"
+  ]
+ },
+ {
+  "id": "rosca-arrastada",
+  "nome": "Rosca arrastada",
+  "nome_en": "Drag Curl",
+  "grupo_muscular": "Bíceps",
+  "equipamento": "Barra",
+  "tipo": "carga",
+  "musculos": "Bíceps, braquial",
+  "como_fazer": [
+   "Pegada na largura dos ombros, barra encostada nas coxas",
+   "Arraste a barra rente ao corpo subindo os cotovelos para trás",
+   "Pare na altura do peito",
+   "Desça pelo mesmo caminho"
+  ],
+  "dica": "O cotovelo vai para trás: é isso que muda o exercício.",
+  "erro_comum": "Afastar a barra do corpo.",
+  "imagens": [
+   "Barbell_Curl/0.jpg",
+   "Barbell_Curl/1.jpg"
+  ]
+ },
+ {
+  "id": "mergulho-assistido",
+  "nome": "Mergulho assistido na máquina",
+  "nome_en": "Assisted Dip Machine",
+  "grupo_muscular": "Tríceps",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Tríceps, peitoral, ombro anterior",
+  "como_fazer": [
+   "Escolha a ajuda e apoie joelhos ou pés na plataforma",
+   "Tronco reto para focar tríceps",
+   "Desça até o cotovelo chegar a 90°",
+   "Empurre até estender sem travar"
+  ],
+  "dica": "Reduza a ajuda até as paralelas livres.",
+  "erro_comum": "Descer pouco ou balançar.",
+  "imagens": [
+   "Dips_-_Triceps_Version/0.jpg",
+   "Dips_-_Triceps_Version/1.jpg"
+  ]
+ },
+ {
+  "id": "triceps-coice-polia",
+  "nome": "Tríceps coice na polia",
+  "nome_en": "Cable Kickback",
+  "grupo_muscular": "Tríceps",
+  "equipamento": "Polia",
+  "tipo": "carga",
+  "musculos": "Tríceps",
+  "como_fazer": [
+   "Polia baixa, tronco inclinado, cotovelo alto e fixo",
+   "Estenda o antebraço para trás até travar",
+   "Segure um instante",
+   "Volte devagar e troque de lado"
+  ],
+  "dica": "A polia mantém tensão onde o halter perde.",
+  "erro_comum": "Mover o cotovelo para baixo.",
+  "imagens": [
+   "Tricep_Dumbbell_Kickback/0.jpg",
+   "Tricep_Dumbbell_Kickback/1.jpg"
+  ]
+ },
+ {
+  "id": "pinca-anilhas",
+  "nome": "Pinça de anilhas",
+  "nome_en": "Plate Pinch",
+  "grupo_muscular": "Antebraço",
+  "equipamento": "Anilha",
+  "tipo": "tempo",
+  "musculos": "Antebraço, pegada",
+  "como_fazer": [
+   "Junte duas anilhas lisas face a face",
+   "Segure só com os dedos, sem usar a palma",
+   "Mantenha pelo tempo alvo",
+   "Troque de mão"
+  ],
+  "dica": "Pegada forte ajuda em terra e barra fixa.",
+  "erro_comum": "Apoiar a anilha na perna.",
+  "imagens": [
+   "Farmers_Walk/0.jpg",
+   "Farmers_Walk/1.jpg"
+  ]
+ },
+ {
+  "id": "pronacao-supinacao-martelo",
+  "nome": "Pronação e supinação com martelo",
+  "nome_en": "Hammer Pronation Supination",
+  "grupo_muscular": "Antebraço",
+  "equipamento": "Halter",
+  "tipo": "carga",
+  "musculos": "Antebraço",
+  "como_fazer": [
+   "Segure a ponta de um halter leve ou martelo",
+   "Cotovelo a 90° colado ao corpo",
+   "Gire o punho para um lado e para o outro, devagar",
+   "Troque de mão"
+  ],
+  "dica": "Carga leve e controle total.",
+  "erro_comum": "Girar o ombro junto.",
+  "imagens": [
+   "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench/0.jpg",
+   "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench/1.jpg"
+  ]
+ },
+ {
+  "id": "hack-pendular",
+  "nome": "Hack pendular",
+  "nome_en": "Pendulum Squat",
+  "grupo_muscular": "Quadríceps",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Quadríceps, glúteos",
+  "como_fazer": [
+   "Costas no apoio e pés na plataforma na largura dos ombros",
+   "Desça dobrando os joelhos até onde controlar",
+   "Empurre a plataforma sem travar os joelhos",
+   "Mantenha o quadril colado ao apoio"
+  ],
+  "dica": "Trajetória em arco: joelho viaja, lombar agradece.",
+  "erro_comum": "Tirar o calcanhar da plataforma.",
+  "imagens": [
+   "Hack_Squat/0.jpg",
+   "Hack_Squat/1.jpg"
+  ]
+ },
+ {
+  "id": "belt-squat",
+  "nome": "Agachamento com cinto (belt squat)",
+  "nome_en": "Belt Squat",
+  "grupo_muscular": "Quadríceps",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Quadríceps, glúteos",
+  "como_fazer": [
+   "Prenda o cinto no quadril e suba nas plataformas",
+   "Segure nos apoios e destrave a carga",
+   "Agache até a coxa ficar paralela",
+   "Suba empurrando o chão sem travar os joelhos"
+  ],
+  "dica": "Carga nas pernas sem esmagar a coluna.",
+  "erro_comum": "Inclinar o tronco para frente.",
+  "imagens": [
+   "Barbell_Full_Squat/0.jpg",
+   "Barbell_Full_Squat/1.jpg"
+  ]
+ },
+ {
+  "id": "leg-press-unilateral",
+  "nome": "Leg press unilateral",
+  "nome_en": "Single-Leg Press",
+  "grupo_muscular": "Quadríceps",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Quadríceps, glúteos",
+  "como_fazer": [
+   "Um pé no centro da plataforma, outro no chão",
+   "Desça até o joelho chegar perto do peito",
+   "Empurre sem travar o joelho",
+   "Troque de perna"
+  ],
+  "dica": "Corrige diferença entre as pernas.",
+  "erro_comum": "Girar o quadril para ajudar.",
+  "imagens": [
+   "Leg_Press/0.jpg",
+   "Leg_Press/1.jpg"
+  ]
+ },
+ {
+  "id": "afundo-lateral",
+  "nome": "Afundo lateral",
+  "nome_en": "Lateral Lunge",
+  "grupo_muscular": "Quadríceps",
+  "equipamento": "Halter",
+  "tipo": "carga",
+  "musculos": "Quadríceps, adutores, glúteos",
+  "como_fazer": [
+   "Pés juntos, halter no peito",
+   "Dê um passo largo para o lado e dobre esse joelho",
+   "A outra perna fica esticada, quadril para trás",
+   "Empurre de volta e alterne"
+  ],
+  "dica": "Trabalha o plano que o agachamento ignora.",
+  "erro_comum": "Joelho caindo para dentro.",
+  "imagens": [
+   "Dumbbell_Lunges/0.jpg",
+   "Dumbbell_Lunges/1.jpg"
+  ]
+ },
+ {
+  "id": "afundo-cruzado",
+  "nome": "Afundo cruzado (curtsy)",
+  "nome_en": "Curtsy Lunge",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Halter",
+  "tipo": "carga",
+  "musculos": "Glúteo médio, quadríceps",
+  "como_fazer": [
+   "Em pé, halteres ao lado do corpo",
+   "Cruze uma perna atrás da outra e desça",
+   "Tronco reto, joelho da frente alinhado ao pé",
+   "Suba e alterne"
+  ],
+  "dica": "Glúteo médio trabalhando de verdade.",
+  "erro_comum": "Girar o tronco junto.",
+  "imagens": [
+   "Dumbbell_Lunges/0.jpg",
+   "Dumbbell_Lunges/1.jpg"
+  ]
+ },
+ {
+  "id": "agachamento-espanhol",
+  "nome": "Agachamento espanhol",
+  "nome_en": "Spanish Squat",
+  "grupo_muscular": "Quadríceps",
+  "equipamento": "Elástico",
+  "tipo": "corpo",
+  "musculos": "Quadríceps",
+  "como_fazer": [
+   "Elástico forte atrás dos joelhos, preso num apoio",
+   "Pés afastados, tronco reto",
+   "Desça sentando para trás, canelas verticais",
+   "Suba apertando os quadríceps"
+  ],
+  "dica": "Joelho sensível costuma tolerar bem.",
+  "erro_comum": "Deixar o joelho passar muito da ponta do pé.",
+  "imagens": [
+   "Bodyweight_Squat/0.jpg",
+   "Bodyweight_Squat/1.jpg"
+  ]
+ },
+ {
+  "id": "step-down",
+  "nome": "Descida do degrau (step-down)",
+  "nome_en": "Step Down",
+  "grupo_muscular": "Quadríceps",
+  "equipamento": "Outro",
+  "tipo": "corpo",
+  "musculos": "Quadríceps, glúteo médio",
+  "como_fazer": [
+   "Suba num degrau baixo com uma perna",
+   "Desça a outra devagar até tocar o calcanhar no chão",
+   "Suba sem empurrar com a perna de baixo",
+   "Troque de lado"
+  ],
+  "dica": "Controle de joelho em câmera lenta.",
+  "erro_comum": "Joelho caindo para dentro.",
+  "imagens": [
+   "Split_Squat_with_Dumbbells/0.jpg",
+   "Split_Squat_with_Dumbbells/1.jpg"
+  ]
+ },
+ {
+  "id": "flexora-unilateral-sentada",
+  "nome": "Cadeira flexora unilateral",
+  "nome_en": "Single-Leg Seated Leg Curl",
+  "grupo_muscular": "Posteriores",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Posteriores de coxa",
+  "como_fazer": [
+   "Ajuste o apoio acima do calcanhar de uma perna",
+   "Flexione puxando o calcanhar para baixo do banco",
+   "Segure um instante",
+   "Volte devagar e troque"
+  ],
+  "dica": "Uma perna não esconde a outra.",
+  "erro_comum": "Levantar o quadril do banco.",
+  "imagens": [
+   "Seated_Leg_Curl/0.jpg",
+   "Seated_Leg_Curl/1.jpg"
+  ]
+ },
+ {
+  "id": "rdl-halteres",
+  "nome": "Terra romeno com halteres (RDL)",
+  "nome_en": "Dumbbell Romanian Deadlift",
+  "grupo_muscular": "Posteriores",
+  "equipamento": "Halter",
+  "tipo": "carga",
+  "musculos": "Posteriores de coxa, glúteos",
+  "como_fazer": [
+   "Halteres na frente das coxas, joelhos semiflexionados",
+   "Empurre o quadril para trás descendo os halteres rente às pernas",
+   "Pare ao sentir o alongamento atrás da coxa",
+   "Suba apertando o glúteo"
+  ],
+  "dica": "É dobrar o quadril, não agachar.",
+  "erro_comum": "Arredondar as costas.",
+  "imagens": [
+   "Stiff-Legged_Dumbbell_Deadlift/0.jpg",
+   "Stiff-Legged_Dumbbell_Deadlift/1.jpg"
+  ]
+ },
+ {
+  "id": "hip-thrust-halter",
+  "nome": "Hip thrust com halter",
+  "nome_en": "Dumbbell Hip Thrust",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Halter",
+  "tipo": "carga",
+  "musculos": "Glúteos, posteriores de coxa",
+  "como_fazer": [
+   "Costas apoiadas no banco, halter sobre o quadril",
+   "Pés firmes, joelhos a 90° no topo",
+   "Suba o quadril até alinhar coxa e tronco",
+   "Desça devagar sem relaxar"
+  ],
+  "dica": "Versão simples para começar ou finalizar.",
+  "erro_comum": "Arquear a lombar no topo.",
+  "imagens": [
+   "Barbell_Hip_Thrust/0.jpg",
+   "Barbell_Hip_Thrust/1.jpg"
+  ]
+ },
+ {
+  "id": "hip-thrust-smith",
+  "nome": "Hip thrust no Smith",
+  "nome_en": "Smith Machine Hip Thrust",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Smith",
+  "tipo": "carga",
+  "musculos": "Glúteos, posteriores de coxa",
+  "como_fazer": [
+   "Banco atrás, barra do Smith sobre o quadril com proteção",
+   "Pés firmes e queixo levemente para baixo",
+   "Suba até alinhar coxa e tronco",
+   "Desça controlado"
+  ],
+  "dica": "Trajetória guiada, fácil de carregar pesado.",
+  "erro_comum": "Empurrar com a lombar.",
+  "imagens": [
+   "Barbell_Hip_Thrust/0.jpg",
+   "Barbell_Hip_Thrust/1.jpg"
+  ]
+ },
+ {
+  "id": "hip-thrust-bstance",
+  "nome": "Hip thrust B-stance",
+  "nome_en": "B-Stance Hip Thrust",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Barra",
+  "tipo": "carga",
+  "musculos": "Glúteos",
+  "como_fazer": [
+   "Um pé firme e o outro só com o calcanhar à frente, como apoio",
+   "Barra sobre o quadril, costas no banco",
+   "Suba empurrando principalmente com a perna firme",
+   "Troque o lado de apoio"
+  ],
+  "dica": "Quase unilateral, com equilíbrio de bilateral.",
+  "erro_comum": "Empurrar igual com os dois pés.",
+  "imagens": [
+   "Barbell_Hip_Thrust/0.jpg",
+   "Barbell_Hip_Thrust/1.jpg"
+  ]
+ },
+ {
+  "id": "frog-pump",
+  "nome": "Ponte sapo (frog pump)",
+  "nome_en": "Frog Pump",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Peso corporal",
+  "tipo": "corpo",
+  "musculos": "Glúteos",
+  "como_fazer": [
+   "Deitado, plantas dos pés juntas e joelhos abertos",
+   "Suba o quadril apertando o glúteo",
+   "Segure um instante no topo",
+   "Desça sem relaxar totalmente"
+  ],
+  "dica": "Finalizador de glúteo sem equipamento.",
+  "erro_comum": "Arquear a lombar.",
+  "imagens": [
+   "Butt_Lift_Bridge/0.jpg",
+   "Butt_Lift_Bridge/1.jpg"
+  ]
+ },
+ {
+  "id": "abducao-polia",
+  "nome": "Abdução de quadril na polia",
+  "nome_en": "Cable Hip Abduction",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Polia",
+  "tipo": "carga",
+  "musculos": "Glúteo médio",
+  "como_fazer": [
+   "Tornozeleira na polia baixa, fique de lado para a máquina",
+   "Segure-se e afaste a perna para o lado",
+   "Pare antes de inclinar o tronco",
+   "Volte devagar e troque"
+  ],
+  "dica": "Pé levemente virado para dentro foca o glúteo médio.",
+  "erro_comum": "Inclinar o tronco para o lado oposto.",
+  "imagens": [
+   "Thigh_Abductor/0.jpg",
+   "Thigh_Abductor/1.jpg"
+  ]
+ },
+ {
+  "id": "coice-maquina-pe",
+  "nome": "Coice na máquina em pé",
+  "nome_en": "Standing Glute Kickback Machine",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Glúteos",
+  "como_fazer": [
+   "Apoie o peito e coloque um pé na plataforma",
+   "Empurre para trás estendendo o quadril",
+   "Aperte o glúteo no fim",
+   "Volte devagar e troque"
+  ],
+  "dica": "Sem balançar a lombar: só o quadril move.",
+  "erro_comum": "Arquear as costas para empurrar mais.",
+  "imagens": [
+   "Glute_Kickback/0.jpg",
+   "Glute_Kickback/1.jpg"
+  ]
+ },
+ {
+  "id": "clamshell",
+  "nome": "Concha (clamshell)",
+  "nome_en": "Clamshell",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Elástico",
+  "tipo": "corpo",
+  "musculos": "Glúteo médio",
+  "como_fazer": [
+   "Deitado de lado, joelhos dobrados e elástico acima deles",
+   "Pés juntos, abra o joelho de cima como uma concha",
+   "Segure um instante",
+   "Desça devagar e troque de lado"
+  ],
+  "dica": "Aquecimento de glúteo médio antes de agachar.",
+  "erro_comum": "Girar o quadril para trás.",
+  "imagens": [
+   "Thigh_Abductor/0.jpg",
+   "Thigh_Abductor/1.jpg"
+  ]
+ },
+ {
+  "id": "fire-hydrant",
+  "nome": "Hidrante (fire hydrant)",
+  "nome_en": "Fire Hydrant",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Peso corporal",
+  "tipo": "corpo",
+  "musculos": "Glúteo médio",
+  "como_fazer": [
+   "De quatro, mãos sob os ombros e joelhos sob o quadril",
+   "Levante um joelho para o lado mantendo-o dobrado",
+   "Pare antes de girar o tronco",
+   "Desça e troque de lado"
+  ],
+  "dica": "Movimento curto e controlado.",
+  "erro_comum": "Inclinar o corpo para o lado oposto.",
+  "imagens": [
+   "Glute_Kickback/0.jpg",
+   "Glute_Kickback/1.jpg"
+  ]
+ },
+ {
+  "id": "caminhada-lateral-elastico",
+  "nome": "Caminhada lateral com elástico",
+  "nome_en": "Banded Lateral Walk",
+  "grupo_muscular": "Glúteos",
+  "equipamento": "Elástico",
+  "tipo": "tempo",
+  "musculos": "Glúteo médio, quadríceps",
+  "como_fazer": [
+   "Elástico acima dos joelhos ou nos tornozelos",
+   "Meio agachamento, tronco firme",
+   "Ande para o lado mantendo a tensão",
+   "Volte pelo mesmo caminho"
+  ],
+  "dica": "Joelhos sempre apontando para fora.",
+  "erro_comum": "Juntar os pés e perder a tensão.",
+  "imagens": [
+   "Thigh_Abductor/0.jpg",
+   "Thigh_Abductor/1.jpg"
+  ]
+ },
+ {
+  "id": "elevacao-tibial",
+  "nome": "Elevação tibial",
+  "nome_en": "Tibialis Raise",
+  "grupo_muscular": "Panturrilha",
+  "equipamento": "Peso corporal",
+  "tipo": "corpo",
+  "musculos": "Tibial anterior",
+  "como_fazer": [
+   "Costas na parede, calcanhares afastados dela",
+   "Levante as pontas dos pés o máximo que der",
+   "Segure um instante",
+   "Desça devagar"
+  ],
+  "dica": "O músculo da frente da canela também treina.",
+  "erro_comum": "Dobrar os joelhos para ajudar.",
+  "imagens": [
+   "Standing_Calf_Raises/0.jpg",
+   "Standing_Calf_Raises/1.jpg"
+  ]
+ },
+ {
+  "id": "panturrilha-soleo",
+  "nome": "Panturrilha sóleo com joelho flexionado",
+  "nome_en": "Bent-Knee Calf Raise",
+  "grupo_muscular": "Panturrilha",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Sóleo",
+  "como_fazer": [
+   "Na máquina em pé, dobre levemente os joelhos e mantenha",
+   "Suba na ponta dos pés o máximo que der",
+   "Segure um instante no topo",
+   "Desça até alongar"
+  ],
+  "dica": "Joelho dobrado tira o gastrocnêmio e isola o sóleo.",
+  "erro_comum": "Esticar o joelho no meio da série.",
+  "imagens": [
+   "Standing_Calf_Raises/0.jpg",
+   "Standing_Calf_Raises/1.jpg"
+  ]
+ },
+ {
+  "id": "pogo-jumps",
+  "nome": "Saltos pogo",
+  "nome_en": "Pogo Jumps",
+  "grupo_muscular": "Panturrilha",
+  "equipamento": "Peso corporal",
+  "tipo": "corpo",
+  "musculos": "Panturrilha, tendão de Aquiles",
+  "como_fazer": [
+   "Em pé, joelhos quase retos",
+   "Salte baixo e rápido só com o tornozelo",
+   "Aterrisse na ponta dos pés e já salte de novo",
+   "Mantenha o contato com o chão bem curto"
+  ],
+  "dica": "Elasticidade, não altura.",
+  "erro_comum": "Dobrar muito o joelho e virar agachamento.",
+  "imagens": [
+   "Star_Jump/0.jpg",
+   "Star_Jump/1.jpg"
+  ]
+ },
+ {
+  "id": "elevacao-joelhos-suspenso",
+  "nome": "Elevação de joelhos suspenso",
+  "nome_en": "Hanging Knee Raise",
+  "grupo_muscular": "Abdômen",
+  "equipamento": "Peso corporal",
+  "tipo": "corpo",
+  "musculos": "Abdômen, flexores do quadril",
+  "como_fazer": [
+   "Pendure-se na barra com pegada firme",
+   "Suba os joelhos em direção ao peito enrolando o quadril",
+   "Desça devagar sem balançar",
+   "Repita sem usar embalo"
+  ],
+  "dica": "Enrolar o quadril é o que chama o abdômen.",
+  "erro_comum": "Balançar o corpo para subir.",
+  "imagens": [
+   "Hanging_Leg_Raise/0.jpg",
+   "Hanging_Leg_Raise/1.jpg"
+  ]
+ },
+ {
+  "id": "cadeira-capitao",
+  "nome": "Elevação de pernas na cadeira do capitão",
+  "nome_en": "Captain Chair Leg Raise",
+  "grupo_muscular": "Abdômen",
+  "equipamento": "Máquina",
+  "tipo": "corpo",
+  "musculos": "Abdômen, flexores do quadril",
+  "como_fazer": [
+   "Antebraços nos apoios, costas coladas no encosto",
+   "Suba os joelhos ou as pernas esticadas",
+   "Desça devagar sem relaxar",
+   "Mantenha os ombros longe das orelhas"
+  ],
+  "dica": "Versão guiada da elevação suspensa.",
+  "erro_comum": "Balançar as pernas.",
+  "imagens": [
+   "Hanging_Leg_Raise/0.jpg",
+   "Hanging_Leg_Raise/1.jpg"
+  ]
+ },
+ {
+  "id": "prancha-copenhague",
+  "nome": "Prancha de Copenhague",
+  "nome_en": "Copenhagen Plank",
+  "grupo_muscular": "Abdômen",
+  "equipamento": "Peso corporal",
+  "tipo": "tempo",
+  "musculos": "Adutores, core",
+  "como_fazer": [
+   "De lado, perna de cima apoiada num banco",
+   "Levante o quadril até alinhar o corpo",
+   "Segure o tempo alvo respirando",
+   "Troque de lado"
+  ],
+  "dica": "Adutor e core num exercício só; comece com joelho apoiado.",
+  "erro_comum": "Deixar o quadril cair.",
+  "imagens": [
+   "Side_Bridge/0.jpg",
+   "Side_Bridge/1.jpg"
+  ]
+ },
+ {
+  "id": "suitcase-carry",
+  "nome": "Carregada unilateral (suitcase carry)",
+  "nome_en": "Suitcase Carry",
+  "grupo_muscular": "Abdômen",
+  "equipamento": "Halter",
+  "tipo": "tempo",
+  "musculos": "Core, antebraço, trapézio",
+  "como_fazer": [
+   "Segure um halter pesado numa mão só",
+   "Ande reto sem inclinar para o lado do peso",
+   "Ombros nivelados o caminho todo",
+   "Troque de mão"
+  ],
+  "dica": "Anti-flexão lateral na prática.",
+  "erro_comum": "Inclinar o tronco para compensar.",
+  "imagens": [
+   "Farmers_Walk/0.jpg",
+   "Farmers_Walk/1.jpg"
+  ]
+ },
+ {
+  "id": "dragon-flag",
+  "nome": "Dragon flag",
+  "nome_en": "Dragon Flag",
+  "grupo_muscular": "Abdômen",
+  "equipamento": "Peso corporal",
+  "tipo": "corpo",
+  "musculos": "Abdômen, dorsais",
+  "como_fazer": [
+   "Deitado no banco, segure atrás da cabeça",
+   "Suba o corpo reto apoiado só nos ombros",
+   "Desça o corpo inteiro devagar, sem dobrar o quadril",
+   "Pare antes de perder a linha reta"
+  ],
+  "dica": "Avancado: comece com joelhos dobrados.",
+  "erro_comum": "Dobrar o quadril na descida.",
+  "imagens": [
+   "Flat_Bench_Lying_Leg_Raise/0.jpg",
+   "Flat_Bench_Lying_Leg_Raise/1.jpg"
+  ]
+ },
+ {
+  "id": "air-bike-cardio",
+  "nome": "Air bike (bicicleta de braços e pernas)",
+  "nome_en": "Fan Bike",
+  "grupo_muscular": "Cardio",
+  "equipamento": "Equipamento cardio",
+  "tipo": "cardio",
+  "musculos": "Corpo inteiro, cardio",
+  "como_fazer": [
+   "Ajuste o banco para a perna quase esticar embaixo",
+   "Empurre e puxe as alças junto com as pedaladas",
+   "Mantenha o ritmo pelo tempo alvo",
+   "Respire em ritmo constante"
+  ],
+  "dica": "Quanto mais forte, mais o vento resiste.",
+  "erro_comum": "Só pedalar e esquecer os braços.",
+  "imagens": [
+   "Bicycling_Stationary/0.jpg",
+   "Bicycling_Stationary/1.jpg"
+  ]
+ },
+ {
+  "id": "ski-erg",
+  "nome": "Ski erg (simulador de esqui)",
+  "nome_en": "Ski Erg",
+  "grupo_muscular": "Cardio",
+  "equipamento": "Equipamento cardio",
+  "tipo": "cardio",
+  "musculos": "Dorsais, core, cardio",
+  "como_fazer": [
+   "Pegue as alças no alto, pés na largura do quadril",
+   "Puxe para baixo dobrando o quadril, como esquiando",
+   "Volte estendendo o corpo",
+   "Mantenha o ritmo pelo tempo alvo"
+  ],
+  "dica": "Puxada com o corpo todo, não só braço.",
+  "erro_comum": "Puxar só com os braços.",
+  "imagens": [
+   "Rowing_Stationary/0.jpg",
+   "Rowing_Stationary/1.jpg"
+  ]
+ },
+ {
+  "id": "boxe-sombra",
+  "nome": "Boxe sombra",
+  "nome_en": "Shadow Boxing",
+  "grupo_muscular": "Cardio",
+  "equipamento": "Peso corporal",
+  "tipo": "cardio",
+  "musculos": "Ombros, core, cardio",
+  "como_fazer": [
+   "Base de luta, mãos na altura do rosto",
+   "Alterne jabs, diretos e esquivas sem parar",
+   "Mantenha os pés em movimento",
+   "Respire e solte o ar a cada golpe"
+  ],
+  "dica": "Cardio sem equipamento e sem impacto.",
+  "erro_comum": "Ficar parado só mexendo os braços.",
+  "imagens": [
+   "Mountain_Climbers/0.jpg",
+   "Mountain_Climbers/1.jpg"
+  ]
+ },
+ {
+  "id": "caiaque-ergometro",
+  "nome": "Caiaque ergômetro",
+  "nome_en": "Kayak Ergometer",
+  "grupo_muscular": "Cardio",
+  "equipamento": "Equipamento cardio",
+  "tipo": "cardio",
+  "musculos": "Dorsais, ombros, core",
+  "como_fazer": [
+   "Sente com os pés apoiados e pegue a barra",
+   "Rema girando o tronco a cada puxada",
+   "Alterne os lados em ritmo constante",
+   "Mantenha a postura ereta"
+  ],
+  "dica": "Giro de tronco a cada remada.",
+  "erro_comum": "Remar só com os braços.",
+  "imagens": [
+   "Rowing_Stationary/0.jpg",
+   "Rowing_Stationary/1.jpg"
+  ]
+ },
+ {
+  "id": "wall-ball",
+  "nome": "Wall ball",
+  "nome_en": "Wall Ball",
+  "grupo_muscular": "Corpo inteiro",
+  "equipamento": "Medicine ball",
+  "tipo": "corpo",
+  "musculos": "Quadríceps, ombros, core",
+  "como_fazer": [
+   "Bola no peito, de frente para a parede",
+   "Agache até a coxa ficar paralela",
+   "Suba e arremesse a bola num alvo alto",
+   "Pegue já descendo para o próximo agachamento"
+  ],
+  "dica": "Agachamento e arremesso num ritmo só.",
+  "erro_comum": "Arremessar só com os braços.",
+  "imagens": [
+   "Kettlebell_Thruster/0.jpg",
+   "Kettlebell_Thruster/1.jpg"
+  ]
+ },
+ {
+  "id": "devil-press",
+  "nome": "Devil press",
+  "nome_en": "Devil Press",
+  "grupo_muscular": "Corpo inteiro",
+  "equipamento": "Halter",
+  "tipo": "corpo",
+  "musculos": "Corpo inteiro",
+  "como_fazer": [
+   "Halteres no chão, faça um burpee segurando-os",
+   "Levante balançando os halteres entre as pernas",
+   "Arremesse os dois acima da cabeça num movimento só",
+   "Desça controlado e repita"
+  ],
+  "dica": "Um dos exercícios mais completos e mais odiados.",
+  "erro_comum": "Arredondar as costas ao pegar os halteres.",
+  "imagens": [
+   "Kettlebell_Thruster/0.jpg",
+   "Kettlebell_Thruster/1.jpg"
+  ]
+ },
+ {
+  "id": "man-maker",
+  "nome": "Man maker",
+  "nome_en": "Man Maker",
+  "grupo_muscular": "Corpo inteiro",
+  "equipamento": "Halter",
+  "tipo": "corpo",
+  "musculos": "Corpo inteiro",
+  "como_fazer": [
+   "Prancha segurando dois halteres",
+   "Flexão, remada de um lado, remada do outro",
+   "Salte os pés para frente e fique em pé",
+   "Desenvolvimento acima da cabeça e repita"
+  ],
+  "dica": "Tudo num exercício só; carga moderada.",
+  "erro_comum": "Girar o quadril nas remadas.",
+  "imagens": [
+   "Mountain_Climbers/0.jpg",
+   "Mountain_Climbers/1.jpg"
+  ]
+ },
+ {
+  "id": "complex-halteres",
+  "nome": "Complex com halteres",
+  "nome_en": "Dumbbell Complex",
+  "grupo_muscular": "Corpo inteiro",
+  "equipamento": "Halter",
+  "tipo": "corpo",
+  "musculos": "Corpo inteiro",
+  "como_fazer": [
+   "Escolha uma sequência, ex.: terra, remada, clean, desenvolvimento, agachamento",
+   "Faça as repetições de cada movimento sem soltar os halteres",
+   "Descanse só no fim da sequência",
+   "Mantenha a técnica em todos os movimentos"
+  ],
+  "dica": "Condicionamento com carga, sem largar o peso.",
+  "erro_comum": "Usar carga de exercício isolado.",
+  "imagens": [
+   "Kettlebell_Thruster/0.jpg",
+   "Kettlebell_Thruster/1.jpg"
+  ]
+ },
+ {
+  "id": "supino-landmine",
+  "nome": "Supino landmine",
+  "nome_en": "Landmine Chest Press",
+  "grupo_muscular": "Peito",
+  "equipamento": "Barra",
+  "tipo": "carga",
+  "musculos": "Peitoral, tríceps, ombro anterior",
+  "como_fazer": [
+   "Encaixe uma ponta da barra no suporte landmine ou num canto firme",
+   "Segure a ponta livre com as duas mãos na altura do peito, pés firmes",
+   "Empurre a barra para a frente e para cima até estender os braços",
+   "Volte devagar até as mãos chegarem perto do peito"
+  ],
+  "dica": "Trajeto em arco, amigável para o ombro: aperte o peito no topo.",
+  "erro_comum": "Arquear a lombar para empurrar com o corpo todo.",
+  "imagens": [
+   "Landmine_Linear_Jammer/0.jpg",
+   "Landmine_Linear_Jammer/1.jpg"
+  ]
+ },
+ {
+  "id": "voador-unilateral",
+  "nome": "Voador unilateral (pec deck)",
+  "nome_en": "Single-Arm Pec Deck Fly",
+  "grupo_muscular": "Peito",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Peitoral, ombro anterior",
+  "como_fazer": [
+   "Sente no voador com as costas apoiadas e ajuste o banco na altura do peito",
+   "Segure só um braço da máquina, o outro descansa na coxa",
+   "Feche o braço até a mão cruzar a linha do peito, sem girar o tronco",
+   "Volte devagar até sentir o peito alongar e repita; depois troque o lado"
+  ],
+  "dica": "Um lado de cada vez corrige diferença entre os peitorais.",
+  "erro_comum": "Girar o tronco para ajudar a fechar.",
+  "imagens": [
+   "Butterfly/0.jpg",
+   "Butterfly/1.jpg"
+  ]
+ },
+ {
+  "id": "puxada-articulada-hammer",
+  "nome": "Puxada articulada (tipo Hammer)",
+  "nome_en": "Plate-Loaded Lat Pulldown",
+  "grupo_muscular": "Costas",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Dorsal, bíceps, redondo maior",
+  "como_fazer": [
+   "Ajuste o apoio das coxas e sente com o peito encostado ou firme",
+   "Pegue as alças com pegada neutra ou pronada, braços estendidos",
+   "Puxe os cotovelos para baixo e para trás até as alças chegarem ao peito",
+   "Suba devagar até alongar o dorsal, sem soltar os pesos"
+  ],
+  "dica": "Anilhas dos dois lados: dá para puxar um braço de cada vez.",
+  "erro_comum": "Balançar o tronco para trás para puxar mais peso.",
+  "imagens": [
+   "Leverage_High_Row/0.jpg",
+   "Leverage_High_Row/1.jpg"
+  ]
+ },
+ {
+  "id": "remada-pendlay",
+  "nome": "Remada Pendlay",
+  "nome_en": "Pendlay Row",
+  "grupo_muscular": "Costas",
+  "equipamento": "Barra",
+  "tipo": "carga",
+  "musculos": "Dorsal, trapézio, romboides, lombar",
+  "como_fazer": [
+   "Barra no chão, pés na largura do quadril e pegada um pouco mais larga que os ombros",
+   "Incline o tronco quase paralelo ao chão, costas retas e abdômen firme",
+   "Puxe a barra explosivo até tocar a parte baixa do peito",
+   "Desça e apoie a barra no chão a cada repetição, sem quicar"
+  ],
+  "dica": "Cada repetição sai do zero, do chão: força bruta para as costas.",
+  "erro_comum": "Levantar o tronco junto e virar meio terra.",
+  "imagens": [
+   "Bent_Over_Barbell_Row/0.jpg",
+   "Bent_Over_Barbell_Row/1.jpg"
+  ]
+ },
+ {
+  "id": "extensao-lombar-maquina",
+  "nome": "Extensão lombar na máquina",
+  "nome_en": "Machine Back Extension",
+  "grupo_muscular": "Costas",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Lombar, glúteos, posteriores",
+  "como_fazer": [
+   "Ajuste o encosto nas costas e trave os pés e as coxas nos apoios",
+   "Cruze os braços no peito ou segure as alças",
+   "Empurre o encosto para trás estendendo o quadril até alinhar o tronco",
+   "Volte devagar até sentir a lombar alongar, sem bater os pesos"
+  ],
+  "dica": "Amplitude curta e controlada: lombar gosta de constância, não de impulso.",
+  "erro_comum": "Estender além da linha do corpo e forçar a lombar.",
+  "imagens": [
+   "Hyperextensions_Back_Extensions/0.jpg",
+   "Hyperextensions_Back_Extensions/1.jpg"
+  ]
+ },
+ {
+  "id": "elevacao-lateral-egipcia",
+  "nome": "Elevação lateral egípcia",
+  "nome_en": "Egyptian Cable Lateral Raise",
+  "grupo_muscular": "Ombros",
+  "equipamento": "Polia",
+  "tipo": "carga",
+  "musculos": "Deltoide lateral",
+  "como_fazer": [
+   "Fique de lado para a polia baixa e segure o apoio com a mão livre, inclinando o corpo para longe",
+   "Com a outra mão, pegue a alça passando por trás do corpo",
+   "Eleve o braço para o lado até a altura do ombro, cotovelo levemente dobrado",
+   "Desça devagar sem deixar o peso bater e repita; depois troque o lado"
+  ],
+  "dica": "A inclinação mantém tensão no deltoide lateral desde o início.",
+  "erro_comum": "Encolher o trapézio e subir com impulso do tronco.",
+  "imagens": [
+   "Standing_Low-Pulley_Deltoid_Raise/0.jpg",
+   "Standing_Low-Pulley_Deltoid_Raise/1.jpg"
+  ]
+ },
+ {
+  "id": "elevacao-frontal-barra",
+  "nome": "Elevação frontal com barra reta",
+  "nome_en": "Barbell Front Raise",
+  "grupo_muscular": "Ombros",
+  "equipamento": "Barra",
+  "tipo": "carga",
+  "musculos": "Deltoide anterior, peitoral superior",
+  "como_fazer": [
+   "Em pé, segure a barra reta com pegada pronada na largura dos ombros",
+   "Braços estendidos à frente das coxas, abdômen firme",
+   "Eleve a barra até a altura dos ombros, sem dobrar os cotovelos",
+   "Desça devagar até as coxas, sem balançar o corpo"
+  ],
+  "dica": "Barra reta trava as duas mãos juntas: carga menor que nos halteres.",
+  "erro_comum": "Balançar o quadril para jogar a barra para cima.",
+  "imagens": [
+   "Standing_Front_Barbell_Raise_Over_Head/0.jpg",
+   "Standing_Front_Barbell_Raise_Over_Head/1.jpg"
+  ]
+ },
+ {
+  "id": "voador-inverso-unilateral",
+  "nome": "Voador inverso unilateral",
+  "nome_en": "Single-Arm Reverse Pec Deck Fly",
+  "grupo_muscular": "Ombros",
+  "equipamento": "Máquina",
+  "tipo": "carga",
+  "musculos": "Deltoide posterior, trapézio médio, romboides",
+  "como_fazer": [
+   "Sente de frente para o encosto do voador, peito apoiado",
+   "Segure só um braço da máquina na altura do ombro",
+   "Abra o braço para trás até alinhar com o ombro, sem girar o tronco",
+   "Volte devagar e repita; depois troque o lado"
+  ],
+  "dica": "Um lado de cada vez para o posterior não roubar do outro.",
+  "erro_comum": "Girar o tronco e transformar em remada.",
+  "imagens": [
+   "Reverse_Machine_Flyes/0.jpg",
+   "Reverse_Machine_Flyes/1.jpg"
+  ]
+ },
+ {
+  "id": "rosca-concentrada-polia",
+  "nome": "Rosca concentrada na polia",
+  "nome_en": "Cable Concentration Curl",
+  "grupo_muscular": "Bíceps",
+  "equipamento": "Polia",
+  "tipo": "carga",
+  "musculos": "Bíceps, braquial",
+  "como_fazer": [
+   "Polia baixa com alça; sente ou fique em pé com o cotovelo apoiado na coxa",
+   "Braço estendido para baixo, palma para cima",
+   "Flexione o cotovelo levando a mão em direção ao ombro, sem mover o braço",
+   "Desça devagar até estender quase tudo e repita; depois troque o lado"
+  ],
+  "dica": "A polia mantém tensão até embaixo, onde o halter afrouxa.",
+  "erro_comum": "Mover o ombro para ajudar a subir.",
+  "imagens": [
+   "Standing_One-Arm_Cable_Curl/0.jpg",
+   "Standing_One-Arm_Cable_Curl/1.jpg"
+  ]
+ },
+ {
+  "id": "triceps-pulley-unilateral-supinado",
+  "nome": "Tríceps pulley unilateral supinado",
+  "nome_en": "Single-Arm Reverse-Grip Triceps Pushdown",
+  "grupo_muscular": "Tríceps",
+  "equipamento": "Polia",
+  "tipo": "carga",
+  "musculos": "Tríceps, com ênfase na cabeça medial",
+  "como_fazer": [
+   "Polia alta com alça; pegue com a palma virada para cima",
+   "Cotovelo colado ao corpo, tronco firme e levemente inclinado",
+   "Estenda o braço para baixo até travar de leve o cotovelo",
+   "Volte devagar até o antebraço passar da horizontal e repita; depois troque o lado"
+  ],
+  "dica": "Pegada supinada muda o ângulo e pega o tríceps de outro jeito.",
+  "erro_comum": "Abrir o cotovelo para o lado ao estender.",
+  "imagens": [
+   "Reverse_Grip_Triceps_Pushdown/0.jpg",
+   "Reverse_Grip_Triceps_Pushdown/1.jpg"
+  ]
+ },
+ {
+  "id": "triceps-corda-unilateral",
+  "nome": "Tríceps corda unilateral",
+  "nome_en": "Single-Arm Rope Triceps Pushdown",
+  "grupo_muscular": "Tríceps",
+  "equipamento": "Polia",
+  "tipo": "carga",
+  "musculos": "Tríceps, com ênfase na cabeça lateral",
+  "como_fazer": [
+   "Polia alta com corda; segure uma ponta com uma mão só",
+   "Cotovelo colado ao corpo, punho neutro",
+   "Estenda o braço para baixo e afaste a mão do corpo no fim",
+   "Volte devagar sem deixar o peso bater e repita; depois troque o lado"
+  ],
+  "dica": "A corda deixa o punho livre: termine abrindo para fora.",
+  "erro_comum": "Deixar o cotovelo subir e virar empurrada de ombro.",
+  "imagens": [
+   "Triceps_Pushdown_-_Rope_Attachment/0.jpg",
+   "Triceps_Pushdown_-_Rope_Attachment/1.jpg"
+  ]
+ }
+]

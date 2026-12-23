@@ -1,11 +1,12 @@
 import foods from '@/data/alimentos.json';
 import baseExercises from '@/data/exercicios.json';
 import extraExercises from '@/data/exercicios-extra.json';
-// Biblioteca completa: os 175 curados primeiro, depois os do Free Exercise DB (domínio público), traduzidos.
+import academiaExercises from '@/data/exercicios-academia.json';
+// Biblioteca completa: 175 curados + exercícios de academia brasileira + Free Exercise DB traduzido.
 // O casamento de nomes do Hevy usa só os curados, para não mudar o que já foi importado.
-export type Exercise = typeof baseExercises[number] & { nome_en?: string };
-const exercises: Exercise[] = [...baseExercises, ...(extraExercises as Exercise[])];
-export { foods, exercises, baseExercises };
+export type Exercise = Omit<typeof baseExercises[number], 'nome_en'> & { nome_en?: string };
+const exercises: Exercise[] = [...baseExercises, ...(academiaExercises as Exercise[]), ...(extraExercises as Exercise[])];
+export { foods, exercises, baseExercises, academiaExercises };
 export type FoodItem = typeof foods[number];
 export type SetEntry = { kg:number; reps:number; done:boolean; type:''|'W'|'D'|'F'; rpe:number; note?:string };
 export type WorkoutExercise = { id:string; sets:SetEntry[]; rest:number; min:number; max:number; note:string; title?:string; superset?:boolean };
@@ -56,10 +57,10 @@ export function matchLibraryExercise(name:string):string|null{
  for(const e of baseExercises){const t=new Set(nameTokens(e.nome));if(t.size<2||![...t].every(x=>q.has(x)))continue;if(!best.length||t.size>best[0]!.n)best=[{id:e.id,n:t.size}];else if(t.size===best[0]!.n)best.push({id:e.id,n:t.size});}
  return best.length===1?best[0]!.id:null;
 }
-// Só para importações novas e para comparar exercícios: nome exato (PT ou EN) dos 741 extras.
+// Só para importações novas e para comparar exercícios: nome exato (PT ou EN) dos exercícios de academia e extras.
 // matchLibraryExercise fica só com os 175 curados, porque o reparo automático usa ele e não pode trocar ids já gravados.
 const extraByName=new Map<string,string>();
-for(const e of extraExercises as Exercise[])for(const n of [e.nome,e.nome_en]){if(!n)continue;const k=normalize(n);if(!k)continue;const had=extraByName.get(k);extraByName.set(k,had===undefined||had===e.id?e.id:'');}
+for(const e of [...academiaExercises, ...extraExercises] as Exercise[])for(const n of [e.nome,e.nome_en]){if(!n)continue;const k=normalize(n);if(!k)continue;const had=extraByName.get(k);extraByName.set(k,had===undefined||had===e.id?e.id:'');}
 /** Casa com os 175 curados e, se não achar, com o nome exato de um exercício extra; null se não houver certeza. */
 export function matchImportExercise(name:string):string|null{return matchLibraryExercise(name)??(extraByName.get(normalize(name))||null);}
 export function parseHevy(text:string):Workout[] {

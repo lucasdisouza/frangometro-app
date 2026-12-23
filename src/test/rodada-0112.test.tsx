@@ -29,9 +29,9 @@ describe("banco de exercícios completo", () => {
     expect(find("halter remada unilateral")).toContain("Remada unilateral com halter");
     expect(find("skull crusher").length).toBeGreaterThan(0);
     expect(find("zercher")).toContain("Agachamento Zercher");
-    expect(find("voador")).toContain("Voador (peck deck)");
-    expect(find("pec deck")).toContain("Voador (peck deck)");
-    expect(find("crucifixo na máquina")).toContain("Voador (peck deck)");
+    expect(find("voador")).toContain("Voador (pec deck)");
+    expect(find("pec deck")).toContain("Voador (pec deck)");
+    expect(find("crucifixo na máquina")).toContain("Voador (pec deck)");
     expect(find("chest press")).toContain("Supino na máquina");
   });
   it("o casamento de nomes do Hevy continua usando só os 175 curados", () => {

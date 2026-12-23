@@ -86,10 +86,10 @@ describe('resumo da semana', () => {
 
 describe('novidades do Rael', () => {
   it('lista todas as funcionalidades novas, cada uma com onde achar', () => {
-    expect(novidades.length).toBe(25);
-    expect(novidadesNovas('2026-12-02.2').map(n => n.id)).toEqual(['carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar']);
-    expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar']);
-    expect(novidadesNovas('').length).toBe(25);
+    expect(novidades.length).toBe(27);
+    expect(novidadesNovas('2026-12-02.2').map(n => n.id)).toEqual(['carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo']);
+    expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo']);
+    expect(novidadesNovas('').length).toBe(27);
     expect(novidadesNovas(NOVIDADES_VERSAO)).toEqual([]);
     for (const n of novidades) { expect(n.titulo).toBeTruthy(); expect(n.texto.length).toBeLessThan(140); expect(n.onde).toBeTruthy(); }
   });

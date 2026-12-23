@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exerciseImageUrl } from '@/components/frangometro/exercise-library';
 import exercicios from '@/data/exercicios.json';
 import exerciciosExtra from '@/data/exercicios-extra.json';
+import exerciciosAcademia from '@/data/exercicios-academia.json';
 
 describe('exerciseImageUrl', () => {
   it('forma achatada vira Pasta/0.jpg na fonte', () => {
@@ -26,7 +27,7 @@ describe('exerciseImageUrl', () => {
     expect(exerciseImageUrl(undefined)).toBeNull();
   });
   it('nenhuma imagem do catálogo aponta pra /exercises/ local', () => {
-    const all = [...exercicios, ...exerciciosExtra] as { imagens?: string[] }[];
+    const all = [...exercicios, ...exerciciosAcademia, ...exerciciosExtra] as { imagens?: string[] }[];
     let total = 0;
     for (const e of all) for (const im of e.imagens ?? []) {
       total++;
@@ -34,6 +35,6 @@ describe('exerciseImageUrl', () => {
       expect(url, im).toBeTruthy();
       expect(url!.startsWith('/exercises/'), im).toBe(false);
     }
-    expect(total).toBeGreaterThan(1700);
+    expect(total).toBeGreaterThan(1900);
   });
 });

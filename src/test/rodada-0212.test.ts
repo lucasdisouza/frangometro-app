@@ -25,9 +25,9 @@ describe('treinos prontos', () => {
 });
 
 describe('imagens dos exercícios', () => {
-  it('30 dos que estavam sem foto ganharam imagem do banco livre, sem mudar ids', () => {
+  it('curados com imagem do banco livre, sem mudar ids', () => {
     const comPasta = baseExercises.filter(e => e.imagens.some(i => i.includes('/')));
-    expect(comPasta.length).toBe(30);
+    expect(comPasta.length).toBe(57);
     expect(comPasta.every(e => e.imagens.length === 2)).toBe(true);
     expect(baseExercises.length).toBe(175);
   });
