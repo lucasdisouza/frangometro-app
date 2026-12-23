@@ -10,7 +10,7 @@ import { useJournal } from './journal-state';
 import { activitiesOn, activityDays, exerciseLine } from './day-activity';
 
 /** Texto de cada estado: o mesmo na legenda, no resumo e na leitura de tela. */
-export const CALENDAR_WORDS = { trained: 'Treinou', planned: 'Planejado', missed: 'Não fez', rest: 'Folga', none: '' } as const;
+export const CALENDAR_WORDS = { trained: 'Treinou', planned: 'Planejado', missed: 'Não fez', rest: 'Descanso', none: '' } as const;
 const short = (name: string) => name.length > 8 ? `${name.slice(0, 7)}…` : name;
 
 /** Desenho de cada estado (igual na legenda e nas casas do mês). */
@@ -67,7 +67,7 @@ export function TrainingCalendar() {
         const act = acts[date];
         // Treino feito > treino planejado do dia > atividade avulsa (ponto já marca a atividade).
         const name = d.done.length ? d.done.map(w => w.name).join(' + ') : (d.status === 'planned' || d.status === 'missed') ? d.routine?.name ?? '' : act?.[0]?.name ?? d.routine?.name ?? '';
-        const label = d.status === 'rest' && !act ? 'folga' : name;
+        const label = d.status === 'rest' && !act ? 'descanso' : name;
         const spoken = [CALENDAR_WORDS[d.status], name, act ? 'atividade' : ''].filter(Boolean).join(' · ');
         return <button type="button" key={date} className="tcal-day" data-status={d.status} data-today={date === c.today} data-act={!!act}
           aria-label={`${dayLabel(date, { weekday: 'long', day: 'numeric', month: 'long' }, c.today)}${spoken ? ` · ${spoken}` : ''}`} onClick={() => setSelected(date)}>
@@ -87,7 +87,7 @@ export function TrainingCalendar() {
         <h3>Treino deste dia</h3>
         <div className="tcal-choices" role="group" aria-label="Treino deste dia">
           {c.routines.map(r => <Button key={r.id} variant="tool" size="touch" aria-pressed={active === r.id} onClick={() => choose(r.id)}>{r.name}</Button>)}
-          <Button variant="tool" size="touch" aria-pressed={active === 'rest'} onClick={() => choose('rest')}>Folga</Button>
+          <Button variant="tool" size="touch" aria-pressed={active === 'rest'} onClick={() => choose('rest')}>Descanso</Button>
         </div>
         {custom && <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => choose(null)}>Voltar ao normal da semana</Button>}
       </div>}

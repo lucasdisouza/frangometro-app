@@ -55,7 +55,7 @@ export function challengePace(input: {
   const falta = `${remainingWorkouts} ${remainingWorkouts === 1 ? 'treino' : 'treinos'} em ${daysLeft} ${daysLeft === 1 ? 'dia' : 'dias'}`;
   if (workouts > expectedByNow) return { ...base, status: 'adiantado',
     headline: `${comeback}Adiantado: faltam ${falta}.`,
-    nextAction: checkedToday ? 'Hoje já contou. Não precisa compensar nada.' : 'Um check-in hoje mantém a folga.' };
+    nextAction: checkedToday ? 'Hoje já contou. Não precisa compensar nada.' : 'Um check-in hoje mantém o descanso.' };
   if (workouts >= expectedByNow - 1) return { ...base, status: 'no-ritmo',
     headline: `${comeback}No ritmo: faltam ${falta}.`,
     nextAction: checkedToday ? 'Hoje já contou. Amanhã a gente conversa.' : 'Check-in de hoje e você segue no plano.' };

@@ -6,6 +6,7 @@ import { Sheet } from './electric-parts';
 import { HevyImport } from './hevy-import';
 import { OnboardingTraining } from './onboarding-training';
 import type { Routine } from './complete-data';
+import { isReservedRoutineName, RESERVED_ROUTINE_NAME_ERROR } from './onboarding-schedule-rules';
 
 /** Tela "Suas rotinas": criar quantas quiser, editar, remover e importar do Hevy. */
 export function OnboardingRoutines() {
@@ -16,6 +17,7 @@ export function OnboardingRoutines() {
   const save = () => {
     if (!draft) return;
     if (!draft.name.trim() || !draft.exercises.length) { setError('Dê um nome e adicione pelo menos um exercício.'); return; }
+    if (isReservedRoutineName(draft.name)) { setError(RESERVED_ROUTINE_NAME_ERROR); return; }
     const exists = c.routines.some(r => r.id === draft.id);
     c.setRoutines(exists ? c.routines.map(r => r.id === draft.id ? draft : r) : [...c.routines, { ...draft, name: draft.name.trim() }]);
     setDraft(null); setError('');

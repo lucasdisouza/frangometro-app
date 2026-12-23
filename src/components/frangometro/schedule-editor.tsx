@@ -3,7 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useComplete } from './complete-state';
 import { useFrango } from './state';
-import { REST, scheduleDirty, sequencePlan, weekFromPlan, weekdayNames, weeklyPlan } from './onboarding-schedule-rules';
+import { REST, REST_NAME, scheduleDirty, sequencePlan, weekFromPlan, weekdayNames, weeklyPlan } from './onboarding-schedule-rules';
 
 type Mode = 'semana' | 'sequencia';
 /** Montar a semana: um caminho só (Treino e primeiros passos). Duas abas: dias da semana ou sequência que se repete. */
@@ -18,7 +18,7 @@ export function ScheduleEditor({ secondary = false, commitRef }: { secondary?: b
   const [error, setError] = useState(''); const [saved, setSaved] = useState(false);
   if (!c.routines.length) return <p className="ob-sub">Crie ao menos uma rotina primeiro (Treino &gt; Rotinas). Depois volte aqui para dizer em que dias treina.</p>;
   const touch = () => { setSaved(false); setError(''); };
-  const options = (withRest: boolean) => <>{withRest && <option value="">Folga</option>}{c.routines.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}{!withRest && <option value={REST}>Folga</option>}</>;
+  const options = (withRest: boolean) => <>{withRest && <option value="">{REST_NAME}</option>}{c.routines.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}{!withRest && <option value={REST}>{REST_NAME}</option>}</>;
   const commit = () => {
     const next = mode === 'semana' ? weeklyPlan(plan, c.today, week) : sequencePlan(plan, c.today, seq);
     if (!next) { setError(mode === 'semana' ? 'Escolha um treino em pelo menos um dia.' : 'Adicione pelo menos um dia de treino.'); return false; }
@@ -40,12 +40,12 @@ export function ScheduleEditor({ secondary = false, commitRef }: { secondary?: b
     <div className="ob-modes" role="tablist" aria-label="Como montar">{([['semana', 'Dias da semana'], ['sequencia', 'Sequência']] as [Mode, string][]).map(([m, l]) =>
       <button key={m} type="button" role="tab" aria-selected={mode === m} className="ob-mode" data-active={mode === m} onClick={() => { setMode(m); touch(); }}>{l}</button>)}</div>
     {mode === 'semana' && <>
-      <p className="e-muted sched-help">Escolha o treino de cada dia. Deixe em Folga os dias de descanso. Repete toda semana.</p>
+      <p className="e-muted sched-help">Escolha o treino de cada dia. Deixe em Descanso os dias sem treino. Repete toda semana.</p>
       <div className="ob-week">{weekdayNames.map((d, i) => <label key={d} className="ob-week-row"><span>{d}</span>
         <select aria-label={d} value={week[i] ?? ''} onChange={e => { setWeek(week.map((v, j) => j === i ? e.target.value : v)); touch(); }}>{options(true)}</select></label>)}</div>
     </>}
     {mode === 'sequencia' && <>
-      <p className="e-muted sched-help">Monte a ordem, como Push, Pull, Legs, Folga. Ela se repete sozinha e recomeça hoje.</p>
+      <p className="e-muted sched-help">Monte a ordem, como Push, Pull, Legs, Descanso. Ela se repete sozinha e recomeça hoje.</p>
       <ol className="sched-seq">{seq.map((id, i) => <li key={i}><span className="sched-n">Dia {i + 1}</span>
         <select aria-label={`Dia ${i + 1}`} value={id} onChange={e => { setSeq(seq.map((v, j) => j === i ? e.target.value : v)); touch(); }}>{options(false)}</select>
         <Button variant="tool" size="touch" aria-label={`Tirar o dia ${i + 1}`} onClick={() => { setSeq(seq.filter((_, j) => j !== i)); touch(); }}><Trash2 /></Button></li>)}</ol>

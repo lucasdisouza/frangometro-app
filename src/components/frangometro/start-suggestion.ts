@@ -10,7 +10,7 @@ export function suggestRoutine(routines: Routine[], history: Workout[], plan: Tr
   const last = [...history].filter(w => w.routineId).sort((a, b) => b.start - a.start)[0];
   const lastIndex = last ? routines.findIndex(r => r.id === last.routineId) : -1;
   const next = routines[(lastIndex + 1) % routines.length] ?? routines[0] ?? null;
-  const rest = planned === 'rest' ? 'Hoje é folga no seu plano, mas você pode treinar. ' : '';
+  const rest = planned === 'rest' ? 'Hoje é Descanso no seu plano, mas você pode treinar. ' : '';
   if (last && lastIndex >= 0 && next) return { routine: next, reason: `${rest}Seu último treino foi ${last.name}, então a próxima da sua lista é ${next.name}.` };
   return { routine: next, reason: `${rest}Ainda sem histórico: começa pela primeira rotina da sua lista.` };
 }

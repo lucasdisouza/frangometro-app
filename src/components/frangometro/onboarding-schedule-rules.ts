@@ -3,6 +3,35 @@ import { dateKey } from './training-plan';
 
 export const weekdayNames = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'] as const;
 export const REST = 'rest';
+/** Nome travado do dia de descanso: padrão para todo usuário, não é rotina e não se edita. */
+export const REST_NAME = 'Descanso';
+const norm = (name: string) => name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/** "Descanso" (e o nome antigo "Folga") é do dia de descanso: rotina não pode usar. */
+export const isReservedRoutineName = (name: string) => ['descanso', 'folga'].includes(norm(name));
+export const RESERVED_ROUTINE_NAME_ERROR = '“Descanso” é o nome travado do dia de descanso. Escolha outro nome para a rotina.';
+
+/**
+ * Migração do nome antigo: rotina chamada Folga/Descanso sem exercícios era o dia de
+ * descanso disfarçado — some da lista e o plano passa a apontar para REST.
+ * Com exercícios é treino de verdade: renomeia para não colidir com o nome travado.
+ * Idempotente: rodar de novo não muda nada.
+ */
+export function migrateRestRoutines<R extends { id: string; name: string; exercises?: unknown[] }>(
+  routines: R[], plans: TrainingPlan[],
+): { routines: R[]; plans: TrainingPlan[]; changed: boolean } {
+  const restIds = new Set(routines.filter(r => isReservedRoutineName(r.name) && !r.exercises?.length).map(r => r.id));
+  const nextRoutines = routines
+    .filter(r => !restIds.has(r.id))
+    .map(r => isReservedRoutineName(r.name) ? { ...r, name: `${r.name.trim()} (treino)` } : r);
+  const fixId = (id: string) => restIds.has(id) ? REST : id;
+  const nextPlans = plans.map(plan => ({
+    ...plan,
+    days: plan.days.map(fixId),
+    exceptions: Object.fromEntries(Object.entries(plan.exceptions).map(([d, id]) => [d, id ? fixId(id) : id])),
+  }));
+  const changed = JSON.stringify([nextRoutines, nextPlans]) !== JSON.stringify([routines, plans]);
+  return { routines: nextRoutines, plans: nextPlans, changed };
+}
 
 /** Segunda-feira na data ou antes dela (chave AAAA-MM-DD). */
 export function mondayOnOrBefore(date: string): string {

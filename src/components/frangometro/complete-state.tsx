@@ -5,6 +5,7 @@ import { useLocalState,storagePrefix } from './local-state';
 import { initialRoutines,demoHistory,exercises as libraryExercises,matchLibraryExercise,normalize as normalizeName,type Workout,type Routine,type WorkoutExercise } from './complete-data';
 import { repairExerciseRefs,repairCustomExercises,repairHevyRefs,repairLegacyRefs } from './data-repair';
 import { dateKey,plannedRoutine,type TrainingPlan } from './training-plan';
+import { migrateRestRoutines } from './onboarding-schedule-rules';
 import { uniqueWorkouts } from './workout-analysis';
 import { exerciseNames,previousExercise,alignedPrevious } from './exercise-match';
 import { closeSessionReason,rememberEnded,forgetDeleted,withoutDeleted } from './workout-session-rules';
@@ -42,6 +43,8 @@ export function useCompleteValues(){
  // Rotinas/treinos importados que apontam para o id antigo do exercício próprio voltam a mostrar o nome.
  // Liga exercícios do Hevy ao catálogo sempre que rotinas/treinos mudarem (sincronização, nuvem, importação), não só ao abrir o app.
  useEffect(()=>{const known=new Set([...libraryExercises.map(e=>e.id),...customExercises.map(e=>e.id)]);const match=(name:string,id?:string)=>(id&&exerciseLinks['id:'+id])||exerciseLinks[normalizeName(name)]||matchLibraryExercise(name);const fix=<T extends {exercises?:{id:string;note?:string;title?:string}[]}>(v:T[])=>repairLegacyRefs(repairHevyRefs(repairExerciseRefs(v,known),match),customExercises,match);const needs=[...routines,...history].some(x=>x.exercises?.some(e=>e.id.startsWith('legacy-')&&customExercises.some(c=>c.id===e.id&&matchLibraryExercise(c.nome)))); if(needs){try{const k=storagePrefix+'backup-vinculo-hevy-2026-11-28';if(localStorage.getItem(k)===null)localStorage.setItem(k,JSON.stringify({routines,history,customExercises}));}catch{/* sem espaço: segue sem backup extra, nada é apagado */}} setRoutines(v=>fix(v));setHistory(v=>fix(v));setSession(v=>v?fix([v])[0]??v:v);},[customExercises,exerciseLinks,routines,history,session,setRoutines,setHistory,setSession]);
+ // Dia de descanso tem nome travado (Descanso): rotina antiga chamada Folga/Descanso migra na carga.
+ useEffect(()=>{const m=migrateRestRoutines(routines,[plan,secondaryPlan]);if(!m.changed)return;setRoutines(m.routines);setPlan(m.plans[0]!);setSecondaryPlan(m.plans[1]!);},[routines,plan,secondaryPlan,setRoutines,setPlan,setSecondaryPlan]);
  const [progressUndo,setProgressUndo]=useLocalState<Record<string,Routine>>('progress-undo',{});
  const plannedFor=(date:string)=>plannedRoutine(plan,date);
  const todayRoutine=routines.find(r=>r.id===plannedFor(today));
