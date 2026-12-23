@@ -41,9 +41,9 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
 ], [
   { id: 'catalogo-completo', titulo: 'Biblioteca de exercícios completa', texto: 'Mais de 980 exercícios, todos com foto, passo a passo e dica. A busca entende voador, pec deck, pulley, serrote e hip thrust.', onde: 'Treino › Biblioteca' },
 ], [
-  { id: 'amigos', titulo: 'Amigos no Frangômetro', texto: 'Ativa em Perfil › Amigos: feed só de amigos mútuos, sem algoritmo. Compartilha o treino feito, reage e bloqueia quem quiser. Peso e dieta nunca aparecem.', onde: 'Perfil › Amigos e feed' },
+  { id: 'amigos', titulo: 'Amigos no Frangômetro', texto: 'Cria seu @, amigo pede e você aceita: só então vocês veem o feed um do outro. Nada posta automático. Peso, dieta e carga nunca aparecem.', onde: 'Perfil › Amigos e feed' },
 ], [
-  { id: 'frangada', titulo: 'Frangada: competição com amigos', texto: 'Cria um grupo, convida por código e disputa desafio de constância pela sua meta pessoal. Descanso planejado conta, excesso não vira vantagem.', onde: 'Perfil › Amigos e feed' },
+  { id: 'frangada', titulo: 'Frangada: competição com amigos', texto: 'Cria grupo, convida por código, admin abre desafio de 7, 21 ou 30 dias e cada um entra com a própria meta semanal. Check-in 1x/dia, descanso conta, ranking pela % da meta.', onde: 'Perfil › Amigos e feed' },
 ]];
 const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12];
 export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));

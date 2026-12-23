@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Ban, Check, Flag, Search, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { InfoText } from './info-text';
 import { useCloud } from './cloud-provider';
 import { useComplete } from './complete-state';
 import { shareableWorkoutPost, sensitiveWarnings } from './social-rules';
@@ -55,16 +54,33 @@ export function SocialPanel() {
   };
 
   if (!cloud.session) return <div className="ph-screen">
-    <InfoText>Amigos é para todo mundo, mas precisa de conta: é assim que seus amigos te acham e só eles veem seu feed. Sem conta, o resto do app continua igual.</InfoText>
+    <div className="social-explain">
+      <strong>Amigos, feed e competição — só pra quem você aceitar</strong>
+      <ol>
+        <li>Você entra na conta e cria seu @.</li>
+        <li>Amigo pede, você aceita. Sem aceite, ninguém vê nada seu.</li>
+        <li>Vocês veem o feed um do outro e podem entrar na Frangada: grupos com desafios de constância.</li>
+      </ol>
+      <p>Precisa de conta pra isso. Sem conta, treino e dieta continuam iguais. Peso, dieta, carga e localização nunca aparecem pros amigos.</p>
+    </div>
     <Button asChild variant="app" size="touch" className="e-wide"><Link to="/auth">Entrar ou criar conta</Link></Button>
   </div>;
 
   if (!state) return <div className="ph-screen">{error
     ? <><p role="alert" className="e-auth-error">{error}</p><Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => void load()}>Tentar de novo</Button></>
-    : <InfoText>Abrindo a granja…</InfoText>}</div>;
+    : <p className="e-muted">Abrindo a granja…</p>}</div>;
 
   if (!state.profile) return <div className="ph-screen">
-    <InfoText>Feed só de amigos, sem algoritmo e sem plateia. Peso, dieta e localização nunca aparecem. Você liga quando quiser e pode pausar ou apagar quando quiser.</InfoText>
+    <div className="social-explain">
+      <strong>Como funciona</strong>
+      <ol>
+        <li><b>Cria seu @</b> aqui embaixo. É assim que amigo te acha.</li>
+        <li><b>Amizade é mútua:</b> um pede, o outro aceita. Só então vocês veem o feed um do outro.</li>
+        <li><b>Você posta quando quiser</b> — nada sai automático. Dá pra usar o treino de hoje com um toque.</li>
+        <li><b>Na Frangada</b> (logo abaixo do feed) você cria grupo, convida por código e disputa desafio de constância.</li>
+      </ol>
+      <p>Sem algoritmo, sem plateia e sem feed público. Peso, dieta, carga e localização nunca aparecem. Pode pausar ou apagar o social quando quiser, sem tocar em treino e dieta.</p>
+    </div>
     <label className="e-field">Seu @<input value={username} placeholder="ex.: frango.forte" autoCapitalize="none" onChange={e => setUsername(e.target.value)} /></label>
     <label className="e-field">Nome que aparece<input value={displayName} placeholder="Seu nome" onChange={e => setDisplayName(e.target.value)} /></label>
     <label className="e-field">Bio curta · opcional<input value={bio} maxLength={120} placeholder="Treinando sem pressa" onChange={e => setBio(e.target.value)} /></label>
@@ -105,9 +121,10 @@ export function SocialPanel() {
 
     <section aria-label="Compartilhar">
       <span className="e-label">COMPARTILHAR COM AMIGOS</span>
+      <p className="e-muted">Só seus amigos aceitos veem. Nada é postado automático: você escreve ou usa o treino de hoje e toca em postar.</p>
       <label className="e-field">Post<textarea value={postText} maxLength={280} placeholder="Treino feito, sofá derrotado." onChange={e => setPostText(e.target.value)} /></label>
       {workoutText && postText !== workoutText && <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => setPostText(workoutText)}>Usar meu treino de hoje: “{workoutText}”</Button>}
-      {warnings.length > 0 && <InfoText>Isso parece conter {warnings.join(', ')}. Seus amigos vão ver. Postar mesmo assim?</InfoText>}
+      {warnings.length > 0 && <p className="social-warn" role="alert">Isso parece conter {warnings.join(', ')}. Seus amigos vão ver. Se postar de novo, vai assim mesmo.</p>}
       <Button variant="app" size="touch" className="e-wide" disabled={busy || !postText.trim() || me.paused}
         onClick={() => void run(() => createSocialPost({ data: { kind: postText === workoutText ? 'treino' : 'texto', text: postText, confirmSensitive: warnings.length > 0 } }), () => setPostText(''))}>
         Postar só para amigos
@@ -116,9 +133,9 @@ export function SocialPanel() {
 
     <section aria-label="Feed de amigos">
       <span className="e-label">FEED DE AMIGOS</span>
-      {state.feed.length === 0 && <InfoText>{state.friends.length === 0
-        ? 'Ainda sem amigos por aqui. Busque o @ de alguém abaixo e mande o pedido: quando aceitar, o feed de vocês aparece aqui.'
-        : 'Nenhum post ainda. O primeiro pode ser o seu: o sofá já está nervoso.'}</InfoText>}
+      {state.feed.length === 0 && <div className="social-explain"><p>{state.friends.length === 0
+        ? 'Ainda sem amigos por aqui. Vai em “Buscar pelo @ exato” aqui embaixo, acha o @ da pessoa e manda o pedido. Quando ela aceitar, os posts dela aparecem aqui e os seus aparecem pra ela.'
+        : 'Nenhum post ainda. O primeiro pode ser o seu, ali em cima: o sofá já está nervoso.'}</p></div>}
       {state.feed.map(post => <article className="social-post" key={post.id}>
         <header><strong>{post.author.displayName}</strong><span>@{post.author.username} · {new Date(post.createdAt).toLocaleDateString('pt-BR')}</span></header>
         <p>{post.text}</p>
@@ -161,7 +178,7 @@ export function SocialPanel() {
         onClick={() => void run(async () => { const r = await searchSocialUser({ data: { username: search } }); setFound(r.person as Person | null); setSearched(true); })}>
         <Search />Buscar
       </Button>
-      {searched && !found && <InfoText>Não achei esse @. A pessoa precisa ter ativado o social e ligado “podem me achar pelo @”.</InfoText>}
+      {searched && !found && <p className="social-warn" role="alert">Não achei esse @. Confere a escrita: a busca é pelo @ exato, e a pessoa precisa ter ativado o social e ligado “podem me achar pelo @”.</p>}
       {found && personRow(found, <Button variant="app" size="touch" disabled={busy} onClick={() => friendAction(found.userId, 'pedir')}><UserPlus />Pedir amizade</Button>)}
     </section>
 

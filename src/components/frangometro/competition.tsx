@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Ban, Check, Copy, Flag, LogOut, Plus, Trophy, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { InfoText } from './info-text';
 import { CHALLENGE_DURATIONS, CHALLENGE_MODE_LABELS, type ChallengeMode } from '@/lib/competition-rules';
 import {
   checkinChallenge, createChallenge, createGroupInvite, createSocialGroup,
@@ -63,12 +62,21 @@ export function CompetitionPanel({ meId, today, trainedToday }: {
     {error
       ? <><p role="alert" className="e-auth-error">{error}</p>
         <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => void load()}>Tentar de novo</Button></>
-      : <InfoText>Abrindo a Frangada…</InfoText>}
+      : <p className="e-muted">Abrindo a Frangada…</p>}
   </section>;
 
   return <section aria-label="Grupos e desafios" className="competition-panel">
     <span className="e-label">FRANGADA · GRUPOS E DESAFIOS</span>
-    <InfoText>Competição de constância: o ranking é a % da meta de cada um, então quem treina 2x compete de igual com quem treina 6x. Descanso planejado conta ponto. Peso e carga nunca aparecem.</InfoText>
+    <div className="social-explain">
+      <strong>Frangada é competição de constância, não de carga</strong>
+      <ol>
+        <li><b>Cria um grupo</b> aqui embaixo ou entra com o código que te mandaram.</li>
+        <li><b>Convida a galera:</b> admin gera o código e manda no WhatsApp ou Instagram.</li>
+        <li><b>Admin cria o desafio</b> (7, 21 ou 30 dias) e cada um entra escolhendo sua meta: quantos treinos por semana.</li>
+        <li><b>Check-in 1x por dia:</b> treinou ou descansou de propósito, marca aqui.</li>
+      </ol>
+      <p>O ranking é a <b>% da meta de cada um</b>: quem tem meta 2x e faz 2 empata com quem tem meta 6x e faz 6. Descanso planejado conta ponto, treinar além da meta não vira vantagem. Peso e carga nunca aparecem.</p>
+    </div>
     {error && <p role="alert" className="e-auth-error">{error}</p>}
 
     {groups.map(g => <article className="social-post competition-group" key={g.id}>
@@ -89,12 +97,13 @@ export function CompetitionPanel({ meId, today, trainedToday }: {
               onClick={() => { if (window.confirm(`Sair do grupo ${g.name}?`)) void run(() => leaveSocialGroup({ data: { groupId: g.id } })); }}>
               <LogOut />Sair</Button>}
       </div>
-      {generated[g.id] && <InfoText>
-        Código de convite (vale 7 dias, até 20 pessoas): <strong>{generated[g.id]}</strong>{' '}
-        <Button variant="tool" size="touch" aria-label="Copiar código de convite"
-          onClick={() => void navigator.clipboard?.writeText(generated[g.id]!)}><Copy /></Button>
-        {' '}Manda no WhatsApp ou Instagram de quem você quer na Frangada.
-      </InfoText>}
+      {generated[g.id] && <div className="social-explain" role="status">
+        <p>Código de convite deste grupo (vale 7 dias, até 20 pessoas):</p>
+        <p className="social-code"><strong>{generated[g.id]}</strong>
+          <Button variant="tool" size="touch" aria-label="Copiar código de convite"
+            onClick={() => void navigator.clipboard?.writeText(generated[g.id]!)}><Copy />Copiar</Button></p>
+        <p>Manda esse código no WhatsApp ou Instagram. A pessoa entra aqui em “Entrar com código de convite”.</p>
+      </div>}
 
       {g.challenges.map(c => <ChallengeCard key={c.id} challenge={c} meId={meId}
         today={today} trainedToday={trainedToday} busy={busy} run={run}
@@ -102,9 +111,10 @@ export function CompetitionPanel({ meId, today, trainedToday }: {
 
       {g.myRole === 'admin'
         ? <NewChallenge groupId={g.id} today={today} busy={busy} run={run} />
-        : g.challenges.length === 0 && <InfoText>Nenhum desafio ainda. O admin do grupo cria o primeiro.</InfoText>}
+        : g.challenges.length === 0 && <p className="e-muted">Nenhum desafio ainda neste grupo. Quem é admin cria o primeiro; aí cada um entra com a própria meta semanal.</p>}
     </article>)}
 
+    <p className="e-muted">Começando do zero? Cria o grupo e gera o convite. Já te mandaram um código? Cola ele em “Entrar com código”.</p>
     <label className="e-field">Criar grupo<input value={groupName} maxLength={60}
       placeholder="ex.: Frangada da firma" onChange={e => setGroupName(e.target.value)} /></label>
     <Button variant="app" size="touch" className="e-wide" disabled={busy || !groupName.trim()}
@@ -138,6 +148,7 @@ function NewChallenge({ groupId, today, busy, run }: {
     </select></label>
     <label className="e-field">Começa em<input type="date" value={startsOn} min={today}
       onChange={e => setStartsOn(e.target.value)} /></label>
+    <div className="social-explain"><p><b>Constância:</b> ranking individual pela % da meta de cada um. <b>Cooperativo:</b> o grupo inteiro mira uma meta junto, ninguém fica por último. <b>Equipes:</b> time contra time pela média da % pessoal.</p></div>
     <label className="e-field">Duração<select value={duration} onChange={e => setDuration(Number(e.target.value))}>
       {CHALLENGE_DURATIONS.map(d => <option key={d} value={d}>{d} dias</option>)}
     </select></label>
@@ -174,7 +185,7 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
     </ol>}
 
     {c.standings.length === 0
-      ? <InfoText>Ninguém dentro ainda. Entra com a sua meta semanal: é ela que manda no ranking, não a carga.</InfoText>
+      ? <p className="e-muted">Ninguém dentro ainda. Entra escolhendo sua meta semanal aqui embaixo: é ela que manda no ranking, não a carga nem o peso.</p>
       : <ol className="competition-ranking" aria-label="Ranking do desafio">
           {c.standings.map((r, i) => <li key={r.userId} data-me={r.userId === meId || undefined}>
             <span>{i + 1}º {r.person.displayName}{r.teamName ? ` · ${r.teamName}` : ''}
@@ -184,6 +195,7 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
         </ol>}
 
     {c.status !== 'encerrado' && (!c.myParticipation || c.status === 'aguardando') && <div className="competition-form">
+      <p className="e-muted">Sua meta é quantos treinos por semana você promete. O ranking compara a % dessa meta: meta 2x cumprida vale igual a meta 6x cumprida. Depois que o desafio começa, a meta trava.</p>
       <label className="e-field">Minha meta (treinos por semana)
         <select value={goal} onChange={e => setGoal(Number(e.target.value))}>
           {[1, 2, 3, 4, 5, 6, 7].map(n => <option key={n} value={n}>{n}x por semana</option>)}
@@ -201,7 +213,7 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
 
     {c.myParticipation && c.status === 'rolando' && <div className="social-actions">
       {checkedToday
-        ? <span className="e-muted">Check-in de hoje feito. Um por dia, sem excesso.</span>
+        ? <span className="e-muted">Check-in de hoje feito. É um por dia: constância ganha, excesso não.</span>
         : <>
             <Button variant="app" size="touch" disabled={busy}
               onClick={() => void run(() => checkinChallenge({
