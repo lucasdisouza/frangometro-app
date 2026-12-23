@@ -74,27 +74,44 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
     else if (f.requested_by === me) outgoing.push(person);
     else incoming.push(person);
   }
-  let blocked = (blocks ?? []).map((b: Db) => byId.get(b.blocked_id)).filter(Boolean);
-  const missingBlocked = (blocks ?? []).map((b: Db) => b.blocked_id)
-    .filter((id: string) => !byId.has(id));
-  if (missingBlocked.length) {
+  // Gestão (amigos/pedidos/bloqueados) nunca some: quem pausou ou bloqueou
+  // sai do RLS, então @/nome/pausa vêm via service role só para quem já tem
+  // relação comigo. Sem perfil, linha com fallback para desfazer/recusar.
+  const relationIds = [...new Set([
+    ...alive.map((f: Db) => (f.user_a === me ? f.user_b : f.user_a)),
+    ...(blocks ?? []).map((b: Db) => b.blocked_id),
+  ])].filter(id => id !== me && !byId.has(id));
+  if (relationIds.length) {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { data: rows } = await (supabaseAdmin as Db).from('social_profiles')
-      .select('user_id, username, display_name').in('user_id', missingBlocked);
-    blocked = [...blocked, ...(rows ?? []).map((r: Db) => ({
+      .select('user_id, username, display_name, paused').in('user_id', relationIds);
+    for (const r of rows ?? []) byId.set(r.user_id, {
       userId: r.user_id, username: r.username, displayName: r.display_name,
-      bio: '', discoverable: false, paused: false,
-    }))];
+      bio: '', discoverable: false, paused: r.paused,
+    });
+    for (const id of relationIds) if (!byId.has(id)) byId.set(id, {
+      userId: id, username: '', displayName: 'Perfil apagado',
+      bio: '', discoverable: false, paused: true,
+    });
+  }
+  const blocked = (blocks ?? []).map((b: Db) => byId.get(b.blocked_id)).filter(Boolean);
+  friends.length = 0; incoming.length = 0; outgoing.length = 0;
+  for (const f of alive) {
+    const person = byId.get(f.user_a === me ? f.user_b : f.user_a);
+    if (!person) continue;
+    if (f.status === 'amigos') friends.push(person);
+    else if (f.requested_by === me) outgoing.push(person);
+    else incoming.push(person);
   }
   const reportedByMe = new Set((myReports ?? []).map((r: Db) => r.target_id));
-  const visible = (posts ?? []).filter((p: Db) => !reportedByMe.has(p.id));
+  const visible = profile.paused ? [] : (posts ?? []).filter((p: Db) => !reportedByMe.has(p.id));
   const { data: reactions } = visible.length
     ? await s.from('social_reactions').select('post_id, user_id, kind')
         .in('post_id', visible.map((p: Db) => p.id))
     : { data: [] };
   const photoPaths = visible.map((p: Db) => p.photo_path).filter(Boolean);
   const { data: signed } = photoPaths.length
-    ? await s.storage.from('social-media').createSignedUrls(photoPaths, 3600)
+    ? await s.storage.from('social-media').createSignedUrls(photoPaths, 600)
     : { data: [] };
   const photoUrlOf = new Map((signed ?? []).map((x: Db) => [x.path, x.signedUrl]));
   const feed = visible.map((p: Db) => ({
@@ -153,7 +170,8 @@ export const updateSocialProfile = createServerFn({ method: 'POST' }).middleware
 export const searchSocialUser = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ username: z.string().min(3).max(24) }).parse(d))
   .handler(async ({ data, context }) => {
-    const s = db(context); await requireProfile(s, context.userId);
+    const s = db(context); const prof = await requireProfile(s, context.userId);
+    if (prof.paused) throw new Error('Seu social está pausado. Despause para buscar.');
     const username = normalizeUsername(data.username);
     if (!validUsername(username)) return { person: null };
     // RLS: só devolve quem ligou a descoberta (ou amigo), nunca bloqueado/pausado.
@@ -255,7 +273,8 @@ export const reactSocial = createServerFn({ method: 'POST' }).middleware([requir
   .inputValidator((d: unknown) => z.object({ postId: z.string().uuid(), kind: z.enum(REACTION_KINDS) }).parse(d))
   .handler(async ({ data, context }) => {
     const me = context.userId; const s = db(context);
-    await requireProfile(s, me);
+    const prof = await requireProfile(s, me);
+    if (prof.paused) throw new Error('Seu social está pausado. Despause para reagir.');
     const { data: current } = await s.from('social_reactions').select('kind')
       .match({ post_id: data.postId, user_id: me }).maybeSingle();
     // RLS: insert só em post visível (meu ou de amigo sem bloqueio).
@@ -341,7 +360,8 @@ async function sha256Hex(value: string): Promise<string> {
 
 export const createInviteCode = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const s = db(context); await requireProfile(s, context.userId);
+    const s = db(context); const prof = await requireProfile(s, context.userId);
+    if (prof.paused) throw new Error('Seu social está pausado. Despause para convidar.');
     const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     const code = [...crypto.getRandomValues(new Uint8Array(9))]
       .map(b => alphabet[b % alphabet.length]).join('');
@@ -375,13 +395,22 @@ export const redeemInviteCode = createServerFn({ method: 'POST' }).middleware([r
     if ((profiles ?? []).length < 2 || profiles.some((p: Db) => p.paused)) {
       throw new Error('Os dois precisam estar com o social ativo.');
     }
-    const { error } = await admin.from('friendships').insert({
-      ...pair(me, invite.owner_id), requested_by: invite.owner_id, status: 'amigos',
-    });
+    const p = pair(me, invite.owner_id);
+    const { data: existing } = await admin.from('friendships')
+      .select('status').match(p).maybeSingle();
+    if (existing?.status === 'amigos') return { ok: true };
+    // Consumo atômico: concorrência não passa do max_uses.
+    const { data: consumed } = await admin.from('invite_codes')
+      .update({ uses: invite.uses + 1 }).eq('code_hash', invite.code_hash)
+      .eq('uses', invite.uses).lt('uses', invite.max_uses)
+      .is('revoked_at', null).gt('expires_at', new Date().toISOString())
+      .select('code_hash');
+    if (!consumed?.length) throw new Error('Convite inválido ou vencido.');
+    const { error } = existing
+      ? await admin.from('friendships').update({ status: 'amigos' }).match(p)
+      : await admin.from('friendships').insert({
+          ...p, requested_by: invite.owner_id, status: 'amigos',
+        });
     if (error && error.code !== '23505') throw new Error('Não consegui usar o convite.');
-    if (!error) {
-      await admin.from('invite_codes').update({ uses: invite.uses + 1 })
-        .eq('code_hash', invite.code_hash);
-    }
     return { ok: true };
   });

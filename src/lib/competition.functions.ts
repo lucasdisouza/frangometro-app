@@ -47,6 +47,9 @@ const newCode = () => {
 export const getCompetitionState = createServerFn({ method: 'GET' })
   .middleware([requireSupabaseAuth]).handler(async ({ context }) => {
     const me = context.userId; const s = db(context);
+    const { data: myProfile } = await s.from('social_profiles')
+      .select('user_id, paused').eq('user_id', me).maybeSingle();
+    if (!myProfile || myProfile.paused) return { groups: [] };
     const { data: myMemberships } = await s.from('social_group_members')
       .select('group_id, role').eq('user_id', me);
     if (!myMemberships?.length) return { groups: [] };
@@ -103,7 +106,7 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
     const photoUrlOf = new Map<string, string>();
     if (photoPaths.length) {
       const { data: signed } = await s.storage.from('social-media')
-        .createSignedUrls(photoPaths, 3600);
+        .createSignedUrls(photoPaths, 600);
       for (const item of signed ?? []) {
         if (item.signedUrl && item.path) photoUrlOf.set(item.path, item.signedUrl);
       }
@@ -226,25 +229,76 @@ export const redeemGroupInvite = createServerFn({ method: 'POST' })
     const { data: already } = await admin.from('social_group_members')
       .select('user_id').match({ group_id: invite.group_id, user_id: me }).maybeSingle();
     if (already) return { ok: true, alreadyMember: true };
+    const { data: group } = await admin.from('social_groups')
+      .select('owner_id').eq('id', invite.group_id).maybeSingle();
+    if (!group) throw new Error('Convite inválido ou vencido.');
+    const { data: profiles } = await admin.from('social_profiles')
+      .select('user_id, paused')
+      .in('user_id', [...new Set([invite.owner_id, group.owner_id])]);
+    if ((profiles ?? []).length < new Set([invite.owner_id, group.owner_id]).size
+        || profiles.some((x: Db) => x.paused)) {
+      throw new Error('Convite inválido ou vencido.');
+    }
     const { data: blocked } = await admin.from('blocks').select('blocker_id')
-      .or(`and(blocker_id.eq.${me},blocked_id.eq.${invite.owner_id}),and(blocker_id.eq.${invite.owner_id},blocked_id.eq.${me})`)
+      .or(`and(blocker_id.eq.${me},blocked_id.eq.${invite.owner_id}),and(blocker_id.eq.${invite.owner_id},blocked_id.eq.${me}),and(blocker_id.eq.${me},blocked_id.eq.${group.owner_id}),and(blocker_id.eq.${group.owner_id},blocked_id.eq.${me})`)
       .limit(1);
     if (blocked?.length) throw new Error('Convite inválido ou vencido.');
+    const { data: consumed } = await admin.from('social_group_invites')
+      .update({ uses: invite.uses + 1 }).eq('code_hash', invite.code_hash)
+      .eq('uses', invite.uses).lt('uses', invite.max_uses)
+      .is('revoked_at', null).gt('expires_at', new Date().toISOString())
+      .select('code_hash');
+    if (!consumed?.length) throw new Error('Convite inválido ou vencido.');
     const { error } = await admin.from('social_group_members')
       .insert({ group_id: invite.group_id, user_id: me, role: 'membro' });
     if (error) throw new Error('Não consegui entrar no grupo.');
-    await admin.from('social_group_invites').update({ uses: invite.uses + 1 })
-      .eq('code_hash', invite.code_hash);
     return { ok: true, alreadyMember: false };
   });
+
+
+async function wipeMyChallengeData(s: Db, me: string, challengeIds: string[]) {
+  if (!challengeIds.length) return;
+  const { data: mine } = await s.from('challenge_checkins')
+    .select('id, photo_path').eq('user_id', me).in('challenge_id', challengeIds);
+  const ids = (mine ?? []).map((k: Db) => k.id);
+  const { data: allCheckins } = await s.from('challenge_checkins')
+    .select('id').in('challenge_id', challengeIds);
+  const allIds = (allCheckins ?? []).map((k: Db) => k.id);
+  if (allIds.length) {
+    await s.from('challenge_checkin_comments').delete()
+      .eq('author_id', me).in('checkin_id', allIds);
+    await s.from('challenge_checkin_reactions').delete()
+      .eq('user_id', me).in('checkin_id', allIds);
+  }
+  if (ids.length) {
+    await s.from('challenge_checkin_comments').delete().in('checkin_id', ids);
+    await s.from('challenge_checkin_reactions').delete().in('checkin_id', ids);
+  }
+  await s.from('challenge_checkins').delete().eq('user_id', me)
+    .in('challenge_id', challengeIds);
+  await s.from('challenge_participants').delete().eq('user_id', me)
+    .in('challenge_id', challengeIds);
+  const photos = (mine ?? []).map((k: Db) => k.photo_path).filter(Boolean);
+  if (photos.length) await s.storage.from('social-media').remove(photos);
+}
 
 export const leaveSocialGroup = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ groupId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { data: rows } = await db(context).from('social_group_members')
-      .delete().match({ group_id: data.groupId, user_id: context.userId }).select('user_id');
-    if (!rows?.length) throw new Error('Quem criou o grupo não sai: apague o grupo ou passe o bastão.');
+    const s = db(context); const me = context.userId;
+    const { data: group } = await s.from('social_groups')
+      .select('owner_id').eq('id', data.groupId).maybeSingle();
+    if (!group) throw new Error('Grupo não encontrado.');
+    if (group.owner_id === me) {
+      throw new Error('Quem criou o grupo não sai: apague o grupo ou passe o bastão.');
+    }
+    const { data: challenges } = await s.from('challenges')
+      .select('id').eq('group_id', data.groupId);
+    await wipeMyChallengeData(s, me, (challenges ?? []).map((c: Db) => c.id));
+    const { data: rows } = await s.from('social_group_members')
+      .delete().match({ group_id: data.groupId, user_id: me }).select('user_id');
+    if (!rows?.length) throw new Error('Você não está nesse grupo.');
     return { ok: true };
   });
 
@@ -252,9 +306,22 @@ export const deleteSocialGroup = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ groupId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { data: rows } = await db(context).from('social_groups')
+    const s = db(context);
+    const { data: challenges } = await s.from('challenges')
+      .select('id').eq('group_id', data.groupId);
+    const ids = (challenges ?? []).map((c: Db) => c.id);
+    const { data: checkins } = ids.length
+      ? await s.from('challenge_checkins').select('photo_path')
+          .in('challenge_id', ids).not('photo_path', 'is', null)
+      : { data: [] };
+    const { data: rows } = await s.from('social_groups')
       .delete().eq('id', data.groupId).eq('owner_id', context.userId).select('id');
     if (!rows?.length) throw new Error('Só quem criou apaga o grupo.');
+    const photos = (checkins ?? []).map((k: Db) => k.photo_path).filter(Boolean);
+    if (photos.length) {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      await (supabaseAdmin as Db).storage.from('social-media').remove(photos);
+    }
     return { ok: true };
   });
 
@@ -316,8 +383,7 @@ export const leaveChallenge = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ challengeId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    await db(context).from('challenge_participants').delete()
-      .match({ challenge_id: data.challengeId, user_id: context.userId });
+    await wipeMyChallengeData(db(context), context.userId, [data.challengeId]);
     return { ok: true };
   });
 
