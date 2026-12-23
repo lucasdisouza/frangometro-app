@@ -15,7 +15,7 @@ describe('barra de baixo com 6 abas', () => {
 });
 
 describe('novidade sempre com desenho da tela', () => {
-  const tela = readFileSync('src/components/frangometro/novidades.tsx', 'utf8');
+  const tela = readFileSync('src/components/frangometro/novidades-tela.tsx', 'utf8');
   it('toda novidade anunciada tem case próprio no desenho', () => {
     for (const n of novidades) expect(tela, n.id).toContain(`case '${n.id}':`);
   });

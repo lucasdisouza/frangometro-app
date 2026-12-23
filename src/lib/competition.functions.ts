@@ -157,6 +157,21 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
             standings: rows,
             cooperative: cooperativeProgress(rows, challenge.cooperativeTargetPercent),
             teams: teamStandings(rows),
+            // Calendário da Granja: todos os dias do desafio, recorte leve
+            // (sem comentários/reações). Privacidade: perfil pausado de outra
+            // pessoa some, bloqueado/apagado já não tem perfil visível, foto
+            // oculta por denúncia ou de check-in invalidado nunca ganha URL
+            // aqui — revisão de foto continua na lista de check-ins recentes.
+            calendarCheckins: (checkins ?? [])
+              .filter((k: Db) => k.challenge_id === c.id
+                && k.local_date >= c.starts_on && k.local_date <= c.ends_on
+                && (k.user_id === me || (byId.get(k.user_id) && !byId.get(k.user_id).paused)))
+              .map((k: Db) => ({
+                userId: k.user_id, localDate: k.local_date, kind: k.kind,
+                invalidated: !!k.invalidated_at,
+                photoUrl: k.photo_path && !k.photo_hidden_at && !k.invalidated_at
+                  ? photoUrlOf.get(k.photo_path) ?? null : null,
+              })),
             recentCheckins: (checkins ?? []).filter((k: Db) => k.challenge_id === c.id)
               .slice(0, 30).map((k: Db) => ({
                 id: k.id, userId: k.user_id, localDate: k.local_date, kind: k.kind,

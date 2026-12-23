@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Ban, Bell, Camera, Check, Copy, Flag, LogOut, MessageCircle, Plus, Send, Share2, Trash2, Trophy, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CheckinMeme } from './checkin-meme';
+import { GranjaCalendar } from './granja-calendar';
+import type { CalendarCheckin } from './granja-calendar-rules';
 import { initialsOf } from './frangada-rules';
 import { CHALLENGE_DURATIONS, CHALLENGE_MODE_LABELS, CHECKIN_REACTION_KINDS, type ChallengeMode } from '@/lib/competition-rules';
 import { REACTION_LABELS } from '@/lib/social-store';
@@ -39,6 +41,7 @@ type ChallengeView = {
   standings: Standing[];
   cooperative: { percent: number; targetPercent: number; reached: boolean };
   teams: { teamName: string; members: number; percent: number; points: number }[];
+  calendarCheckins?: CalendarCheckin[];
   recentCheckins: RecentCheckin[];
 };
 type GroupView = {
@@ -373,6 +376,15 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
           </li>)}
         </ol>
         </>}
+
+    {c.standings.length > 0 && <GranjaCalendar
+      startsOn={c.startsOn} endsOn={c.endsOn} today={today} meId={meId}
+      people={c.standings.map(r => ({ userId: r.userId, displayName: r.person.displayName }))}
+      checkins={c.calendarCheckins ?? c.recentCheckins.map(k => ({
+        userId: k.userId, localDate: k.localDate, kind: k.kind,
+        invalidated: k.invalidated,
+        photoUrl: k.photoHidden || k.invalidated ? null : k.photoUrl,
+      }))} />}
 
     {c.status !== 'encerrado' && (!c.myParticipation || c.status === 'aguardando') && <div className="competition-form">
       <p className="e-muted">Sua meta é quantos treinos por semana você promete. O ranking compara a % dessa meta: meta 2x cumprida vale igual a meta 6x cumprida. Depois que o desafio começa, a meta trava.</p>
