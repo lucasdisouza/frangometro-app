@@ -32,12 +32,13 @@ import type { MealSlot } from './journal-data';
 import { useState as useFoodState } from 'react';
 import { dayLabel } from './day-labels';
 import { MicronutrientesSheet } from './micronutrientes-sheet';
+import { NutrientOriginSheet } from './nutrient-origin-sheet';
 import { mealsForDate } from './meal-record-rules';
 import { emptyNutrientsNotice, previousDayKey } from './nutrients-empty';
 import { dailyWeights, weekChange } from './weight-rules';
 export function Food({ addMeal }: { addMeal: () => void }) {
  const s=useFrango();const c=useComplete();const j=useJournal();const [screen,setScreen]=useFoodState('');const [sub,setSub]=useFoodState('Refeições');const [menu,setMenu]=useFoodState(false);const [entry,setEntry]=useFoodState<MealSlot|null>(null);const slots=activeMealSlots(j.slots);
- const [titleHost,setTitleHost]=useFoodState<Element|null>(null);const [microsOpen,setMicrosOpen]=useFoodState(false);
+ const [titleHost,setTitleHost]=useFoodState<Element|null>(null);const [microsOpen,setMicrosOpen]=useFoodState(false);const [origin,setOrigin]=useFoodState<{nome:string;key:'calories'|'protein'|'carbs'|'fat'|'fiber';unit:string}|null>(null);
  useEffect(()=>{setTitleHost(document.querySelector('.electric-app[data-page=comer] .e-page-heading>div'));},[]);
  const calories=s.meals.reduce((n,m)=>n+m.calories,0);const format=(n:number)=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});
  const emptyDay=s.meals.length===0;const yesterday=previousDayKey(c.today);
@@ -46,11 +47,12 @@ export function Food({ addMeal }: { addMeal: () => void }) {
  const toolbar=<div className="evolution-tabs-row"><Tabs options={['Refeições','Receitas','Plano','Compras']} value={sub} change={setSub}/></div>;
  return <div className="compact-food food-overview">{toolbar}
 {sub==='Refeições'?<>
- <button type="button" className="food-daily-summary" aria-label="Nutrientes do dia: ver micronutrientes" onClick={()=>setMicrosOpen(true)}><span className="e-label">Calorias</span><span className="food-summary-hint">micronutrientes ›</span><strong>{emptyDay?'—':format(calories)} <small>/ {format(c.profile.calories)} kcal</small></strong><progress max={Math.max(1,c.profile.calories)} value={calories} aria-label="Calorias do dia"/><div className="food-macro-line">{([{name:'Proteína',key:'protein'},{name:'Carbo',key:'carbs'},{name:'Gordura',key:'fat'},{name:'Fibra',key:'fiber'}] as const).map(({name,key})=><div key={key}><span>{name}</span><strong>{emptyDay?'—':format(s.meals.reduce((n,m)=>n+(m[key]??0),0))} / {format(c.profile[key])} <small>g</small></strong></div>)}</div></button>
+ <div className="food-daily-summary"><button type="button" className="food-summary-hint" onClick={()=>setMicrosOpen(true)}>micronutrientes ›</button><button type="button" className="food-calories-origin" aria-label="Calorias: ver de onde veio" onClick={()=>setOrigin({nome:'Calorias',key:'calories',unit:'kcal'})}><span className="e-label">Calorias</span><strong>{emptyDay?'—':format(calories)} <small>/ {format(c.profile.calories)} kcal</small></strong><progress max={Math.max(1,c.profile.calories)} value={calories} aria-label="Calorias do dia"/></button><div className="food-macro-line">{([{name:'Proteína',key:'protein'},{name:'Carbo',key:'carbs'},{name:'Gordura',key:'fat'},{name:'Fibra',key:'fiber'}] as const).map(({name,key})=><button type="button" key={key} aria-label={`${name}: ver de onde veio`} onClick={()=>setOrigin({nome:name,key,unit:'g'})}><span>{name}</span><strong>{emptyDay?'—':format(s.meals.reduce((n,m)=>n+(m[key]??0),0))} / {format(c.profile[key])} <small>g</small></strong></button>)}</div><p className="food-origin-hint">Toque num nutriente pra ver de onde veio.</p></div>
  {emptyNotice&&<div className="food-empty-notice" role="status"><p>{emptyNotice}</p>{s.selectedDate===c.today&&yesterdayMeals.length>0&&<Button variant="tool" size="touch" className="e-outline" onClick={()=>s.setSelectedDate(yesterday)}>Ver ontem</Button>}</div>}
  <div className="food-meal-list">{slots.map(slot=><div key={slot.id} className="food-meal-line"><Button variant="tool" size="touch" className="food-meal-name" onClick={()=>setScreen(slot.name)}><i className="meal-emoji" aria-hidden="true">{/caf|manh/i.test(slot.name)?"☕":/almo/i.test(slot.name)?"🍝":/lanch/i.test(slot.name)?"🍎":/jant/i.test(slot.name)?"🥗":/ceia|noite/i.test(slot.name)?"🌙":"🍽️"}</i><span><strong>{slot.name}</strong><small>{slot.time}</small></span></Button><span className="food-meal-kcal">{s.meals.some(m=>belongsToSlot(m,slot))?`${format(s.meals.filter(m=>belongsToSlot(m,slot)).reduce((n,m)=>n+m.calories,0))} kcal`:'—'}</span><Button variant="tool" size="touch" aria-label={`Lançar ${slot.name}`} onClick={()=>setEntry(slot)}><Plus/></Button></div>)}</div>
  {!slots.length&&<Button variant="tool" size="touch" onClick={()=>setSub('Plano')}><List/>Plano</Button>}
 </>:sub==='Receitas'?<PersonalMeals initialTab="Receitas" inline/>:sub==='Compras'?<ShoppingList/>:<MealScheduleEditor/>}
+ <NutrientOriginSheet open={!!origin} close={()=>setOrigin(null)} nome={origin?.nome??''} unit={origin?.unit??'g'} entries={origin?s.meals.map(m=>({label:m.name,sub:[m.detail,m.time].filter(Boolean).join(' · ')||undefined,value:origin.key==='calories'?m.calories:m[origin.key]})):[]}/>
  <MicronutrientesSheet open={microsOpen} close={()=>setMicrosOpen(false)} date={s.selectedDate} items={mealsForDate(s.allMeals.filter(m=>!m.id?.startsWith('demo-')),s.selectedDate,c.today)}/>
  <Sheet title={screen} open={!!screen} close={()=>setScreen('')}><MealDiary/></Sheet>
  <Sheet title={entry?.name??'Refeição'} open={!!entry} close={()=>setEntry(null)}>{entry&&<MealFoodEntry slot={entry} close={()=>setEntry(null)}/>}</Sheet></div>;

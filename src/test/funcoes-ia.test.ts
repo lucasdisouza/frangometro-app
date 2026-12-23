@@ -88,10 +88,10 @@ describe('resumo da semana', () => {
 
 describe('novidades do Rael', () => {
   it('lista todas as funcionalidades novas, cada uma com onde achar', () => {
-    expect(novidades.length).toBe(36);
-    expect(novidadesNovas('2026-12-02.2').map(n => n.id)).toEqual(['carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades']);
-    expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades']);
-    expect(novidadesNovas('').length).toBe(36);
+    expect(novidades.length).toBe(37);
+    expect(novidadesNovas('2026-12-02.2').map(n => n.id)).toEqual(['carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades', 'origem-nutrientes']);
+    expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades', 'origem-nutrientes']);
+    expect(novidadesNovas('').length).toBe(37);
     expect(novidadesNovas(NOVIDADES_VERSAO)).toEqual([]);
     for (const n of novidades) { expect(n.titulo).toBeTruthy(); expect(n.texto.length).toBeLessThan(140); expect(n.onde).toBeTruthy(); expect(printsClaro[n.id], `print claro de ${n.id}`).toMatch(/^data:image\/webp;base64,/); expect(printsEscuro[n.id], `print escuro de ${n.id}`).toMatch(/^data:image\/webp;base64,/); expect(printsEscuro[n.id], `print escuro difere do claro em ${n.id}`).not.toBe(printsClaro[n.id]); }
   });

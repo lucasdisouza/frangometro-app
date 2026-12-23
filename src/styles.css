@@ -735,6 +735,31 @@ body:has(.training-overview) .release-space,body:has(.evolution-overview) .relea
 .micro-grid dd{margin:2px 0 0;font-family:var(--font-number);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .micro-grid dd small{font-size:12px;font-weight:400}
 .micro-note{display:block;margin-top:2px;font-size:12px;color:var(--muted-foreground)}
+/* Origem dos nutrientes: card/botão tocável + lista de onde veio */
+.micro-grid>.micro-card{border:1.5px solid var(--border);border-radius:14px;padding:10px 12px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer;display:block;width:100%}
+.micro-card[aria-expanded=true]{border-color:var(--primary)}
+.micro-card-name{display:block;font-size:13px;font-weight:700}
+.micro-card-value{display:block;margin:2px 0 0;font-family:var(--font-number);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.micro-card-value small{font-size:12px;font-weight:400}
+.micro-origin-hint{margin-top:2px;font-size:13px}
+.micro-origin{margin:0 0 16px}
+.micro-origin h3{margin:0 0 8px;font-size:16px}
+.nutrient-origin-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nutrient-origin-list li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.nutrient-origin-main{display:grid;gap:2px;min-width:0}
+.nutrient-origin-main small{color:var(--muted-foreground);font-size:12px;overflow-wrap:anywhere}
+.nutrient-origin-value{display:grid;gap:2px;text-align:right;flex-shrink:0}
+.nutrient-origin-value strong{font-family:var(--font-number);font-variant-numeric:tabular-nums}
+.nutrient-origin-value small{color:var(--muted-foreground);font-size:12px}
+.nutrient-origin-semdado{margin-top:10px;font-size:13px}
+.food-daily-summary .food-calories-origin{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.food-daily-summary .food-calories-origin>strong{display:block;font-family:var(--font-number);font-size:34px;color:var(--primary);font-variant-numeric:tabular-nums;margin:4px 0 10px}
+.food-daily-summary .food-calories-origin>strong small{font-size:16px;font-family:var(--font-sans);font-weight:400}
+.food-daily-summary .food-calories-origin>progress{appearance:none;display:block;width:100%;height:8px;border:0;border-radius:4px;overflow:hidden;background:var(--muted)}
+.food-daily-summary .food-calories-origin>progress::-webkit-progress-bar{background:var(--muted)}.food-daily-summary .food-calories-origin>progress::-webkit-progress-value{background:var(--primary)}.food-daily-summary .food-calories-origin>progress::-moz-progress-bar{background:var(--primary)}
+.food-daily-summary button.food-summary-hint{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:6px 0}
+.food-macro-line>button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
+.food-origin-hint{margin:10px 0 0;font-size:12px;opacity:.85}
 .micro-rael{font-size:14px;line-height:1.5}
 .daily-balance-values{margin:20px 0}.daily-balance-values>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0;border-bottom:1px solid var(--border)}.daily-balance-values dt{font-size:14px}.daily-balance-values dd{margin:0;font-family:var(--font-number);font-size:20px;font-weight:700;text-align:right}
 .hv-sets th.hv-remove-column{width:44px}.hv-sets .hv-remove-set{width:44px;min-height:44px;padding:0;color:var(--muted-foreground)}.hv-sets .hv-remove-set:hover{color:var(--red)}

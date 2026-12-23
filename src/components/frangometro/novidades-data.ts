@@ -5,7 +5,7 @@
 // novidades-prints-escuro.ts, capturas reais da tela de exemplo em novidades-tela.tsx nos dois temas;
 // o slide mostra o tema atual do aparelho). Sem print nos dois temas, não anuncia.
 export type Novidade = { id: string; titulo: string; texto: string; onde: string; versao: string };
-const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2'; const v12 = '2026-12-23.3'; const v13 = '2026-12-23.4'; const v14 = '2026-12-23.5'; const v15 = '2026-12-23.6'; const v16 = '2026-12-23.7'; const v17 = '2026-12-23.8'; const v18 = '2026-12-23.9';
+const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2'; const v12 = '2026-12-23.3'; const v13 = '2026-12-23.4'; const v14 = '2026-12-23.5'; const v15 = '2026-12-23.6'; const v16 = '2026-12-23.7'; const v17 = '2026-12-23.8'; const v18 = '2026-12-23.9'; const v19 = '2026-12-23.10';
 const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'falar', titulo: 'Falar a refeição', texto: 'Toca em Falar, diz o que comeu e toca em Parar. A IA separa os itens e você confere antes de lançar.', onde: 'Comer › Adicionar › Descrever ou falar' },
   { id: 'rotulo', titulo: 'Ler rótulo', texto: 'Foto da tabela nutricional da embalagem vira alimento seu, com os valores certos.', onde: 'Comer › Adicionar › Ler rótulo' },
@@ -46,26 +46,36 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
 ], [
   { id: 'amigos', titulo: 'Amigos no Frangômetro', texto: 'Cria seu @, amigo pede e você aceita: só então veem o feed um do outro. Peso e dieta nunca aparecem.', onde: 'Barra de baixo › Granja' },
 ], [
-  { id: 'frangada', titulo: 'Granja: competição com amigos', texto: 'Grupo por código, desafio de 7, 21 ou 30 dias, meta semanal de cada um. Descanso conta, ranking pela % da meta.', onde: 'Barra de baixo › Granja' },
+  { id: 'frangada', titulo: 'Frangada: competição com amigos', texto: 'Grupo por código, desafio de 7, 21 ou 30 dias, meta semanal de cada um. Descanso conta, ranking pela % da meta.', onde: 'Barra de baixo › Granja' },
 ], [
-  { id: 'frases-rael', titulo: 'Rael ganhou repertório', texto: 'Mais de 90 frases de meme, incentivo e provocação leve na foto, no post e na Granja. Reações cresceram também.', onde: 'Foto do treino e Barra de baixo › Granja' },
+  { id: 'frases-rael', titulo: 'Rael ganhou repertório', texto: 'Mais de 90 frases de meme, incentivo e provocação leve na foto, no post e na Frangada. Reações cresceram também.', onde: 'Foto do treino e Barra de baixo › Granja' },
 ], [
   { id: 'meme-checkin', titulo: 'Meme do check-in', texto: 'Check-in vira meme do Rael: template, frase, selo e sua foto se quiser. A imagem nasce no seu aparelho.', onde: 'Barra de baixo › Granja › desafio' },
 ], [
-  { id: 'frangada-ritmo', titulo: 'Granja com ritmo e conquistas', texto: 'Desafio pronto em um toque, ritmo sem vergonha, conquistas e resumo com no máximo 3 avisos.', onde: 'Barra de baixo › Granja' },
+  { id: 'frangada-ritmo', titulo: 'Frangada com ritmo e conquistas', texto: 'Desafio pronto em um toque, ritmo sem vergonha, conquistas e resumo com no máximo 3 avisos.', onde: 'Barra de baixo › Granja' },
 ], [
   { id: 'foto-prova', titulo: 'Foto de prova no check-in', texto: 'Check-in de treino aceita foto opcional e dá +2 pts. Só o grupo vê, sem GPS nem metadados.', onde: 'Barra de baixo › Granja' },
 ], [
-  { id: 'desafio-rael', titulo: 'Desafio do Rael toda semana', texto: 'Toda semana eu proponho um desafio novo pra sua Granja, e o convite já vai pronto pra mandar no WhatsApp ou Instagram.', onde: 'Barra de baixo › Granja' },
+  { id: 'desafio-rael', titulo: 'Desafio do Rael toda semana', texto: 'Toda semana eu proponho um desafio novo pra sua Frangada, e o convite já vai pronto pra mandar no WhatsApp ou Instagram.', onde: 'Barra de baixo › Granja' },
   { id: 'frangada-aba', titulo: 'Granja ganhou aba própria', texto: 'Saiu do Perfil: a Granja é a aba social na barra de baixo, com Feed, Grupos, Ranking e Amigos. Dentro dela mora a Frangada, a competição.', onde: 'Barra de baixo › Granja' },
 ], [
   { id: 'prints-novidades', titulo: 'Novidade agora vem com print', texto: 'Cada novidade mostra a tela de exemplo, pra você ver como fica antes de procurar no app.', onde: 'Aqui mesmo, nas Novidades do Rael' },
+], [
+  { id: 'origem-nutrientes', titulo: 'De onde veio esse nutriente?', texto: 'Toca em proteína, calorias ou ferro e eu mostro quais refeições trouxeram quanto, com a fatia de cada uma no dia.', onde: 'Comer › Refeições › tocar num nutriente' },
 ]];
-const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18];
+const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19];
 export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));
 export const NOVIDADES_VERSAO = versoes.at(-1)!;
 /** O que a pessoa ainda não viu: tudo das versões depois da marca dela. */
-export const novidadesNovas = (seen: string) => novidades.filter(n => !seen || n.versao > seen);
+const versaoMaior = (a: string, b: string) => {
+  const pa = a.split(/[.-]/), pb = b.split(/[.-]/);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (Number(pa[i]) || 0) - (Number(pb[i]) || 0);
+    if (d) return d > 0;
+  }
+  return false;
+};
+export const novidadesNovas = (seen: string) => novidades.filter(n => !seen || versaoMaior(n.versao, seen));
 
 // Quem acabou de chegar não vê "novidades": tudo é novo. Marca como visto sem mostrar.
 export function novidadesState(seen: string, onboardedAtStart: boolean, onboarded: boolean, consent: boolean): 'mostrar' | 'marcar' | 'nada' {
