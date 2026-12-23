@@ -89,7 +89,7 @@ export function RemindersSettings() {
     save({ ...config, types: { ...config.types, [k]: { ...config.types[k], ...(firstOn ? derived[k] : {}), ...v } } });
   };
   return <div className="reminders-screen">
-    <p className="e-muted">Um sistema só: com o app aberto o Rael avisa aqui dentro; com conta e aparelho ativado, o mesmo lembrete chega com o app fechado. Desligados por padrão. No máximo {MAX_PER_DAY} por dia, nada entre 22h e 7h. Fuso: {config.timezone}. Na tela bloqueada, o texto não fala de corpo nem de peso.</p>
+    <p className="e-muted">Um sistema só: com o app aberto o Rael avisa aqui dentro; com conta e aparelho ativado, o mesmo lembrete chega com o app fechado. Desligados por padrão. No máximo {MAX_PER_DAY} por dia, nada entre 22h e 7h. Fuso: {config.timezone}. Na tela bloqueada, o texto não fala de corpo nem de peso. Com o aparelho ativado, pedido e aceite de amizade da Granja também avisam aqui; dentro do app, o selo da aba Granja mostra pedido pendente.</p>
     {!cloud.session ? <p className="e-muted">Sem conta, os lembretes funcionam dentro do app, neste aparelho. Entre para receber também com o app fechado.</p>
       : !env.supported || (env.ios && !env.standalone) ? <section className="reminder-device"><p className="e-auth-error" role="alert">{env.ios && !env.standalone ? 'Você está no Safari. No iPhone os avisos só funcionam abrindo o Frangômetro pelo ícone da Tela de Início.' : 'Este navegador não suporta avisos com o app fechado.'}</p><InstallGuide /></section>
       : !env.allowed ? <p className="e-muted">Os avisos com o app fechado só funcionam no endereço publicado do app.</p>

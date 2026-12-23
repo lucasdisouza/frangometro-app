@@ -50,9 +50,10 @@ export async function encryptPayload(p256dh: string, authSecret: string, payload
 }
 
 /** Envia; devolve o status HTTP do serviço de push (404/410 = assinatura morta). */
-export async function sendPush(sub: { endpoint: string; p256dh: string; auth: string }, data: { title: string; body: string; path: string; tag?: string }) {
+export async function sendPush(sub: { endpoint: string; p256dh: string; auth: string }, data: { title: string; body: string; path: string; tag?: string; ttlSeconds?: number }) {
   const endpoint = validatedPushEndpoint(sub.endpoint);
-  const body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify(data));
-  const res = await fetch(endpoint, { method: 'POST', redirect: 'manual', headers: { Authorization: await vapidAuth(endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '300', Urgency: 'high' }, body: body as BodyInit });
+  const { ttlSeconds = 300, ...payload } = data;
+  const body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify(payload));
+  const res = await fetch(endpoint, { method: 'POST', redirect: 'manual', headers: { Authorization: await vapidAuth(endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(ttlSeconds), Urgency: 'high' }, body: body as BodyInit });
   return res.status;
 }

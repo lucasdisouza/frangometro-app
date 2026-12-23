@@ -4,7 +4,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = { title: 'Frangômetro', body: 'Lembrete do Rael.', path: '/' };
   try { d = { ...d, ...e.data.json() }; } catch (_) { /* payload vazio */ }
-  e.waitUntil(self.registration.showNotification(d.title, { body: d.body, icon: '/icons/rael-192.png', badge: '/icons/rael-192.png', tag: d.tag || 'frangometro-lembrete', renotify: d.tag === 'frangometro-descanso', vibrate: d.tag === 'frangometro-descanso' ? [700, 300, 700, 300, 1200] : undefined, data: { path: d.path } }));
+  e.waitUntil(self.registration.showNotification(d.title, { body: d.body, icon: '/icons/rael-192.png', badge: '/icons/rael-192.png', tag: d.tag || 'frangometro-lembrete', renotify: d.tag === 'frangometro-descanso' || String(d.tag || '').startsWith('frangometro-pedido-amizade-') || String(d.tag || '').startsWith('frangometro-amizade-aceita-'), vibrate: d.tag === 'frangometro-descanso' ? [700, 300, 700, 300, 1200] : undefined, data: { path: d.path } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

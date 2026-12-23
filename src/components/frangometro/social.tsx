@@ -6,6 +6,7 @@ import { useCloud } from './cloud-provider';
 import { useComplete } from './complete-state';
 import { shareableWorkoutPost, sensitiveWarnings } from './social-rules';
 import { CompetitionPanel } from './competition';
+import { FRIEND_REQUEST_REFRESH_EVENT } from './friend-request-notice';
 import { initialsOf, type FrangadaView } from './frangada-rules';
 import { uploadCheckinPhoto } from './frangada-photo';
 import { REACTION_KINDS, REACTION_LABELS } from '@/lib/social-store';
@@ -49,6 +50,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const load = useCallback(async () => {
     try { const r = await getSocialState() as Partial<SocialState>;
       setState({ profile: r.profile ?? null, friends: r.friends ?? [], incoming: r.incoming ?? [], outgoing: r.outgoing ?? [], blocked: r.blocked ?? [], feed: r.feed ?? [] });
+      window.dispatchEvent(new Event(FRIEND_REQUEST_REFRESH_EVENT));
       setError(''); }
     catch (e) { setError(e instanceof Error ? e.message : 'Não consegui abrir o social agora.'); }
   }, []);

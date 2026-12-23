@@ -41,6 +41,46 @@ async function requireProfile(s: Db, uid: string) {
   return p;
 }
 
+/** Aviso push best effort: sem aparelho ativado ou com push fora do ar, o
+ *  pedido continua aparecendo no app (selo da Granja + faixa de aviso). */
+async function notifyFriendPush(
+  targetUserId: string,
+  actorProfile: Db,
+  kind: 'pedido-amizade' | 'amizade-aceita',
+) {
+  try {
+    const [{ supabaseAdmin }, { sendPush }, { notifySocialPush }] = await Promise.all([
+      import('@/integrations/supabase/client.server'),
+      import('./web-push.server'),
+      import('./social-push.server'),
+    ]);
+    await notifySocialPush(supabaseAdmin as Db, sendPush, {
+      targetUserId,
+      kind,
+      actor: {
+        userId: actorProfile.user_id,
+        username: actorProfile.username,
+        displayName: actorProfile.display_name,
+      },
+    });
+  } catch { /* push é aviso, nunca trava a amizade */ }
+}
+
+/** Contagem leve para o selo da aba Granja e a faixa dentro do app. */
+export const getIncomingFriendRequestNotice = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const me = context.userId;
+    const { data } = await db(context).from('friendships')
+      .select('requested_by, created_at, expires_at')
+      .eq('status', 'pendente')
+      .neq('requested_by', me)
+      .or(`user_a.eq.${me},user_b.eq.${me}`)
+      .gt('expires_at', new Date().toISOString())
+      .order('created_at', { ascending: false });
+    return { count: data?.length ?? 0, latestAt: data?.[0]?.created_at ?? null };
+  });
+
 export const getSocialState = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const me = context.userId; const s = db(context);
   const profile = await myProfile(s, me);
@@ -188,7 +228,7 @@ export const socialFriendAction = createServerFn({ method: 'POST' }).middleware(
   .handler(async ({ data, context }) => {
     const me = context.userId; const target = data.targetUserId; const s = db(context);
     if (target === me) throw new Error('Você já é seu melhor amigo de treino.');
-    await requireProfile(s, me);
+    const myProf = await requireProfile(s, me);
     const p = pair(me, target);
     if (data.action === 'bloquear') {
       const { error } = await s.from('blocks').insert({ blocker_id: me, blocked_id: target });
@@ -211,13 +251,18 @@ export const socialFriendAction = createServerFn({ method: 'POST' }).middleware(
       if (error) throw new Error(rateMsg(error,
         error.code === '23505' ? 'Já existe um pedido ou amizade entre vocês.'
           : 'Não é possível pedir agora (perfil pausado ou bloqueio).'));
+      await notifyFriendPush(target, myProf, 'pedido-amizade');
       return { ok: true };
     }
     if (data.action === 'aceitar') {
       // RLS: update só de quem NÃO pediu e só para 'amigos'.
       const { data: rows, error } = await s.from('friendships')
-        .update({ status: 'amigos' }).match(p).select('status');
-      if (error || !rows?.length) throw new Error('Não há pedido dessa pessoa para aceitar.');
+        .update({ status: 'amigos' }).match(p).eq('status', 'pendente')
+        .eq('requested_by', target).select('status, requested_by');
+      if (error || !rows?.length || rows[0].requested_by !== target) {
+        throw new Error('Não há pedido dessa pessoa para aceitar.');
+      }
+      await notifyFriendPush(target, myProf, 'amizade-aceita');
       return { ok: true };
     }
     // recusar / desfazer: apaga a relação, sem aviso à outra pessoa.
@@ -377,7 +422,7 @@ export const redeemInviteCode = createServerFn({ method: 'POST' }).middleware([r
   .inputValidator((d: unknown) => z.object({ code: z.string().min(6).max(20) }).parse(d))
   .handler(async ({ data, context }) => {
     const me = context.userId;
-    await requireProfile(db(context), me);
+    const myProf = await requireProfile(db(context), me);
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const admin = supabaseAdmin as Db;
     const { data: invite } = await admin.from('invite_codes')
@@ -412,5 +457,6 @@ export const redeemInviteCode = createServerFn({ method: 'POST' }).middleware([r
           ...p, requested_by: invite.owner_id, status: 'amigos',
         });
     if (error && error.code !== '23505') throw new Error('Não consegui usar o convite.');
+    if (!error) await notifyFriendPush(invite.owner_id, myProf, 'amizade-aceita');
     return { ok: true };
   });

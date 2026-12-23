@@ -1,4 +1,4 @@
-import { Award, Barcode, Bell, CalendarDays, Camera, Check, Flag, Flame, GripVertical, Heart, Laugh, Link2, Mic, ScanText, Search, Sparkles, Tag, Target, Timer, Trash2, Trophy, Undo2, Users } from 'lucide-react';
+import { Award, Barcode, Bell, CalendarDays, Camera, Check, Flag, Flame, GripVertical, Heart, Laugh, Link2, Mic, ScanText, Search, Sparkles, Tag, Target, Timer, Trash2, Trophy, Undo2, UserPlus, Users } from 'lucide-react';
 import { exercises, type Exercise } from './complete-data';
 import { curatedExerciseImages } from './curated-exercise-images';
 import { getRaelImage } from './rael-images';
@@ -60,6 +60,7 @@ export function TelaNovidade({ id }: { id: Novidade['id'] }) {
     case 'novidades-quando-quiser': return <><div className="nv-item"><Sparkles /><b>Novidades do Rael</b><span>ver as últimas</span></div><div className="nv-mini"><div className="nv-item"><b>Novidade 1 de 6</b><span>com a tela de exemplo</span></div><div className="nv-row2"><span className="nv-btn">Voltar</span><span className="nv-btn nv-main">Próximo</span></div></div><div className="nv-tabs"><span>Hoje</span><span>Granja</span><span>Loja</span><span data-on>Perfil</span></div><p className="nv-small">Perdeu o aviso? As últimas ficam guardadas no Perfil.</p></>;
     case 'aceitar-amigo': return <><div className="nv-item nv-card"><b>Amiga da Granja</b><span>@amiga quer ser sua amiga</span></div><div className="nv-row2"><span className="nv-btn nv-main"><Check />Aceitar</span><span className="nv-btn">Recusar</span></div><p className="nv-small">Nome inteiro, botão grande: aceitar sem espremer nada.</p></>;
     case 'membros-granja': return <><div className="nv-item"><Users /><b>Quem tá na granja · 3</b><span>grupo privado</span></div>{[['Você', '@voce', 'Admin'], ['Amiga da Granja', '@amiga', ''], ['Amigo do Treino', '@amigo', '']].map(([n, u, b]) => <div className="nv-item" key={u}><span className="nv-avatar" aria-hidden>{n!.slice(0, 1)}</span><b>{n}</b><span>{u}</span>{b ? <span className="nv-badge">{b}</span> : null}</div>)}<p className="nv-small">Só quem é deste grupo privado vê esta lista.</p></>;
+    case 'pedido-amizade-avisa': return <><div className="nv-item nv-card"><Bell /><b>Pedido de amizade na Granja</b><span>@amiga quer ser sua amiga</span></div><div className="nv-item"><UserPlus /><b>Alguém quer ser seu amigo</b><span>faixa dentro do app</span></div><div className="nv-tabs"><span>Hoje</span><span data-on>Granja · 1</span><span>Loja</span><span>Perfil</span></div><p className="nv-small">Push só no aparelho ativado. Sem push, o selo da Granja continua avisando.</p></>;
     default: return <div className="nv-item nv-card"><Sparkles /><b>Novidade do Rael</b></div>;
   }
 }

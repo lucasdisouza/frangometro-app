@@ -11,6 +11,12 @@
 .electric-app>.e-nav .nav-button svg{width:19px;height:19px}
 .electric-app.electric-app[data-page]>.e-nav a.nav-button{font-size:10px!important;letter-spacing:-.3px}
 .electric-app>.e-nav .nav-button span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Pedido de amizade pendente: selo na aba Granja, sem empurrar os rótulos. */
+.electric-app>.e-nav .nav-button .granja-nav-badge{position:absolute;top:2px;right:calc(50% - 20px);
+  display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+  background:#14130e;color:#F6E58D;border:2px solid var(--background);font-size:10px;font-weight:900;line-height:1}
+.friend-request-banner .action-row{margin:0}
+.friend-request-banner .action-row>*{flex:1 1 140px}
 
 .frangada{display:grid;gap:14px;min-width:0;padding-bottom:8px}
 .frangada-hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 16px;
