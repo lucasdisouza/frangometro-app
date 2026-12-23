@@ -1,6 +1,6 @@
 import { Component, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Ban, BellRing, Camera, Check, Flag, Link2, QrCode, Search, Share2, Trash2, UserPlus, Users, X } from 'lucide-react';
+import { Ban, BellRing, Camera, Check, Ellipsis, Flag, Link2, QrCode, Search, Share2, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCloud } from './cloud-provider';
 import { useComplete } from './complete-state';
@@ -69,6 +69,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const [photoPreview, setPhotoPreview] = useState('');
   const [raelPhraseIndex, setRaelPhraseIndex] = useState(0);
   const [reporting, setReporting] = useState<string | null>(null);
+  const [moreActionsId, setMoreActionsId] = useState<string | null>(null);
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [linkToken, setLinkToken] = useState('');
   const [linkNotice, setLinkNotice] = useState('');
@@ -308,14 +309,19 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
                 onClick={() => void run(() => sendSocialNudge({ data: { targetUserId: p.userId } }),
                   () => setNotice(`Cutucada do Rael enviada pra @${p.username}. Se o push estiver ativado, chega no aparelho; senão, aparece aqui no app.`))}>
                 <BellRing />Cutucar</Button>}
-        <Button variant="tool" size="touch" disabled={busy} onClick={() => friendAction(p.userId, 'desfazer')}>Desfazer</Button>
-        <Button variant="tool" size="touch" disabled={busy} aria-label={`Bloquear @${p.username}`} onClick={() => friendAction(p.userId, 'bloquear')}><Ban /></Button>
-        <Button variant="tool" size="touch" disabled={busy} aria-label={`Denunciar @${p.username}`}
-          onClick={() => void run(() => reportSocial({ data: { targetKind: 'perfil', targetId: p.userId, category: 'outro' } }))}><Flag /></Button>
+        <Button variant="tool" size="touch" disabled={busy} aria-expanded={moreActionsId === p.userId}
+          aria-label={`Mais ações para @${p.username}`}
+          onClick={() => setMoreActionsId(moreActionsId === p.userId ? null : p.userId)}><Ellipsis />Mais ações</Button>
+        {moreActionsId === p.userId && <div className="social-more-actions" role="group" aria-label={`Ações para @${p.username}`}>
+          <Button variant="tool" size="touch" disabled={busy} onClick={() => friendAction(p.userId, 'desfazer')}>Desfazer amizade</Button>
+          <Button variant="tool" size="touch" disabled={busy} onClick={() => friendAction(p.userId, 'bloquear')}><Ban />Bloquear</Button>
+          <Button variant="tool" size="touch" disabled={busy}
+            onClick={() => void run(() => reportSocial({ data: { targetKind: 'perfil', targetId: p.userId, category: 'outro' } }))}><Flag />Denunciar</Button>
+        </div>}
       </>))}
       {state.outgoing.map(p => personRow(p, <>
-        <span className="e-muted">Pedido enviado</span>
-        <Button variant="tool" size="touch" disabled={busy} onClick={() => friendAction(p.userId, 'desfazer')}>Cancelar</Button>
+        <span className="social-sent-pill">Pedido enviado</span>
+        <Button variant="tool" size="touch" disabled={busy} onClick={() => friendAction(p.userId, 'desfazer')}>Cancelar pedido</Button>
       </>))}
     </section>
 

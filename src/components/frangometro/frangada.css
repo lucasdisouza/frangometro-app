@@ -29,8 +29,10 @@
 .frangada-hero .frangada-hero-tag{display:inline-block;background:#14130e;color:#F6E58D;font-weight:800;
   font-size:11px;letter-spacing:1.2px;padding:4px 10px;border-radius:999px;margin-bottom:10px}
 
+/* Sem sticky: fixa, a barra passava por cima do cartão do próprio perfil
+   ao rolar (print do Lucas, 23/12). Ela rola junto com a tela. */
 .frangada-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;
-  background:var(--card);border:1px solid var(--border);border-radius:999px;position:sticky;top:8px;z-index:5}
+  background:var(--card);border:1px solid var(--border);border-radius:999px}
 .frangada-tabs button{border:0;background:transparent;color:var(--foreground);font:inherit;font-weight:700;
   font-size:13px;min-height:44px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
 .frangada-tabs button[data-active=true]{background:#14130e;color:#F6E58D}
@@ -106,8 +108,17 @@
 .frangada .social-person .social-actions{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
 .frangada .social-person .social-actions>*{flex:1 1 120px;min-height:48px;
   display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.frangada .social-person .social-actions>button[aria-label^="Bloquear"],
-.frangada .social-person .social-actions>button[aria-label^="Denunciar"]{flex:0 0 52px}
+.frangada .social-person .social-actions>button[aria-label^="Bloquear"]{flex:0 0 52px}
+/* Amigo: Cutucar é a ação principal; Desfazer/Bloquear/Denunciar moram no
+   "Mais ações" com texto visível — ícone solto sem rótulo confundia e a
+   bandeira quebrava sozinha pra linha de baixo (print do Lucas, 23/12). */
+.frangada .social-person .social-more-actions{flex:1 1 100%;display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.frangada .social-person .social-more-actions>*{min-height:48px;font-size:13px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 4px}
+.frangada .social-person .social-more-actions svg{width:16px;height:16px;flex:0 0 auto}
+.frangada .social-sent-pill{border:1px solid var(--border);border-radius:999px;
+  color:var(--muted-foreground);font-weight:700;font-size:14px}
 /* Pedido recebido é o momento de aceitar: cartão próprio, sem cara de lista. */
 .frangada .social-person-pedido{background:var(--card);border:1px solid var(--border);
   border-radius:20px;padding:16px;box-shadow:0 4px 14px rgba(20,19,14,.08)}
