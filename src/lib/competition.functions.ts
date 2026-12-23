@@ -1,0 +1,314 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { cleanSocialText, sensitiveWarnings } from '@/components/frangometro/social-rules';
+import {
+  CHALLENGE_DURATIONS, CHALLENGE_MODES, CHALLENGE_TITLE_MAX, GROUP_NAME_MAX,
+  challengeEnd, challengeStatus, cleanTeamName, cooperativeProgress,
+  dateKey, standings, teamStandings, validWeeklyGoal,
+  type Challenge, type Checkin, type Participant,
+} from './competition-rules';
+
+// Competição (fase 2): grupos privados por convite + desafios de constância,
+// cooperativo e equipes. RLS da migration 20261223000200 é a fronteira;
+// service role só no resgate de convite de grupo (hash ilegível por RLS),
+// igual ao convite de amizade. Check-in não carrega dado de saúde nenhum.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Db = any;
+const db = (ctx: { supabase: unknown }): Db => ctx.supabase as Db;
+const PROFILE_COLS = 'user_id, username, display_name, bio, discoverable, paused';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const pub = (p: any) => p && ({
+  userId: p.user_id, username: p.username, displayName: p.display_name,
+  bio: p.bio, discoverable: p.discoverable, paused: p.paused,
+});
+
+async function requireActiveProfile(s: Db, uid: string) {
+  const { data } = await s.from('social_profiles').select(PROFILE_COLS)
+    .eq('user_id', uid).maybeSingle();
+  if (!data) throw new Error('Ative seu perfil social primeiro.');
+  if (data.paused) throw new Error('Seu social está pausado. Despause para competir.');
+  return data;
+}
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const newCode = () => {
+  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  return [...crypto.getRandomValues(new Uint8Array(9))]
+    .map(b => alphabet[b % alphabet.length]).join('');
+};
+
+export const getCompetitionState = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+    const me = context.userId; const s = db(context);
+    const { data: myMemberships } = await s.from('social_group_members')
+      .select('group_id, role').eq('user_id', me);
+    if (!myMemberships?.length) return { groups: [] };
+    const groupIds = myMemberships.map((m: Db) => m.group_id);
+    const [{ data: groups }, { data: members }, { data: challenges }] = await Promise.all([
+      s.from('social_groups').select('id, owner_id, name, description, created_at')
+        .in('id', groupIds).order('created_at', { ascending: false }),
+      s.from('social_group_members').select('group_id, user_id, role').in('group_id', groupIds),
+      s.from('challenges')
+        .select('id, group_id, creator_id, title, mode, starts_on, ends_on, cooperative_target_percent')
+        .in('group_id', groupIds).order('starts_on', { ascending: false }).limit(50),
+    ]);
+    const challengeIds = (challenges ?? []).map((c: Db) => c.id);
+    const [{ data: participants }, { data: checkins }] = challengeIds.length
+      ? await Promise.all([
+          s.from('challenge_participants')
+            .select('challenge_id, user_id, weekly_goal, team_name').in('challenge_id', challengeIds),
+          s.from('challenge_checkins')
+            .select('id, challenge_id, user_id, local_date, kind, source, invalidated_at, invalidated_reason')
+            .in('challenge_id', challengeIds).order('local_date', { ascending: false }),
+        ])
+      : [{ data: [] }, { data: [] }];
+    const userIds = [...new Set([
+      ...(members ?? []).map((m: Db) => m.user_id),
+      ...(participants ?? []).map((p: Db) => p.user_id),
+    ])];
+    const { data: profiles } = userIds.length
+      ? await s.from('social_profiles').select(PROFILE_COLS).in('user_id', userIds)
+      : { data: [] };
+    // Perfil invisível ao RLS = bloqueado ou identidade apagada: some do meu ranking.
+    const byId = new Map((profiles ?? []).map((p: Db) => [p.user_id, pub(p)]));
+    const today = dateKey(new Date());
+    const roleOf = new Map(myMemberships.map((m: Db) => [m.group_id, m.role]));
+
+    return {
+      groups: (groups ?? []).map((g: Db) => ({
+        id: g.id, name: g.name, description: g.description, ownerId: g.owner_id,
+        myRole: roleOf.get(g.id) ?? 'membro',
+        members: (members ?? []).filter((m: Db) => m.group_id === g.id)
+          .map((m: Db) => ({ person: byId.get(m.user_id) ?? null, role: m.role }))
+          .filter((m: Db) => m.person),
+        challenges: (challenges ?? []).filter((c: Db) => c.group_id === g.id).map((c: Db) => {
+          const challenge: Challenge = {
+            id: c.id, groupId: c.group_id, title: c.title, mode: c.mode,
+            startsOn: c.starts_on, endsOn: c.ends_on,
+            cooperativeTargetPercent: c.cooperative_target_percent,
+          };
+          const parts: Participant[] = (participants ?? [])
+            .filter((p: Db) => p.challenge_id === c.id)
+            // Pausado some do ranking dos outros (privacidade vence a competição).
+            .filter((p: Db) => p.user_id === me || (byId.get(p.user_id) && !byId.get(p.user_id).paused))
+            .map((p: Db) => ({
+              challengeId: p.challenge_id, userId: p.user_id,
+              weeklyGoal: p.weekly_goal, teamName: p.team_name,
+            }));
+          const checks: Checkin[] = (checkins ?? [])
+            .filter((k: Db) => k.challenge_id === c.id)
+            .map((k: Db) => ({
+              id: k.id, challengeId: k.challenge_id, userId: k.user_id,
+              localDate: k.local_date, kind: k.kind, source: k.source,
+              invalidated: !!k.invalidated_at,
+            }));
+          const rows = standings(challenge, parts, checks)
+            .map(r => ({ ...r, person: byId.get(r.userId) ?? null }))
+            .filter(r => r.person);
+          const mine = parts.find(p => p.userId === me) ?? null;
+          return {
+            ...challenge, status: challengeStatus(challenge, today),
+            myParticipation: mine ? { weeklyGoal: mine.weeklyGoal, teamName: mine.teamName } : null,
+            standings: rows,
+            cooperative: cooperativeProgress(rows, challenge.cooperativeTargetPercent),
+            teams: teamStandings(rows),
+            recentCheckins: (checkins ?? []).filter((k: Db) => k.challenge_id === c.id)
+              .slice(0, 30).map((k: Db) => ({
+                id: k.id, userId: k.user_id, localDate: k.local_date, kind: k.kind,
+                source: k.source, invalidated: !!k.invalidated_at,
+                invalidatedReason: k.invalidated_reason,
+                person: byId.get(k.user_id) ?? null,
+              })).filter((k: Db) => k.person),
+          };
+        }),
+      })),
+    };
+  });
+
+export const createSocialGroup = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    name: z.string().min(1).max(GROUP_NAME_MAX), description: z.string().max(160).optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const s = db(context); await requireActiveProfile(s, context.userId);
+    const name = cleanSocialText(data.name, GROUP_NAME_MAX);
+    const warnings = sensitiveWarnings(`${name} ${data.description ?? ''}`);
+    if (warnings.length) throw new Error(`Tire do grupo: ${warnings.join(', ')}.`);
+    const { data: groupId, error } = await s.rpc('create_social_group', {
+      p_name: name, p_description: cleanSocialText(data.description ?? '', 160),
+    });
+    if (error) throw new Error(error.message?.includes('rate_limit')
+      ? 'Muitos grupos seguidos. Tente de novo daqui a pouco.' : 'Não consegui criar o grupo.');
+    return { groupId };
+  });
+
+export const createGroupInvite = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ groupId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const s = db(context); await requireActiveProfile(s, context.userId);
+    const code = newCode();
+    const { error } = await s.from('social_group_invites').insert({
+      code_hash: await sha256Hex(code), group_id: data.groupId, owner_id: context.userId,
+    });
+    if (error) throw new Error('Só admin do grupo gera convite.');
+    return { code, expiresInDays: 7, maxUses: 20 };
+  });
+
+export const redeemGroupInvite = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ code: z.string().min(6).max(20) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = context.userId;
+    await requireActiveProfile(db(context), me);
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const admin = supabaseAdmin as Db;
+    const { data: invite } = await admin.from('social_group_invites')
+      .select('code_hash, group_id, owner_id, expires_at, max_uses, uses, revoked_at')
+      .eq('code_hash', await sha256Hex(data.code.trim().toUpperCase())).maybeSingle();
+    if (!invite || invite.revoked_at || new Date(invite.expires_at) < new Date()
+        || invite.uses >= invite.max_uses) throw new Error('Convite inválido ou vencido.');
+    const { data: already } = await admin.from('social_group_members')
+      .select('user_id').match({ group_id: invite.group_id, user_id: me }).maybeSingle();
+    if (already) return { ok: true, alreadyMember: true };
+    const { data: blocked } = await admin.from('blocks').select('blocker_id')
+      .or(`and(blocker_id.eq.${me},blocked_id.eq.${invite.owner_id}),and(blocker_id.eq.${invite.owner_id},blocked_id.eq.${me})`)
+      .limit(1);
+    if (blocked?.length) throw new Error('Convite inválido ou vencido.');
+    const { error } = await admin.from('social_group_members')
+      .insert({ group_id: invite.group_id, user_id: me, role: 'membro' });
+    if (error) throw new Error('Não consegui entrar no grupo.');
+    await admin.from('social_group_invites').update({ uses: invite.uses + 1 })
+      .eq('code_hash', invite.code_hash);
+    return { ok: true, alreadyMember: false };
+  });
+
+export const leaveSocialGroup = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ groupId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: rows } = await db(context).from('social_group_members')
+      .delete().match({ group_id: data.groupId, user_id: context.userId }).select('user_id');
+    if (!rows?.length) throw new Error('Quem criou o grupo não sai: apague o grupo ou passe o bastão.');
+    return { ok: true };
+  });
+
+export const deleteSocialGroup = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ groupId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: rows } = await db(context).from('social_groups')
+      .delete().eq('id', data.groupId).eq('owner_id', context.userId).select('id');
+    if (!rows?.length) throw new Error('Só quem criou apaga o grupo.');
+    return { ok: true };
+  });
+
+export const createChallenge = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    groupId: z.string().uuid(), title: z.string().min(1).max(CHALLENGE_TITLE_MAX),
+    mode: z.enum(CHALLENGE_MODES as [string, ...string[]]),
+    startsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    durationDays: z.number().refine(n => (CHALLENGE_DURATIONS as readonly number[]).includes(n)),
+    cooperativeTargetPercent: z.number().int().min(10).max(100).optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const s = db(context); await requireActiveProfile(s, context.userId);
+    const today = dateKey(new Date());
+    if (data.startsOn < today) throw new Error('O desafio começa hoje ou depois.');
+    const title = cleanSocialText(data.title, CHALLENGE_TITLE_MAX);
+    const warnings = sensitiveWarnings(title);
+    if (warnings.length) throw new Error(`Tire do título: ${warnings.join(', ')}.`);
+    const { data: row, error } = await s.from('challenges').insert({
+      group_id: data.groupId, creator_id: context.userId, title, mode: data.mode,
+      starts_on: data.startsOn, ends_on: challengeEnd(data.startsOn, data.durationDays),
+      cooperative_target_percent: data.cooperativeTargetPercent ?? 80,
+    }).select('id').single();
+    if (error) throw new Error(error.message?.includes('rate_limit')
+      ? 'Muitos desafios seguidos. Tente de novo daqui a pouco.'
+      : 'Só admin do grupo cria desafio.');
+    return { challengeId: row.id };
+  });
+
+export const joinChallenge = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    challengeId: z.string().uuid(), weeklyGoal: z.number().int(),
+    teamName: z.string().max(30).optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = context.userId; const s = db(context);
+    await requireActiveProfile(s, me);
+    if (!validWeeklyGoal(data.weeklyGoal)) throw new Error('Meta semanal é de 1 a 7 treinos.');
+    const teamName = cleanTeamName(data.teamName);
+    const { error } = await s.from('challenge_participants').insert({
+      challenge_id: data.challengeId, user_id: me,
+      weekly_goal: data.weeklyGoal, team_name: teamName,
+    });
+    if (!error) return { ok: true };
+    if (error.code === '23505') {
+      // Já dentro: ajustar meta/equipe só antes de começar (RLS trava depois).
+      const { data: rows } = await s.from('challenge_participants')
+        .update({ weekly_goal: data.weeklyGoal, team_name: teamName })
+        .match({ challenge_id: data.challengeId, user_id: me }).select('user_id');
+      if (rows?.length) return { ok: true };
+      throw new Error('Meta e equipe travam quando o desafio começa.');
+    }
+    throw new Error('Não consegui entrar: precisa ser do grupo e, em equipes, escolher um time.');
+  });
+
+export const leaveChallenge = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ challengeId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await db(context).from('challenge_participants').delete()
+      .match({ challenge_id: data.challengeId, user_id: context.userId });
+    return { ok: true };
+  });
+
+export const checkinChallenge = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    challengeId: z.string().uuid(),
+    localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    kind: z.enum(['treino', 'descanso']),
+    source: z.enum(['app', 'manual', 'hevy', 'strava']).optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const s = db(context); await requireActiveProfile(s, context.userId);
+    const { error } = await s.from('challenge_checkins').insert({
+      challenge_id: data.challengeId, user_id: context.userId,
+      local_date: data.localDate, kind: data.kind, source: data.source ?? 'manual',
+    });
+    if (error) throw new Error(error.code === '23505'
+      ? 'Check-in de hoje já feito nesse desafio. Um por dia, sem excesso.'
+      : 'Check-in fora do período ou você não está no desafio.');
+    return { ok: true };
+  });
+
+export const deleteChallengeCheckin = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ checkinId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: rows } = await db(context).from('challenge_checkins')
+      .delete().eq('id', data.checkinId).eq('user_id', context.userId).select('id');
+    if (!rows?.length) throw new Error('Check-in não encontrado.');
+    return { ok: true };
+  });
+
+export const invalidateChallengeCheckin = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    checkinId: z.string().uuid(), reason: z.string().min(1).max(120),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await db(context).rpc('invalidate_challenge_checkin', {
+      p_checkin: data.checkinId, p_reason: cleanSocialText(data.reason, 120),
+    });
+    if (error) throw new Error('Só admin do grupo invalida check-in.');
+    return { ok: true };
+  });

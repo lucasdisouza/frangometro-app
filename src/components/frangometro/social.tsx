@@ -6,6 +6,7 @@ import { InfoText } from './info-text';
 import { useCloud } from './cloud-provider';
 import { useComplete } from './complete-state';
 import { shareableWorkoutPost, sensitiveWarnings } from './social-rules';
+import { CompetitionPanel } from './competition';
 import { REACTION_KINDS, REACTION_LABELS } from '@/lib/social-store';
 import {
   activateSocial, createSocialPost, deleteSocialIdentity, deleteSocialPost,
@@ -136,6 +137,8 @@ export function SocialPanel() {
         </div>}
       </article>)}
     </section>
+
+    {!me.paused && <CompetitionPanel meId={me.userId} today={c.today} trainedToday={!!todayWorkout} />}
 
     <section aria-label="Amigos">
       <span className="e-label">AMIGOS ({state.friends.length})</span>

@@ -2,7 +2,7 @@
 // Regra do Lucas: TODA melhoria que muda o uso entra aqui, SEMPRE; ajustes e correções não.
 // Para anunciar: acrescente os itens com uma `versao` nova (maior que a última). A pessoa vê só o que ainda não viu.
 export type Novidade = { id: string; titulo: string; texto: string; onde: string; versao: string };
-const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2';
+const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2'; const v12 = '2026-12-23.3';
 const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'falar', titulo: 'Falar a refeição', texto: 'Toca em Falar, diz o que comeu e toca em Parar. A IA separa os itens e você confere antes de lançar.', onde: 'Comer › Adicionar › Descrever ou falar' },
   { id: 'rotulo', titulo: 'Ler rótulo', texto: 'Foto da tabela nutricional da embalagem vira alimento seu, com os valores certos.', onde: 'Comer › Adicionar › Ler rótulo' },
@@ -42,8 +42,10 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'catalogo-completo', titulo: 'Biblioteca de exercícios completa', texto: 'Mais de 980 exercícios, todos com foto, passo a passo e dica. A busca entende voador, pec deck, pulley, serrote e hip thrust.', onde: 'Treino › Biblioteca' },
 ], [
   { id: 'amigos', titulo: 'Amigos no Frangômetro', texto: 'Ativa em Perfil › Amigos: feed só de amigos mútuos, sem algoritmo. Compartilha o treino feito, reage e bloqueia quem quiser. Peso e dieta nunca aparecem.', onde: 'Perfil › Amigos e feed' },
+], [
+  { id: 'frangada', titulo: 'Frangada: competição com amigos', texto: 'Cria um grupo, convida por código e disputa desafio de constância pela sua meta pessoal. Descanso planejado conta, excesso não vira vantagem.', onde: 'Perfil › Amigos e feed' },
 ]];
-const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11];
+const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12];
 export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));
 export const NOVIDADES_VERSAO = versoes.at(-1)!;
 /** O que a pessoa ainda não viu: tudo das versões depois da marca dela. */

@@ -19,9 +19,10 @@ Regras puras já no código: `src/components/frangometro/social-rules.ts` + test
   privado com URL temporária, nunca pública permanente.
 - Rate limit no servidor (fonte: `RATE_LIMITS` em social-rules.ts).
 
-## Schema (aplicar via Lovable — banco é gerenciado por ele, AGENTS.md)
-Não editar `supabase/migrations/` à mão. Pedir ao Lovable as tabelas abaixo,
-todas com RLS ligado e **negar por padrão**:
+## Schema (Supabase direto, sem Lovable — decisão de Lucas 23/12/2026)
+Migration versionada: `supabase/migrations/20261223000100_social_fase1.sql`,
+aplicada com `supabase db push` ou SQL Editor com a credencial do dono.
+Tabelas abaixo, todas com RLS ligado e **negar por padrão**:
 
 - `social_profiles(user_id PK FK profiles, username unique citext, display_name,
   bio, avatar_path, discoverable bool default false, opted_in_at, paused bool,
@@ -65,19 +66,22 @@ Nunca ler `frango_docs`/peso/dieta para montar feed.
 - Pausar social / excluir identidade social sem apagar treino/dieta.
 
 ## Antes de lançar (checklist)
-- [ ] Schema + RLS aplicados via Lovable e testados como: visitante, dono,
+- [x] Schema + RLS testados em Postgres local (stubs auth/storage): dono,
+      amigo, não amigo, bloqueado, anon. Falta aplicar no projeto real e
+      repetir como: visitante, dono,
       amigo, não amigo, ex-amigo, bloqueado, bloqueador.
 - [ ] Denúncia chega a fila com responsável e prazo; foto denunciada sai do ar.
 - [ ] Termos do social + idade 18+ + aviso de privacidade (LGPD) publicados.
 - [ ] Rate limit e anti-enumeração de username ativos no servidor.
 - [ ] Excluir conta/identidade social apaga posts, mídia e relações.
 
-## Implementação fase 1 (23/12/2026)
-Sem tabela nova: documentos JSON no bucket privado existente, só o servidor
-(service role) lê/escreve e revalida amizade/bloqueio em cada ação
-(`src/lib/social.functions.ts` + regras puras testadas em `social-rules.ts` e
-`src/lib/social-store.ts`). UI em Perfil › Amigos (`social.tsx`): ativar
-opt-in 18+, busca por @ exato com descoberta ligada, pedido/aceite/recusa,
-feed cronológico só de amigos, post explícito (treino de hoje opcional),
-reações do Rael, denunciar, bloquear/desbloquear, pausar e apagar o social.
-Foto de post e comentários ficam para a fase 2, junto dos desafios.
+## Estado (23/12/2026)
+Migration escrita e provada em Postgres local descartável (amizade mútua,
+aceite só de quem não pediu, feed só de amigo, bloqueio revoga, denúncia só
+do autor, anon negado). Server functions em `src/lib/social.functions.ts`
+sobre as tabelas (RLS como fronteira; service role só no resgate de convite).
+**Falta aplicar no Supabase real**: neste ambiente não há credencial de banco
+(sem `DATABASE_URL`/access token; segredos vivem no Worker Cloudflare).
+Aplicar com `supabase db push` ou colando a migration no SQL Editor do
+projeto, depois regenerar os types. Decisões fechadas por Lucas: amizade
+mútua, feed só de amigos, fase 1, 18+.

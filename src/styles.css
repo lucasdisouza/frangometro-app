@@ -2854,3 +2854,14 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 .social-post header{display:grid;gap:2px}
 .social-post p{margin:0;overflow-wrap:anywhere}
 .social-actions button[data-active=true]{outline:2px solid var(--primary);outline-offset:1px}
+.competition-group{display:grid;gap:12px}
+.competition-challenge{display:grid;gap:10px;padding:12px;border:1px solid var(--border);border-radius:14px}
+.competition-challenge header{display:grid;gap:2px}
+.competition-challenge header span{color:var(--muted-foreground);font-size:.85rem}
+.competition-form{display:grid;gap:10px}
+.competition-progress{margin:0}
+.competition-ranking{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.competition-ranking li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;background:var(--muted)}
+.competition-ranking li[data-me=true]{outline:2px solid var(--primary);outline-offset:1px}
+.competition-ranking small{color:var(--muted-foreground)}
+.competition-checkins summary{cursor:pointer;min-height:44px;display:flex;align-items:center}

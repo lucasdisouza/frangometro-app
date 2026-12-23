@@ -2,128 +2,94 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import {
-  BIO_MAX, POST_TEXT_MAX, RATE_LIMITS, FRIEND_REQUEST_EXPIRY_MS,
-  cleanSocialText, normalizeUsername, sensitiveWarnings, validUsername, withinRateLimit,
+  BIO_MAX, POST_TEXT_MAX, FRIEND_REQUEST_EXPIRY_MS,
+  cleanSocialText, normalizeUsername, sensitiveWarnings, validUsername,
 } from '@/components/frangometro/social-rules';
-import {
-  REACTION_KINDS, REPORT_CATEGORIES, blockedIdsOf, friendIdsOf, friendshipAlive,
-  otherOf, pairKey, postVisibleTo, publicProfile, reactionSummary,
-  type Friendship, type SocialBlock, type SocialPost, type SocialProfile, type SocialReaction,
-} from './social-store';
+import { REACTION_KINDS, REPORT_CATEGORIES, reactionSummary } from './social-store';
 
-// Social fase 1 (amigos mútuos, feed privado opt-in). Documentos JSON no bucket
-// privado que já existe; só o servidor (service role) lê/escreve e toda ação
-// revalida amizade/bloqueio aqui — esconder botão não é controle. Nenhum dado
-// de saúde (peso, dieta, localização, horário) entra: post é texto explícito.
-const BUCKET = 'frango-media';
-const ROOT = 'social';
-const recent = new Map<string, number[]>();
+// Social fase 1 (amigos mútuos, feed privado opt-in) — Supabase direto, sem
+// Lovable. Tabelas + RLS na migration supabase/migrations/20261223000100:
+// context.supabase roda como a pessoa logada e o RLS é a fronteira real
+// (amigo vê, estranho/bloqueado não, aceite só de quem não pediu, rate limit
+// por trigger). Service role só no resgate de convite (hash ilegível por RLS).
+// Nenhum dado de saúde entra: post é cópia minimizada e explícita, nunca
+// leitura de frango_docs. Tipos gerados: regenerar após aplicar a migration
+// (`supabase gen types typescript`) e remover o cast Db.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Db = any;
+const db = (ctx: { supabase: unknown }): Db => ctx.supabase as Db;
 
-function rateLimit(userId: string, action: keyof typeof RATE_LIMITS) {
-  const key = `${userId}:${action}`; const now = Date.now();
-  const last = (recent.get(key) ?? []).filter(t => now - t < 60 * 60_000);
-  if (!withinRateLimit(last, RATE_LIMITS[action], now)) throw new Error('Muitas ações seguidas. Tente de novo daqui a pouco.');
-  recent.set(key, [...last, now]);
-}
+const PROFILE_COLS = 'user_id, username, display_name, bio, discoverable, share_workouts, paused, created_at, updated_at';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const pub = (p: any) => p && ({
+  userId: p.user_id, username: p.username, displayName: p.display_name,
+  bio: p.bio, discoverable: p.discoverable, paused: p.paused,
+});
+const pair = (a: string, b: string) => (a < b ? { user_a: a, user_b: b } : { user_a: b, user_b: a });
+const rateMsg = (e: Db, fallback: string) =>
+  e?.message?.includes('rate_limit') ? 'Muitas ações seguidas. Tente de novo daqui a pouco.' : fallback;
 
-async function store() {
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  return supabaseAdmin.storage.from(BUCKET);
+async function myProfile(s: Db, uid: string) {
+  const { data } = await s.from('social_profiles').select(PROFILE_COLS).eq('user_id', uid).maybeSingle();
+  return data ?? null;
 }
-async function readJson<T>(path: string): Promise<T | null> {
-  const s = await store();
-  const { data, error } = await s.download(path);
-  if (error || !data) return null;
-  try { return JSON.parse(await data.text()) as T; } catch { return null; }
-}
-async function writeJson(path: string, value: unknown, upsert = true): Promise<boolean> {
-  const s = await store();
-  const body = new Blob([JSON.stringify(value)], { type: 'application/json' });
-  const { error } = await s.upload(path, body, { contentType: 'application/json', upsert });
-  return !error;
-}
-async function removePaths(paths: string[]) {
-  if (!paths.length) return;
-  const s = await store();
-  await s.remove(paths);
-}
-async function listFolder(folder: string, limit = 1000): Promise<string[]> {
-  const s = await store();
-  const { data, error } = await s.list(folder, { limit, sortBy: { column: 'name', order: 'desc' } });
-  if (error || !data) return [];
-  return data.filter(f => f.name.endsWith('.json')).map(f => `${folder}/${f.name}`);
-}
-async function readMany<T>(paths: string[]): Promise<T[]> {
-  const out: T[] = [];
-  for (const p of paths) { const v = await readJson<T>(p); if (v) out.push(v); }
-  return out;
-}
-
-const profilePath = (uid: string) => `${ROOT}/profiles/${uid}.json`;
-const usernamePath = (u: string) => `${ROOT}/usernames/${u}.json`;
-const friendshipPath = (x: string, y: string) => `${ROOT}/friendships/${pairKey(x, y)}.json`;
-const blockPath = (blocker: string, blocked: string) => `${ROOT}/blocks/${blocker}__${blocked}.json`;
-
-async function myProfile(uid: string) { return readJson<SocialProfile>(profilePath(uid)); }
-async function requireProfile(uid: string): Promise<SocialProfile> {
-  const p = await myProfile(uid);
+async function requireProfile(s: Db, uid: string) {
+  const p = await myProfile(s, uid);
   if (!p) throw new Error('Ative seu perfil social primeiro.');
   return p;
 }
-async function allFriendshipsOf(uid: string): Promise<Friendship[]> {
-  const paths = (await listFolder(`${ROOT}/friendships`)).filter(p => p.includes(uid));
-  const all = await readMany<Friendship>(paths);
-  return all.filter(f => f.a === uid || f.b === uid);
-}
-async function allBlocksOf(uid: string): Promise<SocialBlock[]> {
-  const paths = (await listFolder(`${ROOT}/blocks`)).filter(p => p.includes(uid));
-  const all = await readMany<SocialBlock>(paths);
-  return all.filter(b => b.blocker === uid || b.blocked === uid);
-}
-async function profileOf(uid: string) { return readJson<SocialProfile>(profilePath(uid)); }
 
 export const getSocialState = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const me = context.userId; const now = Date.now();
-  const profile = await myProfile(me);
+  const me = context.userId; const s = db(context);
+  const profile = await myProfile(s, me);
   if (!profile) return { profile: null, friends: [], incoming: [], outgoing: [], blocked: [], feed: [] };
-  const [friendships, blocks] = await Promise.all([allFriendshipsOf(me), allBlocksOf(me)]);
-  const alive = friendships.filter(f => friendshipAlive(f, now));
-  const friendIds = friendIdsOf(alive, me, now);
-  const blockedIds = blockedIdsOf(blocks, me);
-  const people = new Map<string, ReturnType<typeof publicProfile>>();
-  const loadPerson = async (uid: string) => {
-    if (!people.has(uid)) { const p = await profileOf(uid); if (p) people.set(uid, publicProfile(p)); }
-    return people.get(uid) ?? null;
-  };
+  const now = Date.now();
+  const [{ data: friendships }, { data: blocks }, { data: posts }, { data: myReports }] = await Promise.all([
+    s.from('friendships').select('user_a, user_b, requested_by, status, expires_at')
+      .or(`user_a.eq.${me},user_b.eq.${me}`),
+    s.from('blocks').select('blocked_id').eq('blocker_id', me),
+    // RLS já filtra o feed: só meu post ou de amigo mútuo sem bloqueio/pausa.
+    s.from('social_posts').select('id, author_id, kind, text, created_at')
+      .order('created_at', { ascending: false }).limit(50),
+    s.from('social_reports').select('target_id').eq('reporter_id', me).eq('target_kind', 'post'),
+  ]);
+  const alive = (friendships ?? []).filter((f: Db) =>
+    f.status === 'amigos' || Date.parse(f.expires_at) > now);
+  const otherIds = [...new Set([
+    ...alive.map((f: Db) => (f.user_a === me ? f.user_b : f.user_a)),
+    ...(blocks ?? []).map((b: Db) => b.blocked_id),
+    ...(posts ?? []).map((p: Db) => p.author_id),
+  ])].filter(id => id !== me);
+  const { data: people } = otherIds.length
+    ? await s.from('social_profiles').select(PROFILE_COLS).in('user_id', otherIds)
+    : { data: [] };
+  const byId = new Map((people ?? []).map((p: Db) => [p.user_id, pub(p)]));
   const friends = []; const incoming = []; const outgoing = [];
   for (const f of alive) {
-    const other = otherOf(f, me);
-    if (blockedIds.has(other)) continue;
-    const person = await loadPerson(other);
+    const person = byId.get(f.user_a === me ? f.user_b : f.user_a);
     if (!person) continue;
     if (f.status === 'amigos') friends.push(person);
-    else if (f.requestedBy === me) outgoing.push(person);
+    else if (f.requested_by === me) outgoing.push(person);
     else incoming.push(person);
   }
-  const blocked = [];
-  for (const b of blocks) if (b.blocker === me) { const p = await loadPerson(b.blocked); if (p) blocked.push(p); }
-  // Feed: posts recentes de mim e de amigos mútuos, cronológico.
-  const postPaths = (await listFolder(`${ROOT}/posts`, 200)).slice(0, 100);
-  const posts = await readMany<SocialPost>(postPaths);
-  const reportPaths = (await listFolder(`${ROOT}/reports`, 200)).filter(p => p.includes(me));
-  const myReports = await readMany<{ reporterId: string; targetId: string }>(reportPaths);
-  const reportedByMe = new Set(myReports.filter(r => r.reporterId === me).map(r => r.targetId));
-  const reactionPaths = await listFolder(`${ROOT}/reactions`);
-  const reactions = await readMany<SocialReaction>(reactionPaths.slice(0, 500));
-  const feed = [];
-  for (const post of posts.sort((x, y) => y.createdAt.localeCompare(x.createdAt))) {
-    const author = post.authorId === me ? publicProfile(profile) : await loadPerson(post.authorId);
-    if (!author) continue;
-    if (!postVisibleTo(post, me, friendIds, blockedIds, author.paused, reportedByMe)) continue;
-    feed.push({ ...post, author, reactions: reactionSummary(reactions, post.id, me) });
-    if (feed.length >= 50) break;
-  }
-  return { profile: { ...publicProfile(profile), shareWorkouts: profile.shareWorkouts }, friends, incoming, outgoing, blocked, feed };
+  const blocked = (blocks ?? []).map((b: Db) => byId.get(b.blocked_id)).filter(Boolean);
+  const reportedByMe = new Set((myReports ?? []).map((r: Db) => r.target_id));
+  const visible = (posts ?? []).filter((p: Db) => !reportedByMe.has(p.id));
+  const { data: reactions } = visible.length
+    ? await s.from('social_reactions').select('post_id, user_id, kind')
+        .in('post_id', visible.map((p: Db) => p.id))
+    : { data: [] };
+  const feed = visible.map((p: Db) => ({
+    id: p.id, authorId: p.author_id, kind: p.kind, text: p.text, createdAt: p.created_at,
+    author: p.author_id === me ? pub(profile) : byId.get(p.author_id) ?? null,
+    reactions: reactionSummary(
+      (reactions ?? []).map((r: Db) => ({ postId: r.post_id, userId: r.user_id, kind: r.kind, createdAt: '' })),
+      p.id, me),
+  })).filter((p: Db) => p.author);
+  return {
+    profile: { ...pub(profile), shareWorkouts: profile.share_workouts },
+    friends, incoming, outgoing, blocked, feed,
+  };
 });
 
 export const activateSocial = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
@@ -132,23 +98,18 @@ export const activateSocial = createServerFn({ method: 'POST' }).middleware([req
     bio: z.string().max(BIO_MAX).optional(), discoverable: z.boolean(), adult: z.literal(true),
   }).parse(d))
   .handler(async ({ data, context }) => {
-    const me = context.userId;
-    if (await myProfile(me)) throw new Error('Seu perfil social já está ativo.');
+    const me = context.userId; const s = db(context);
+    if (await myProfile(s, me)) throw new Error('Seu perfil social já está ativo.');
     const username = normalizeUsername(data.username);
     if (!validUsername(username)) throw new Error('Username inválido: 3 a 20 letras minúsculas, números, ponto ou sublinhado.');
-    const claimed = await writeJson(usernamePath(username), { userId: me }, false);
-    if (!claimed) throw new Error('Esse @ já está em uso. Escolha outro.');
-    const now = new Date().toISOString();
-    const profile: SocialProfile = {
-      userId: me, username, displayName: cleanSocialText(data.displayName, 40),
+    const warnings = sensitiveWarnings(`${data.displayName} ${data.bio ?? ''}`);
+    if (warnings.length) throw new Error(`Tire do perfil: ${warnings.join(', ')}.`);
+    const { data: row, error } = await s.from('social_profiles').insert({
+      user_id: me, username, display_name: cleanSocialText(data.displayName, 40),
       bio: cleanSocialText(data.bio ?? '', BIO_MAX), discoverable: data.discoverable,
-      shareWorkouts: false, paused: false, createdAt: now, updatedAt: now,
-    };
-    if (!await writeJson(profilePath(me), profile)) {
-      await removePaths([usernamePath(username)]);
-      throw new Error('Não consegui ativar agora. Tente de novo.');
-    }
-    return { profile: publicProfile(profile) };
+    }).select(PROFILE_COLS).single();
+    if (error) throw new Error(error.code === '23505' ? 'Esse @ já está em uso. Escolha outro.' : 'Não consegui ativar agora. Tente de novo.');
+    return { profile: pub(row) };
   });
 
 export const updateSocialProfile = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
@@ -157,65 +118,73 @@ export const updateSocialProfile = createServerFn({ method: 'POST' }).middleware
     discoverable: z.boolean(), shareWorkouts: z.boolean(), paused: z.boolean(),
   }).parse(d))
   .handler(async ({ data, context }) => {
-    const me = context.userId; const profile = await requireProfile(me);
-    const next: SocialProfile = { ...profile, displayName: cleanSocialText(data.displayName, 40), bio: cleanSocialText(data.bio, BIO_MAX), discoverable: data.discoverable, shareWorkouts: data.shareWorkouts, paused: data.paused, updatedAt: new Date().toISOString() };
-    if (!await writeJson(profilePath(me), next)) throw new Error('Não consegui salvar agora.');
+    const s = db(context); await requireProfile(s, context.userId);
+    const warnings = sensitiveWarnings(`${data.displayName} ${data.bio}`);
+    if (warnings.length) throw new Error(`Tire do perfil: ${warnings.join(', ')}.`);
+    const { error } = await s.from('social_profiles').update({
+      display_name: cleanSocialText(data.displayName, 40),
+      bio: cleanSocialText(data.bio, BIO_MAX), discoverable: data.discoverable,
+      share_workouts: data.shareWorkouts, paused: data.paused,
+      updated_at: new Date().toISOString(),
+    }).eq('user_id', context.userId);
+    if (error) throw new Error('Não consegui salvar agora.');
     return { ok: true };
   });
 
 export const searchSocialUser = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ username: z.string().min(3).max(24) }).parse(d))
   .handler(async ({ data, context }) => {
-    const me = context.userId; await requireProfile(me);
+    const s = db(context); await requireProfile(s, context.userId);
     const username = normalizeUsername(data.username);
     if (!validUsername(username)) return { person: null };
-    const claim = await readJson<{ userId: string }>(usernamePath(username));
-    if (!claim || claim.userId === me) return { person: null };
-    const [person, blocks] = await Promise.all([profileOf(claim.userId), allBlocksOf(me)]);
-    // Busca só acha quem ligou a descoberta; bloqueio esconde dos dois lados.
-    if (!person || !person.discoverable || person.paused || blockedIdsOf(blocks, me).has(person.userId)) return { person: null };
-    return { person: publicProfile(person) };
+    // RLS: só devolve quem ligou a descoberta (ou amigo), nunca bloqueado/pausado.
+    const { data: row } = await s.from('social_profiles').select(PROFILE_COLS)
+      .eq('username', username).neq('user_id', context.userId).maybeSingle();
+    return { person: row ? pub(row) : null };
   });
 
 export const socialFriendAction = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({
-    targetUserId: z.string().min(1).max(80),
+    targetUserId: z.string().uuid(),
     action: z.enum(['pedir', 'aceitar', 'recusar', 'desfazer', 'bloquear', 'desbloquear']),
   }).parse(d))
   .handler(async ({ data, context }) => {
-    const me = context.userId; const target = data.targetUserId;
+    const me = context.userId; const target = data.targetUserId; const s = db(context);
     if (target === me) throw new Error('Você já é seu melhor amigo de treino.');
-    await requireProfile(me);
-    const targetProfile = await profileOf(target);
-    if (!targetProfile && data.action !== 'desbloquear') throw new Error('Essa pessoa não tem perfil social ativo.');
-    const now = Date.now(); const nowIso = new Date(now).toISOString();
+    await requireProfile(s, me);
+    const p = pair(me, target);
     if (data.action === 'bloquear') {
-      await writeJson(blockPath(me, target), { blocker: me, blocked: target, createdAt: nowIso } satisfies SocialBlock);
-      await removePaths([friendshipPath(me, target)]);
+      const { error } = await s.from('blocks').insert({ blocker_id: me, blocked_id: target });
+      if (error && error.code !== '23505') throw new Error('Não consegui bloquear.');
+      await s.from('friendships').delete().match(p);
       return { ok: true };
     }
-    if (data.action === 'desbloquear') { await removePaths([blockPath(me, target)]); return { ok: true }; }
-    const blocks = await allBlocksOf(me);
-    if (blockedIdsOf(blocks, me).has(target)) throw new Error('Não é possível interagir com essa pessoa.');
-    const path = friendshipPath(me, target);
-    const current = await readJson<Friendship>(path);
-    const alive = current && friendshipAlive(current, now) ? current : null;
+    if (data.action === 'desbloquear') {
+      await s.from('blocks').delete().match({ blocker_id: me, blocked_id: target });
+      return { ok: true };
+    }
     if (data.action === 'pedir') {
-      rateLimit(me, 'pedidosAmizade');
-      if (alive) throw new Error(alive.status === 'amigos' ? 'Vocês já são amigos.' : 'Já existe um pedido entre vocês.');
-      if (targetProfile?.paused) throw new Error('Essa pessoa pausou o social.');
-      const [a, b] = me < target ? [me, target] : [target, me];
-      const f: Friendship = { a, b, status: 'pendente', requestedBy: me, createdAt: nowIso, updatedAt: nowIso, expiresAt: new Date(now + FRIEND_REQUEST_EXPIRY_MS).toISOString() };
-      if (!await writeJson(path, f)) throw new Error('Não consegui enviar o pedido.');
+      // Pedido vencido sai da frente; RLS barra bloqueio/pausa/sem perfil.
+      await s.from('friendships').delete().match(p)
+        .eq('status', 'pendente').lt('expires_at', new Date().toISOString());
+      const { error } = await s.from('friendships').insert({
+        ...p, requested_by: me,
+        expires_at: new Date(Date.now() + FRIEND_REQUEST_EXPIRY_MS).toISOString(),
+      });
+      if (error) throw new Error(rateMsg(error,
+        error.code === '23505' ? 'Já existe um pedido ou amizade entre vocês.'
+          : 'Não é possível pedir agora (perfil pausado ou bloqueio).'));
       return { ok: true };
     }
     if (data.action === 'aceitar') {
-      if (!alive || alive.status !== 'pendente' || alive.requestedBy === me) throw new Error('Não há pedido dessa pessoa para aceitar.');
-      if (!await writeJson(path, { ...alive, status: 'amigos', updatedAt: nowIso })) throw new Error('Não consegui aceitar agora.');
+      // RLS: update só de quem NÃO pediu e só para 'amigos'.
+      const { data: rows, error } = await s.from('friendships')
+        .update({ status: 'amigos' }).match(p).select('status');
+      if (error || !rows?.length) throw new Error('Não há pedido dessa pessoa para aceitar.');
       return { ok: true };
     }
     // recusar / desfazer: apaga a relação, sem aviso à outra pessoa.
-    if (alive) await removePaths([path]);
+    await s.from('friendships').delete().match(p);
     return { ok: true };
   });
 
@@ -225,43 +194,42 @@ export const createSocialPost = createServerFn({ method: 'POST' }).middleware([r
     confirmSensitive: z.boolean().optional(),
   }).parse(d))
   .handler(async ({ data, context }) => {
-    const me = context.userId; const profile = await requireProfile(me);
+    const me = context.userId; const s = db(context);
+    const profile = await requireProfile(s, me);
     if (profile.paused) throw new Error('Seu social está pausado. Despause para postar.');
-    rateLimit(me, 'posts');
     const text = cleanSocialText(data.text, POST_TEXT_MAX);
     if (!text) throw new Error('Escreva algo antes de postar.');
     const warnings = sensitiveWarnings(text);
     if (warnings.length && !data.confirmSensitive) throw new Error(`Isso parece conter ${warnings.join(', ')}. Confirme se quer postar mesmo assim.`);
-    const now = Date.now();
-    const id = `${new Date(now).toISOString().replace(/[:.]/g, '-')}-${Math.random().toString(36).slice(2, 10)}`;
-    const post: SocialPost = { id, authorId: me, kind: data.kind, text, createdAt: new Date(now).toISOString() };
-    if (!await writeJson(`${ROOT}/posts/${id}.json`, post, false)) throw new Error('Não consegui postar agora.');
-    return { post };
+    const { data: row, error } = await s.from('social_posts')
+      .insert({ author_id: me, kind: data.kind, text })
+      .select('id, author_id, kind, text, created_at').single();
+    if (error) throw new Error(rateMsg(error, 'Não consegui postar agora.'));
+    return { post: { id: row.id, authorId: row.author_id, kind: row.kind, text: row.text, createdAt: row.created_at } };
   });
 
 export const deleteSocialPost = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ postId: z.string().min(1).max(80) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ postId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const post = await readJson<SocialPost>(`${ROOT}/posts/${data.postId}.json`);
-    if (!post || post.authorId !== context.userId) throw new Error('Post não encontrado.');
-    await removePaths([`${ROOT}/posts/${data.postId}.json`]);
+    const { data: rows } = await db(context).from('social_posts')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', data.postId).eq('author_id', context.userId).select('id');
+    if (!rows?.length) throw new Error('Post não encontrado.');
     return { ok: true };
   });
 
 export const reactSocial = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ postId: z.string().min(1).max(80), kind: z.enum(REACTION_KINDS) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ postId: z.string().uuid(), kind: z.enum(REACTION_KINDS) }).parse(d))
   .handler(async ({ data, context }) => {
-    const me = context.userId; await requireProfile(me); rateLimit(me, 'reacoes');
-    const post = await readJson<SocialPost>(`${ROOT}/posts/${data.postId}.json`);
-    if (!post || post.deletedAt) throw new Error('Post não encontrado.');
-    if (post.authorId !== me) {
-      const [friendships, blocks] = await Promise.all([allFriendshipsOf(me), allBlocksOf(me)]);
-      if (!friendIdsOf(friendships, me, Date.now()).has(post.authorId) || blockedIdsOf(blocks, me).has(post.authorId)) throw new Error('Só amigos podem reagir.');
-    }
-    const path = `${ROOT}/reactions/${data.postId}__${me}.json`;
-    const current = await readJson<SocialReaction>(path);
-    if (current?.kind === data.kind) await removePaths([path]);
-    else await writeJson(path, { postId: data.postId, userId: me, kind: data.kind, createdAt: new Date().toISOString() } satisfies SocialReaction);
+    const me = context.userId; const s = db(context);
+    await requireProfile(s, me);
+    const { data: current } = await s.from('social_reactions').select('kind')
+      .match({ post_id: data.postId, user_id: me }).maybeSingle();
+    // RLS: insert só em post visível (meu ou de amigo sem bloqueio).
+    const { error } = current?.kind === data.kind
+      ? await s.from('social_reactions').delete().match({ post_id: data.postId, user_id: me })
+      : await s.from('social_reactions').upsert({ post_id: data.postId, user_id: me, kind: data.kind });
+    if (error) throw new Error('Só amigos podem reagir.');
     return { ok: true };
   });
 
@@ -271,29 +239,79 @@ export const reportSocial = createServerFn({ method: 'POST' }).middleware([requi
     category: z.enum(REPORT_CATEGORIES),
   }).parse(d))
   .handler(async ({ data, context }) => {
-    const me = context.userId; await requireProfile(me); rateLimit(me, 'denuncias');
-    const now = Date.now();
-    const id = `${me}-${new Date(now).toISOString().replace(/[:.]/g, '-')}-${Math.random().toString(36).slice(2, 8)}`;
-    const ok = await writeJson(`${ROOT}/reports/${id}.json`, {
-      id, reporterId: me, targetKind: data.targetKind, targetId: data.targetId,
-      category: data.category, createdAt: new Date(now).toISOString(), status: 'aberta',
-    }, false);
-    if (!ok) throw new Error('Não consegui registrar a denúncia.');
+    const me = context.userId; const s = db(context);
+    await requireProfile(s, me);
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.targetId);
+    const { error } = await s.from('social_reports').insert({
+      reporter_id: me, target_kind: data.targetKind,
+      target_id: data.targetKind === 'post' && isUuid ? data.targetId : null,
+      target_user_id: data.targetKind === 'perfil' && isUuid ? data.targetId : null,
+      category: data.category,
+    });
+    if (error) throw new Error(rateMsg(error, 'Não consegui registrar a denúncia.'));
     return { ok: true };
   });
 
 export const deleteSocialIdentity = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const me = context.userId; const profile = await myProfile(me);
-  if (!profile) return { ok: true };
-  const [friendships, blocks, postPaths, reactionPaths] = await Promise.all([
-    listFolder(`${ROOT}/friendships`), listFolder(`${ROOT}/blocks`),
-    listFolder(`${ROOT}/posts`, 1000), listFolder(`${ROOT}/reactions`),
-  ]);
-  const myPosts = (await readMany<SocialPost>(postPaths)).filter(p => p.authorId === me).map(p => `${ROOT}/posts/${p.id}.json`);
-  await removePaths([
-    profilePath(me), usernamePath(profile.username), ...myPosts,
-    ...friendships.filter(p => p.includes(me)), ...blocks.filter(p => p.includes(me)),
-    ...reactionPaths.filter(p => p.endsWith(`__${me}.json`)),
-  ]);
+  const me = context.userId; const s = db(context);
+  if (!await myProfile(s, me)) return { ok: true };
+  await s.from('social_posts').delete().eq('author_id', me);
+  await s.from('friendships').delete().or(`user_a.eq.${me},user_b.eq.${me}`);
+  await s.from('blocks').delete().eq('blocker_id', me);
+  await s.from('invite_codes').delete().eq('owner_id', me);
+  const { error } = await s.from('social_profiles').delete().eq('user_id', me);
+  if (error) throw new Error('Não consegui apagar a identidade social.');
   return { ok: true };
 });
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+export const createInviteCode = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const s = db(context); await requireProfile(s, context.userId);
+    const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const code = [...crypto.getRandomValues(new Uint8Array(9))]
+      .map(b => alphabet[b % alphabet.length]).join('');
+    const { error } = await s.from('invite_codes')
+      .insert({ code_hash: await sha256Hex(code), owner_id: context.userId });
+    if (error) throw new Error('Não consegui gerar o convite.');
+    return { code, expiresInDays: 7, maxUses: 5 };
+  });
+
+/** Resgate: service role só para achar o hash; amizade nasce 'amigos' porque
+ *  quem convidou já consentiu e quem resgata também. Bloqueio/pausa barram. */
+export const redeemInviteCode = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ code: z.string().min(6).max(20) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = context.userId;
+    await requireProfile(db(context), me);
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const admin = supabaseAdmin as Db;
+    const { data: invite } = await admin.from('invite_codes')
+      .select('code_hash, owner_id, expires_at, max_uses, uses, revoked_at')
+      .eq('code_hash', await sha256Hex(data.code.trim().toUpperCase())).maybeSingle();
+    if (!invite || invite.revoked_at || new Date(invite.expires_at) < new Date()
+        || invite.uses >= invite.max_uses) throw new Error('Convite inválido ou vencido.');
+    if (invite.owner_id === me) throw new Error('Esse convite é seu.');
+    const { data: blocked } = await admin.from('blocks').select('blocker_id')
+      .or(`and(blocker_id.eq.${me},blocked_id.eq.${invite.owner_id}),and(blocker_id.eq.${invite.owner_id},blocked_id.eq.${me})`)
+      .limit(1);
+    if (blocked?.length) throw new Error('Convite inválido ou vencido.');
+    const { data: profiles } = await admin.from('social_profiles')
+      .select('user_id, paused').in('user_id', [me, invite.owner_id]);
+    if ((profiles ?? []).length < 2 || profiles.some((p: Db) => p.paused)) {
+      throw new Error('Os dois precisam estar com o social ativo.');
+    }
+    const { error } = await admin.from('friendships').insert({
+      ...pair(me, invite.owner_id), requested_by: invite.owner_id, status: 'amigos',
+    });
+    if (error && error.code !== '23505') throw new Error('Não consegui usar o convite.');
+    if (!error) {
+      await admin.from('invite_codes').update({ uses: invite.uses + 1 })
+        .eq('code_hash', invite.code_hash);
+    }
+    return { ok: true };
+  });
