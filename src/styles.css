@@ -2073,10 +2073,10 @@ input,textarea,[contenteditable=true],.papo-reader,.papo-reader *,.papo-conversa
 @media(max-height:600px){.today-hero-v3 .today-dial-button{height:100px!important}}
 /* Treino > Plano da semana (redesenho) */
 .plan-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 14px}
-.plan-week>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:76px;min-height:0;padding:6px 0;border-radius:16px;background:var(--card);border:1px solid var(--border);box-shadow:none!important}
-.plan-week small{font-size:11px;text-transform:lowercase;opacity:.75}
+.plan-week>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:82px;min-height:82px;min-width:0;padding:6px 2px;border-radius:16px;background:var(--card);border:1px solid var(--border);box-shadow:none!important}
+.plan-week small{font-size:11px;line-height:1.15;text-transform:lowercase;opacity:.75}
 .plan-week strong{font-size:18px;line-height:1}
-.plan-week span{font-size:10px;font-weight:800;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.plan-week span{display:block;width:100%;font-size:10px;line-height:1.15;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
 .plan-week>button[data-active=true]{background:#F6E58D!important;border-color:#F6E58D;color:#14130e!important}
 .plan-week>button[data-active=true] *{color:#14130e!important;opacity:1}
 .plan-day{display:flex;flex-direction:column;gap:10px;padding:18px;margin:0 0 16px;border-radius:24px;background:var(--card);border:1px solid var(--border)}
@@ -2768,7 +2768,8 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 /* Treino > Plano: semana + dia + calendário compactos (colapso real = <details> no JSX) */
 .training-overview{gap:10px}
 .plan-week{margin:4px 0 10px}
-.plan-week>button{height:64px}
+/* 82px: dia + número + nome da rotina a 13px (piso de leitura) sem cortar o nome na vertical */
+.plan-week>button{height:82px;min-height:82px}
 .plan-day{padding:14px;margin-bottom:10px;gap:8px}
 .tcal-title{margin:14px 0 0}
 .training-overview .tcal{gap:6px;margin-top:4px}
