@@ -72,6 +72,10 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [linkToken, setLinkToken] = useState('');
   const [linkNotice, setLinkNotice] = useState('');
+  const [photoSyncFailed, setPhotoSyncFailed] = useState(false);
+  const [photoPromptOff, setPhotoPromptOff] = useState(() => {
+    try { return Date.now() - Number(localStorage.getItem('frango-foto-convite-off') ?? 0) < 14 * 864e5; } catch { return false; }
+  });
 
   const load = useCallback(async () => {
     try { const r = await getSocialState({ data: { today: c.today } }) as Partial<SocialState>;
@@ -84,7 +88,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
           await updateSocialAvatar({ data: { avatarPath: path } });
           const r2 = await getSocialState({ data: { today: c.today } }) as Partial<SocialState>;
           if (r2.profile) r.profile = r2.profile;
-        } catch { /* tenta de novo na próxima abertura */ }
+        } catch { setPhotoSyncFailed(true); }
       }
       setState({ profile: r.profile ?? null, friends: r.friends ?? [], incoming: r.incoming ?? [], outgoing: r.outgoing ?? [], blocked: r.blocked ?? [], feed: r.feed ?? [], nudgesSentToday: r.nudgesSentToday ?? [], nudgesReceived: r.nudgesReceived ?? [] });
       window.dispatchEvent(new Event(FRIEND_REQUEST_REFRESH_EVENT));
@@ -193,6 +197,24 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
       </PersonTap></div>
     {error && <p role="alert" className="e-auth-error">{error}</p>}
     {notice && <div className="social-explain" role="status"><p style={{ margin: 0 }}>{notice}</p></div>}
+
+    {!me.avatarUrl && !me.paused && !photoPromptOff && <div className="social-explain" role="status">
+      <p style={{ margin: 0 }}><Camera aria-hidden="true" /> <strong>{photoSyncFailed ? 'Sua foto do Perfil ainda não subiu.' : 'A granja só vê suas iniciais.'}</strong>{' '}
+      {photoSyncFailed ? 'Tenta pôr a foto de novo aqui que ela aparece pra amigo e grupo.' : 'Põe uma foto pra amigo e grupo te reconhecerem de cara. Só quem você aceita ou divide grupo vê.'}</p>
+      <div className="social-actions">
+        <label className="frangada-photo-pick"><Camera aria-hidden="true" />Pôr minha foto
+          <input type="file" accept="image/*" aria-label="Pôr foto do perfil social" disabled={busy}
+            onChange={e => { const f = e.target.files?.[0]; e.target.value = '';
+              if (f) void run(async () => {
+                const path = await uploadSocialAvatar(f);
+                await updateSocialAvatar({ data: { avatarPath: path } });
+              }); }} /></label>
+        <Button variant="tool" size="touch" disabled={busy} onClick={() => {
+          try { localStorage.setItem('frango-foto-convite-off', String(Date.now())); } catch { /* sem storage, some nesta abertura */ }
+          setPhotoPromptOff(true);
+        }}>Agora não</Button>
+      </div>
+    </div>}
 
     {(view === 'feed' || view === 'amigos') && state.nudgesReceived.length > 0 && <section aria-label="Cutucadas de hoje"><span className="e-label">CUTUCADA DO RAEL HOJE</span>
       {state.nudgesReceived.map(p => <div className="social-explain" key={p.userId}><p style={{ margin: 0 }}><BellRing aria-hidden="true" /> <strong>@{p.username}</strong> cutucou você: bora aparecer hoje? Treino ou descanso planejado, os dois contam.</p></div>)}</section>}
