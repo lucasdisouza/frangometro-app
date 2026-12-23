@@ -3054,3 +3054,19 @@ button[data-active=true]:not(.e-tabs button):not(.frangada-tabs button):not(.ofe
   .page-skeleton .skeleton-line,.page-skeleton .skeleton-avatar,.page-skeleton .skeleton-lines i,.page-skeleton .skeleton-offer-img{animation:skeleton-pulse 1.2s ease-in-out infinite alternate}
   @keyframes skeleton-pulse{from{opacity:.55}to{opacity:1}}
 }
+
+/* ===== Macros do Comer compactos (print do Lucas, 23/12/2026 10:06) =====
+   A grade 2x2 com cartaozinho ficou gigante e empurrava as refeicoes.
+   Volta pra uma linha so, 4 colunas, sem cartao/borda: rotulo pequeno em
+   cima, numero compacto embaixo (meta arredondada no componente pra caber
+   sem vazar pro vizinho). Toque pra origem mantido, alvo >=44px. */
+.food-macro-line{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin-top:10px}
+.food-macro-line>button{min-width:0;padding:2px 0!important;border:0!important;border-radius:0;min-height:44px}
+.food-macro-line span{font-size:11px;line-height:1.2;white-space:nowrap}
+.food-macro-line strong{font-size:12.5px!important;line-height:1.25;white-space:nowrap;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.food-macro-line small{font-size:10px}
+@media(max-width:360px){.food-macro-line strong{font-size:11.5px!important}}
+.today-progress-row{min-width:0}
+.today-progress-row strong,.today-progress-row>span{white-space:normal;overflow-wrap:anywhere}
+.part-ring{min-width:0}
+.part-ring span{white-space:normal;overflow-wrap:anywhere;line-height:1.2}

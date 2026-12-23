@@ -6,15 +6,17 @@ import { describe, expect, it } from 'vitest';
 // Trava a grade 2x2 e o numero quebrando dentro da celula.
 describe('macros do Comer sem sobreposicao', () => {
   const css = readFileSync('src/styles.css', 'utf8');
-  const fix = css.slice(css.indexOf('Macros do Comer embaralhados'));
+  const fix = css.slice(css.indexOf('Macros do Comer compactos'));
 
-  it('grade 2x2 em vez de 4 colunas apertadas', () => {
-    expect(fix).toContain('.food-macro-line{grid-template-columns:repeat(2,minmax(0,1fr))!important');
+  it('uma linha so, 4 colunas, sem cartao gigante', () => {
+    expect(fix).toContain('.food-macro-line{grid-template-columns:repeat(4,minmax(0,1fr))!important');
+    expect(fix).toContain('border:0!important');
+    expect(fix).toContain('font-size:12.5px!important');
   });
 
-  it('numero quebra dentro da celula, nunca vaza pro vizinho', () => {
+  it('numero compacto nao vaza pro vizinho', () => {
     expect(fix).toContain('.food-macro-line>button{min-width:0');
-    expect(fix).toContain('white-space:normal!important;overflow-wrap:anywhere');
+    expect(fix).toContain('white-space:nowrap;letter-spacing:-.02em');
   });
 
   it('auditoria: grades de numero da Hoje tambem nao vazam', () => {
