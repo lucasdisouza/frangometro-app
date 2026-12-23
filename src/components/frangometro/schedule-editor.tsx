@@ -16,7 +16,6 @@ export function ScheduleEditor({ secondary = false, commitRef }: { secondary?: b
   const [week, setWeek] = useState<string[]>(() => weekFromPlan(plan));
   const [seq, setSeq] = useState<string[]>(() => isSequence ? plan.days.map(v => v || REST) : []);
   const [error, setError] = useState(''); const [saved, setSaved] = useState(false);
-  if (!c.routines.length) return <p className="ob-sub">Crie ao menos uma rotina primeiro (Treino &gt; Rotinas). Depois volte aqui para dizer em que dias treina.</p>;
   const touch = () => { setSaved(false); setError(''); };
   const options = (withRest: boolean) => <>{withRest && <option value="">{REST_NAME}</option>}{c.routines.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}{!withRest && <option value={REST}>{REST_NAME}</option>}</>;
   const commit = () => {
@@ -36,6 +35,7 @@ export function ScheduleEditor({ secondary = false, commitRef }: { secondary?: b
     };
     return () => { commitRef.current = null; };
   });
+  if (!c.routines.length) return <p className="ob-sub">Crie ao menos uma rotina primeiro (Treino &gt; Rotinas). Depois volte aqui para dizer em que dias treina.</p>;
   return <div className="ob-schedule sched">
     <div className="ob-modes" role="tablist" aria-label="Como montar">{([['semana', 'Dias da semana'], ['sequencia', 'Sequência']] as [Mode, string][]).map(([m, l]) =>
       <button key={m} type="button" role="tab" aria-selected={mode === m} className="ob-mode" data-active={mode === m} onClick={() => { setMode(m); touch(); }}>{l}</button>)}</div>

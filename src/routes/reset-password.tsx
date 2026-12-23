@@ -34,7 +34,9 @@ function ResetPasswordPage() {
   useEffect(() => {
     let alive = true;
     const hash = window.location.hash || '';
-    const isRecovery = new URLSearchParams(hash.slice(1)).get('type') === 'recovery';
+    let flagged = false;
+    try { flagged = sessionStorage.getItem('frangometro:recovery') === '1'; } catch { flagged = false; }
+    const isRecovery = flagged || new URLSearchParams(hash.slice(1)).get('type') === 'recovery';
     const listener = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') window.setTimeout(() => { if (alive) void validate(); }, 0);
     });
@@ -70,6 +72,7 @@ function ResetPasswordPage() {
       setError('Não foi possível trocar a senha. Use uma senha única ou solicite um novo link.');
       return;
     }
+    try { sessionStorage.removeItem('frangometro:recovery'); } catch { /* ok */ }
     setNotice('Senha nova no lugar. Já pode entrar.');
     await supabase.auth.signOut();
     navigate({ to: '/auth', replace: true });

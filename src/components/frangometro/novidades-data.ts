@@ -69,7 +69,7 @@ export const novidadesNovas = (seen: string) => novidades.filter(n => !seen || n
 
 // Quem acabou de chegar não vê "novidades": tudo é novo. Marca como visto sem mostrar.
 export function novidadesState(seen: string, onboardedAtStart: boolean, onboarded: boolean, consent: boolean): 'mostrar' | 'marcar' | 'nada' {
-  if (seen === NOVIDADES_VERSAO) return 'nada';
+  if (seen >= NOVIDADES_VERSAO) return 'nada'; // marca futura/estranha não vira beco de 0 novidades
   if (!onboardedAtStart) return onboarded ? 'marcar' : 'nada';
   return consent ? 'mostrar' : 'nada';
 }

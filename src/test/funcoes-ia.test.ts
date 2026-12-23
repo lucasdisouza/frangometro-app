@@ -103,6 +103,7 @@ describe('novidades do Rael', () => {
     expect(novidadesState('', false, true, true)).toBe('marcar');
     expect(novidadesState('2026-11-01', true, true, true)).toBe('mostrar');
     expect(novidadesState('2026-12-02', true, true, true)).toBe('mostrar');
+    expect(novidadesState('2999-01-01', true, true, true)).toBe('nada');
   });
 });
 

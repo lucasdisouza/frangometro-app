@@ -182,13 +182,23 @@ export function restoreLocalData(text: string) {
   localStorage.setItem(storagePrefix + 'restore-test', 'true');
   localStorage.removeItem(storagePrefix + 'restore-test');
   const restored: string[] = [];
-  for (const [key, value] of Object.entries(parsed.data as Record<string, unknown>)) {
-    if (!key.startsWith(storagePrefix)) continue;
-    const name = key.slice(storagePrefix.length);
-    if (isInternalKey(name)) continue;
-    // Cópia adulterada/formato errado entra normalizada, nunca crua.
-    localStorage.setItem(key, JSON.stringify(normalizeSyncValue(name, value)));
-    restored.push(name);
+  const before = new Map<string, string | null>();
+  try {
+    for (const [key, value] of Object.entries(parsed.data as Record<string, unknown>)) {
+      if (!key.startsWith(storagePrefix)) continue;
+      const name = key.slice(storagePrefix.length);
+      if (isInternalKey(name)) continue;
+      if (!before.has(key)) before.set(key, localStorage.getItem(key));
+      // Cópia adulterada/formato errado entra normalizada, nunca crua.
+      localStorage.setItem(key, JSON.stringify(normalizeSyncValue(name, value)));
+      restored.push(name);
+    }
+  } catch (e) {
+    // Sem espaço no meio: desfaz o que já gravou, nada fica pela metade.
+    for (const [key, old] of before) {
+      try { if (old === null) localStorage.removeItem(key); else localStorage.setItem(key, old); } catch { /* segue desfazendo */ }
+    }
+    throw e;
   }
   markUnsynced(localStorage, restored);
   window.location.reload();

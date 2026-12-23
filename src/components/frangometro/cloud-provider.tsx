@@ -87,6 +87,11 @@ export function CloudProvider({ children }: { children: ReactNode }) {
       } else if (back.kind === 'error') {
         setLastError('O Google não concluiu a entrada. Tente de novo.');
       }
+      // Link de recuperação: a tela /reset-password monta depois do hash ser
+      // limpo; guarda a marca para ela saber que o link era de recuperação.
+      if (new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery') {
+        try { sessionStorage.setItem('frangometro:recovery', '1'); } catch { /* sem storage: hash ainda pode estar lá */ }
+      }
       if (back.kind !== 'none') window.history.replaceState(null, '', window.location.pathname);
       await verify();
     };
