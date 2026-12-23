@@ -9,6 +9,7 @@ import { googleSignInOptions, readOAuthReturn } from '@/lib/oauth-return';
 import { SYNC_KEYS,pullFromCloud, pushToCloud } from './cloud-sync';
 import { clearUnsynced, readUnsynced } from './sync-merge';
 import { passwordProblem, prepareAccountStorage, safeAccountPath } from './account-security';
+import { withTimeout } from '@/lib/with-timeout';
 
 type SyncState = 'sem-conta' | 'buscando' | 'em-dia' | 'enviando' | 'erro';
 
@@ -53,8 +54,15 @@ export function CloudProvider({ children }: { children: ReactNode }) {
     let revision = 0;
     const verify = async () => {
       const current = ++revision;
-      const { data: verified, error } = await supabase.auth.getUser();
-      const { data } = await supabase.auth.getSession();
+      // Rede travada não segura a abertura: sem resposta em 8s, entra com o que
+      // está no aparelho (sessão local) e a verificação tenta de novo depois.
+      const checked = await withTimeout((async () => {
+        const { data: verified, error } = await supabase.auth.getUser();
+        const { data } = await supabase.auth.getSession();
+        return { verified, error, data };
+      })(), 8000, null);
+      if (!checked) { if (alive && current === revision) setAuthReady(true); return; }
+      const { verified, error, data } = checked;
       if (!alive || current !== revision) return;
       const next = !error && verified.user?.id === data.session?.user.id ? data.session : null;
       const owner = next?.user.id ?? null;
@@ -121,7 +129,10 @@ export function CloudProvider({ children }: { children: ReactNode }) {
       sessionStorage.removeItem('frango-next');
       if (target) navigate({ to: target as never, replace: true });
     };
-    pullFromCloud(userId, () => !cancelled && activeOwner.current === userId).then((result) => {
+    // Busca travada/rejeitada não deixa a tela na abertura pra sempre: em 12s
+    // (ou no erro) o app abre com os registros do aparelho e avisa o erro.
+    withTimeout(pullFromCloud(userId, () => !cancelled && activeOwner.current === userId), 12000,
+      { ok: false, wrote: 0, error: 'A busca demorou demais. Seus registros do aparelho estão aqui; tento de novo depois.' }).then((result) => {
       if (cancelled) return;
       if (!result.ok) {
         setLastError(result.error ?? 'Não deu para buscar seus registros.');

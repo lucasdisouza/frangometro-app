@@ -10,7 +10,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { HOME_DESCRIPTION, HOME_TITLE, shareMeta } from "../lib/share-meta";
 import appCss from "../styles.css?url";
@@ -146,7 +146,14 @@ function RootShell({ children }: { children: ReactNode }) {
 function SyncedApp() {
   // Cada puxada da nuvem remonta o app para que tudo releia o que chegou.
   const { generation, authReady, syncState } = useCloud();
-  if (!authReady || syncState === 'buscando') return <SplashScreen />;
+  // Abertura tem teto: conta/nuvem travadas nunca deixam a tela presa (preta
+  // no tema escuro). Passou do teto, abre com os registros do aparelho.
+  const [splashExpired, setSplashExpired] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSplashExpired(true), 6000);
+    return () => clearTimeout(t);
+  }, []);
+  if (!splashExpired && (!authReady || syncState === 'buscando')) return <SplashScreen />;
   return <FrangoProvider key={generation}><RaelPapoProvider><Outlet /></RaelPapoProvider></FrangoProvider>;
 }
 
