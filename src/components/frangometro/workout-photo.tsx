@@ -6,6 +6,7 @@ import { useComplete } from './complete-state';
 import { workingVolume, type Workout } from './complete-data';
 import { shareFormats, workoutAchievements } from './workout-sharing-rules';
 import { suppliedRaelImages } from './rael-images';
+import { RAEL_ENCOURAGEMENT_PHRASES, RAEL_MEME_PHRASES } from '@/lib/rael-phrases';
 import { describeError, exportCanvas, loadLocalImage, loadPhotoFile, saveBlob } from './workout-photo-export';
 
 import { setWorkoutCover, shrinkToCover, useWorkoutCover } from './workout-cover';
@@ -30,11 +31,7 @@ const poses = [
   ['comemorando-com-confete', 'Festa'], ['biceps', 'Bíceps'], ['levantando-halter', 'Halter'],
   ['galo-alfa', 'Galo alfa'], ['correndo', 'Correndo'], ['cansado', 'Cansado'], ['', 'Sem Rael'],
 ] as const;
-const phrases = [
-  'Treinei. O sofá ficou ofendido.', 'Hoje o frango virou galo.', 'Suor é só gordura chorando.',
-  'Treino feito, fome liberada.', 'Pintinho de ontem, galo de hoje.', 'Minha única meta: voltar amanhã.',
-  'Pesou? Levantei mesmo assim.', 'O boné do Rael aprova.',
-];
+const phrases = [...RAEL_MEME_PHRASES, ...RAEL_ENCOURAGEMENT_PHRASES];
 const labels = { '4:5': 'Feed 4:5', '1:1': 'Feed 1:1', '9:16': 'Story 9:16' } as const;
 type Fmt = keyof typeof shareFormats;
 type Tab = 'foto' | 'rael' | 'texto' | 'numeros';

@@ -1,27 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Ban, Check, Copy, Flag, LogOut, MessageCircle, Plus, Send, Trash2, Trophy, Users } from 'lucide-react';
+import { Ban, Check, Copy, Flag, LogOut, Plus, Trophy, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CHALLENGE_DURATIONS, CHALLENGE_MODE_LABELS, type ChallengeMode } from '@/lib/competition-rules';
+import { raelPhrase } from '@/lib/rael-phrases';
 import {
-  checkinChallenge, commentCheckin, createChallenge, createGroupInvite,
-  createSocialGroup, deleteChallengeCheckin, deleteCheckinComment,
-  deleteSocialGroup, getCompetitionState, invalidateChallengeCheckin,
-  joinChallenge, leaveChallenge, leaveSocialGroup, reactCheckin,
-  redeemGroupInvite, reportCheckinComment,
+  checkinChallenge, createChallenge, createGroupInvite, createSocialGroup,
+  deleteChallengeCheckin, deleteSocialGroup, getCompetitionState,
+  invalidateChallengeCheckin, joinChallenge, leaveChallenge,
+  leaveSocialGroup, redeemGroupInvite,
 } from '@/lib/competition.functions';
-import { REACTION_KINDS, REACTION_LABELS } from '@/lib/social-store';
 
 type Person = { userId: string; username: string; displayName: string };
 type Standing = {
   userId: string; person: Person; teamName: string | null; weeklyGoal: number;
   workouts: number; expected: number; percent: number; points: number; restDays: number;
 };
-type CheckinComment = { id: string; text: string; createdAt: string; person: Person };
 type RecentCheckin = {
   id: string; userId: string; person: Person; localDate: string;
   kind: string; source: string; invalidated: boolean; invalidatedReason: string | null;
-  comments: CheckinComment[];
-  reactions: { counts: Record<string, number>; mine: string | null };
 };
 type ChallengeView = {
   id: string; title: string; mode: ChallengeMode; startsOn: string; endsOn: string;
@@ -46,6 +42,7 @@ export function CompetitionPanel({ meId, today, trainedToday }: {
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const [groupName, setGroupName] = useState(''); const [inviteCode, setInviteCode] = useState('');
   const [generated, setGenerated] = useState<Record<string, string>>({});
+  const [provocationIndex, setProvocationIndex] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -83,6 +80,11 @@ export function CompetitionPanel({ meId, today, trainedToday }: {
       <p>O ranking é a <b>% da meta de cada um</b>: quem tem meta 2x e faz 2 empata com quem tem meta 6x e faz 6. Descanso planejado conta ponto, treinar além da meta não vira vantagem. Peso e carga nunca aparecem.</p>
     </div>
     {error && <p role="alert" className="e-auth-error">{error}</p>}
+    <div className="social-explain" aria-label="Provocação do Rael">
+      <p><strong>Rael provoca, com carinho:</strong> {raelPhrase('provocacao', provocationIndex)}</p>
+      <Button variant="tool" size="touch" className="e-outline"
+        onClick={() => setProvocationIndex(i => i + 1)}>Outra provocação</Button>
+    </div>
 
     {groups.map(g => <article className="social-post competition-group" key={g.id}>
       <header><strong>{g.name}</strong>
@@ -236,79 +238,24 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
         Sair do desafio</Button>
     </div>}
 
-    {c.recentCheckins.length > 0 && <details className="competition-checkins" open>
-      <summary>Check-ins recentes · comenta e reage</summary>
-      <p className="e-muted">Quem é do grupo ou amigo de quem fez o check-in pode comentar e reagir. Provocação com carinho: o Rael tá de olho.</p>
-      {c.recentCheckins.map(k => <CheckinThread key={k.id} checkin={k} meId={meId}
-        busy={busy} run={run} isAdmin={isAdmin} />)}
-    </details>}
-  </div>;
-}
-
-function CheckinThread({ checkin: k, meId, busy, run, isAdmin }: {
-  checkin: RecentCheckin; meId: string; busy: boolean; isAdmin: boolean;
-  run: (fn: () => Promise<unknown>, after?: () => void) => Promise<void>;
-}) {
-  const [draft, setDraft] = useState('');
-  const [reported, setReported] = useState<Record<string, boolean>>({});
-  const canModerate = (authorId: string) => authorId === meId || k.userId === meId || isAdmin;
-  return <div className="competition-checkin">
-    <div className="social-person">
-      <div><strong>{k.person.displayName}</strong>
-        <span>{fmtDay(k.localDate)} · {k.kind === 'treino' ? 'treino' : 'descanso'}
-          {k.source !== 'manual' ? ` · ${k.source}` : ''}
-          {k.invalidated ? ` · invalidado${k.invalidatedReason ? `: ${k.invalidatedReason}` : ''}` : ''}</span></div>
-      <div className="social-actions">
-        {k.userId === meId && !k.invalidated && <Button variant="tool" size="touch" disabled={busy}
-          onClick={() => void run(() => deleteChallengeCheckin({ data: { checkinId: k.id } }))}>Desfazer</Button>}
-        {isAdmin && k.userId !== meId && !k.invalidated && <Button variant="tool" size="touch" disabled={busy}
-          aria-label={`Invalidar check-in de ${k.person.displayName}`}
-          onClick={() => {
-            const reason = window.prompt('Motivo da invalidação (fica registrado):');
-            if (reason?.trim()) void run(() => invalidateChallengeCheckin({ data: { checkinId: k.id, reason } }));
-          }}><Flag /></Button>}
-      </div>
-    </div>
-    {!k.invalidated && <>
-      <div className="social-actions" aria-label={`Reagir ao check-in de ${k.person.displayName}`}>
-        {REACTION_KINDS.map(kind => <Button key={kind} variant="tool" size="touch" disabled={busy}
-          data-active={k.reactions.mine === kind || undefined}
-          aria-pressed={k.reactions.mine === kind}
-          onClick={() => void run(() => reactCheckin({ data: { checkinId: k.id, kind } }))}>
-          {REACTION_LABELS[kind]}{k.reactions.counts[kind] ? ` ${k.reactions.counts[kind]}` : ''}
-        </Button>)}
-      </div>
-      {k.comments.map(cm => <div className="social-person competition-comment" key={cm.id}>
-        <div><strong>{cm.person.displayName}</strong><span>{cm.text}</span></div>
+    {c.recentCheckins.length > 0 && <details className="competition-checkins">
+      <summary>Check-ins recentes</summary>
+      {c.recentCheckins.map(k => <div className="social-person" key={k.id}>
+        <div><strong>{k.person.displayName}</strong>
+          <span>{fmtDay(k.localDate)} · {k.kind === 'treino' ? 'treino' : 'descanso'}
+            {k.source !== 'manual' ? ` · ${k.source}` : ''}
+            {k.invalidated ? ` · invalidado${k.invalidatedReason ? `: ${k.invalidatedReason}` : ''}` : ''}</span></div>
         <div className="social-actions">
-          {canModerate(cm.person.userId)
-            ? <Button variant="tool" size="touch" disabled={busy}
-                aria-label={`Apagar comentário de ${cm.person.displayName}`}
-                onClick={() => { if (window.confirm('Apagar este comentário?')) void run(() => deleteCheckinComment({ data: { commentId: cm.id } })); }}>
-                <Trash2 /></Button>
-            : reported[cm.id]
-              ? <span className="e-muted">Denunciado</span>
-              : <Button variant="tool" size="touch" disabled={busy}
-                  aria-label={`Denunciar comentário de ${cm.person.displayName}`}
-                  onClick={() => void run(
-                    () => reportCheckinComment({ data: { commentId: cm.id, authorId: cm.person.userId, category: 'conteudo-inadequado' } }),
-                    () => setReported(prev => ({ ...prev, [cm.id]: true })))}>
-                  <Flag /></Button>}
+          {k.userId === meId && !k.invalidated && <Button variant="tool" size="touch" disabled={busy}
+            onClick={() => void run(() => deleteChallengeCheckin({ data: { checkinId: k.id } }))}>Desfazer</Button>}
+          {isAdmin && k.userId !== meId && !k.invalidated && <Button variant="tool" size="touch" disabled={busy}
+            aria-label={`Invalidar check-in de ${k.person.displayName}`}
+            onClick={() => {
+              const reason = window.prompt('Motivo da invalidação (fica registrado):');
+              if (reason?.trim()) void run(() => invalidateChallengeCheckin({ data: { checkinId: k.id, reason } }));
+            }}><Flag /></Button>}
         </div>
       </div>)}
-      <form className="competition-comment-form" onSubmit={e => {
-        e.preventDefault();
-        if (!draft.trim()) return;
-        void run(() => commentCheckin({ data: { checkinId: k.id, text: draft } }), () => setDraft(''));
-      }}>
-        <label className="e-field">
-          <input aria-label={`Comentar no check-in de ${k.person.displayName}`} value={draft} maxLength={200} placeholder={`Comenta aí, ${k.person.displayName.split(' ')[0]} merece…`}
-            onChange={e => setDraft(e.target.value)} />
-        </label>
-        <Button type="submit" variant="tool" size="touch" disabled={busy || !draft.trim()}>
-          <Send />Comentar</Button>
-      </form>
-      {k.comments.length === 0 && <p className="e-muted"><MessageCircle aria-hidden /> Ninguém comentou ainda. Seja a primeira provocação do bem.</p>}
-    </>}
+    </details>}
   </div>;
 }

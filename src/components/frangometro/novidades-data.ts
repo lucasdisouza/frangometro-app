@@ -45,7 +45,7 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
 ], [
   { id: 'frangada', titulo: 'Frangada: competição com amigos', texto: 'Cria grupo, convida por código, admin abre desafio de 7, 21 ou 30 dias e cada um entra com a própria meta semanal. Check-in 1x/dia, descanso conta, ranking pela % da meta.', onde: 'Perfil › Amigos e feed' },
 ], [
-  { id: 'comentar-checkin', titulo: 'Comenta no check-in da galera', texto: 'Check-in de quem é do seu grupo ou seu amigo agora aceita comentário e reação: Frango!, Respeito ou O sofá chorou. Provocação com carinho, o Rael tá de olho.', onde: 'Perfil › Amigos e feed › Check-ins recentes' },
+  { id: 'frases-rael', titulo: 'Rael ganhou repertório', texto: 'Mais de 90 frases de meme, incentivo, descanso e provocação leve na foto do treino, no post pros amigos e na Frangada. Reações também cresceram: virou galo, constância, orgulho da granja e mais.', onde: 'Foto do treino e Perfil › Amigos e feed' },
 ]];
 const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13];
 export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));

@@ -7,6 +7,7 @@ import { useComplete } from './complete-state';
 import { shareableWorkoutPost, sensitiveWarnings } from './social-rules';
 import { CompetitionPanel } from './competition';
 import { REACTION_KINDS, REACTION_LABELS } from '@/lib/social-store';
+import { raelPostPhrase } from '@/lib/rael-phrases';
 import {
   activateSocial, createSocialPost, deleteSocialIdentity, deleteSocialPost,
   getSocialState, reactSocial, reportSocial, searchSocialUser,
@@ -37,6 +38,7 @@ export function SocialPanel() {
   const [search, setSearch] = useState(''); const [found, setFound] = useState<Person | null>(null);
   const [searched, setSearched] = useState(false);
   const [postText, setPostText] = useState('');
+  const [raelPhraseIndex, setRaelPhraseIndex] = useState(0);
   const [reporting, setReporting] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -124,6 +126,10 @@ export function SocialPanel() {
       <p className="e-muted">Só seus amigos aceitos veem. Nada é postado automático: você escreve ou usa o treino de hoje e toca em postar.</p>
       <label className="e-field">Post<textarea value={postText} maxLength={280} placeholder="Treino feito, sofá derrotado." onChange={e => setPostText(e.target.value)} /></label>
       {workoutText && postText !== workoutText && <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => setPostText(workoutText)}>Usar meu treino de hoje: “{workoutText}”</Button>}
+      <Button variant="tool" size="touch" className="e-wide e-outline"
+        onClick={() => { setPostText(raelPostPhrase(raelPhraseIndex)); setRaelPhraseIndex(i => i + 1); }}>
+        Pedir uma frase do Rael
+      </Button>
       {warnings.length > 0 && <p className="social-warn" role="alert">Isso parece conter {warnings.join(', ')}. Seus amigos vão ver. Se postar de novo, vai assim mesmo.</p>}
       <Button variant="app" size="touch" className="e-wide" disabled={busy || !postText.trim() || me.paused}
         onClick={() => void run(() => createSocialPost({ data: { kind: postText === workoutText ? 'treino' : 'texto', text: postText, confirmSensitive: warnings.length > 0 } }), () => setPostText(''))}>

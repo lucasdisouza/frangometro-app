@@ -18,9 +18,14 @@ export type SocialPost = {
 export type SocialReaction = { postId: string; userId: string; kind: string; createdAt: string };
 export type SocialBlock = { blocker: string; blocked: string; createdAt: string };
 
-export const REACTION_KINDS = ['frango', 'respeito', 'sofa-chorou'] as const;
+export const REACTION_KINDS = [
+  'frango', 'respeito', 'sofa-chorou', 'galo', 'constancia',
+  'orgulho', 'voltei', 'descanso-conta', 'sem-pressa',
+] as const;
 export const REACTION_LABELS: Record<string, string> = {
   frango: 'Frango!', respeito: 'Respeito', 'sofa-chorou': 'O sofá chorou',
+  galo: 'Virou galo', constancia: 'Constância!', orgulho: 'Orgulho da granja',
+  voltei: 'Voltou!', 'descanso-conta': 'Descanso conta', 'sem-pressa': 'Sem pressa, firme',
 };
 export const REPORT_CATEGORIES = ['assedio', 'spam', 'conteudo-inadequado', 'outro'] as const;
 
