@@ -2,8 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet } from './electric-parts';
+import { uploadAvatarPhoto } from './frangada-photo';
+import { updateSocialAvatar } from '@/lib/social.functions';
 
-// Foto de perfil pessoal. Fica só neste aparelho, fora das chaves que sincronizam ou exportam.
+// Foto de perfil pessoal: fica neste aparelho e, com perfil social ativo,
+// sincroniza pra amigos e pra granja verem (bucket privado, URL assinada).
+// Sem social, nada sobe. Fora das chaves que exportam.
 const KEY = 'frangometro:avatar';
 const EVENT = 'frango-avatar';
 export function readAvatar(): string { try { return localStorage.getItem(KEY) ?? ''; } catch { return ''; } }
@@ -57,9 +61,20 @@ function Editor({ fallback, done }: { fallback: string; done: () => void }) {
     const dx = (e.clientX - drag.current.x) / r.width, dy = (e.clientY - drag.current.y) / r.height; drag.current = { x: e.clientX, y: e.clientY };
     setPan(p => ({ x: p.x - dx * 4, y: p.y - dy * 4 }));
   }
+  async function syncSocial(dataUrl: string | null) {
+    // Melhor esforço: sem perfil social (ou sem internet), a foto fica
+    // local e sobe na próxima abertura da Granja.
+    try {
+      const path = dataUrl ? await uploadAvatarPhoto(dataUrl) : null;
+      await updateSocialAvatar({ data: { avatarPath: path } });
+    } catch { /* fica só local por enquanto */ }
+  }
   function save() {
     const el = canvas.current; if (!el || !img) return;
-    try { writeAvatar(el.toDataURL('image/jpeg', .85)); done(); } catch { setError('Não consegui guardar a foto neste aparelho.'); }
+    try {
+      const dataUrl = el.toDataURL('image/jpeg', .85);
+      writeAvatar(dataUrl); void syncSocial(dataUrl); done();
+    } catch { setError('Não consegui guardar a foto neste aparelho.'); }
   }
   return <div className="avatar-editor">
     <div className="avatar-stage"><canvas ref={canvas} className="avatar-canvas" aria-label="Prévia da foto de perfil" onPointerDown={e => { drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} /></div>
@@ -67,9 +82,9 @@ function Editor({ fallback, done }: { fallback: string; done: () => void }) {
     {img && <label className="wp-range">Zoom<input type="range" min="1" max="3" step=".05" value={zoom} onChange={e => setZoom(Number(e.target.value))} /></label>}
     <label className="wp-pick"><Camera />{img ? 'Trocar foto' : 'Tirar ou escolher foto'}<input type="file" accept="image/*" onChange={pick} /></label>
     {error && <p role="alert" className="wp-error">{error}</p>}
-    <p className="wp-hint">A foto fica só neste aparelho. Não é enviada nem sincronizada.</p>
+    <p className="wp-hint">Com perfil social ativo, amigos e sua granja veem essa foto. Sem social, fica só neste aparelho.</p>
     <div className="wp-actions">
-      <Button variant="tool" size="touch" className="e-outline e-wide" disabled={!current} onClick={() => { writeAvatar(''); done(); }}><Trash2 />Usar o Rael</Button>
+      <Button variant="tool" size="touch" className="e-outline e-wide" disabled={!current} onClick={() => { writeAvatar(''); void syncSocial(null); done(); }}><Trash2 />Usar o Rael</Button>
       <Button variant="app" size="touch" className="e-wide" disabled={!img} onClick={save}>Salvar foto</Button>
     </div>
   </div>;

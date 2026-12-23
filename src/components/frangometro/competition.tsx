@@ -415,7 +415,7 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
 
     {c.standings.length > 0 && <GranjaCalendar
       startsOn={c.startsOn} endsOn={c.endsOn} today={today} meId={meId}
-      people={c.standings.map(r => ({ userId: r.userId, displayName: r.person.displayName }))}
+      people={c.standings.map(r => ({ userId: r.userId, displayName: r.person.displayName, avatarUrl: r.person.avatarUrl ?? null }))}
       checkins={c.calendarCheckins ?? c.recentCheckins.map(k => ({
         userId: k.userId, localDate: k.localDate, kind: k.kind,
         invalidated: k.invalidated,

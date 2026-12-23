@@ -7,7 +7,7 @@
 // o tipo (treino/descanso) e a foto que a própria pessoa escolheu postar.
 // "Sem registro" num dia NÃO é falta: a meta é semanal e descanso conta.
 
-export type CalendarPerson = { userId: string; displayName: string };
+export type CalendarPerson = { userId: string; displayName: string; avatarUrl?: string | null };
 export type CalendarCheckin = {
   userId: string;
   localDate: string; // AAAA-MM-DD

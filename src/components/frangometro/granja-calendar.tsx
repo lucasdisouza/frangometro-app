@@ -18,9 +18,11 @@ const fmtFull = (s: string) => new Date(`${s}T12:00:00`)
 
 function Face({ entry, size }: { entry: CalendarEntry; size: 'mini' | 'list' }) {
   const done = entry.state === 'treino' || entry.state === 'descanso';
-  if (entry.photoUrl) {
-    return <img className={`granja-face granja-face-${size}`} src={entry.photoUrl}
-      alt={`Foto do check-in de ${entry.person.displayName}`} loading="lazy" />;
+  if (entry.photoUrl || entry.person.avatarUrl) {
+    return <img className={`granja-face granja-face-${size}`}
+      src={entry.photoUrl ?? entry.person.avatarUrl ?? ''}
+      alt={entry.photoUrl ? `Foto do check-in de ${entry.person.displayName}` : `Foto de ${entry.person.displayName}`}
+      loading="lazy" />;
   }
   return <span className={`granja-face granja-face-${size} granja-face-initials`}
     data-done={done || undefined} aria-hidden="true">

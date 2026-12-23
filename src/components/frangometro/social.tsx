@@ -8,7 +8,8 @@ import { shareableWorkoutPost, sensitiveWarnings } from './social-rules';
 import { CompetitionPanel } from './competition';
 import { FRIEND_REQUEST_REFRESH_EVENT } from './friend-request-notice';
 import type { FrangadaView } from './frangada-rules';
-import { uploadCheckinPhoto, uploadSocialAvatar } from './frangada-photo';
+import { uploadAvatarPhoto, uploadCheckinPhoto, uploadSocialAvatar } from './frangada-photo';
+import { readAvatar } from './avatar';
 import { PersonAvatar, PersonTap, SocialProfileSheet } from './social-profile';
 import { REACTION_KINDS, REACTION_LABELS } from '@/lib/social-store';
 import { raelPostPhrase } from '@/lib/rael-phrases';
@@ -51,6 +52,17 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
 
   const load = useCallback(async () => {
     try { const r = await getSocialState() as Partial<SocialState>;
+      // Foto que já existia só neste aparelho sobe sozinha uma vez, pra
+      // amigo e granja verem sem a pessoa precisar escolher de novo.
+      const local = readAvatar();
+      if (r.profile && !r.profile.avatarUrl && local) {
+        try {
+          const path = await uploadAvatarPhoto(local);
+          await updateSocialAvatar({ data: { avatarPath: path } });
+          const r2 = await getSocialState() as Partial<SocialState>;
+          if (r2.profile) r.profile = r2.profile;
+        } catch { /* tenta de novo na próxima abertura */ }
+      }
       setState({ profile: r.profile ?? null, friends: r.friends ?? [], incoming: r.incoming ?? [], outgoing: r.outgoing ?? [], blocked: r.blocked ?? [], feed: r.feed ?? [] });
       window.dispatchEvent(new Event(FRIEND_REQUEST_REFRESH_EVENT));
       setError(''); }
