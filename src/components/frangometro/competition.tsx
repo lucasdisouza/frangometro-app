@@ -19,7 +19,7 @@ import {
 } from '@/lib/competition.functions';
 import { supabase } from '@/integrations/supabase/client';
 
-type Person = { userId: string; username: string; displayName: string };
+type Person = { userId: string; username: string; displayName: string; paused?: boolean };
 type Standing = {
   userId: string; person: Person; teamName: string | null; weeklyGoal: number;
   workouts: number; expected: number; percent: number; points: number; restDays: number;
@@ -162,6 +162,7 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
         <span>{g.members.length} {g.members.length === 1 ? 'pessoa' : 'pessoas'} · {g.myRole === 'admin' ? 'você é admin' : 'grupo privado'}</span></header>
       {g.description && <p>{g.description}</p>}
       {g.members.length === 1 && <p className="e-muted">Grupo só seu por enquanto: gera o convite e manda pra quem treina com você. Desafio com plateia segura mais que força de vontade.</p>}
+      <GroupMembers group={g} meId={meId} />
       <div className="social-actions">
         {g.myRole === 'admin' && <Button variant="tool" size="touch" disabled={busy}
           onClick={() => void run(async () => {
@@ -211,6 +212,32 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
       <Users />Entrar no grupo
     </Button>
   </section>;
+}
+
+// Quem faz parte da mesma Granja: todo mundo do grupo, mesmo quem ainda
+// não entrou em desafio nenhum. Só o grupo privado vê; nada de peso, carga,
+// calorias, localização ou horário — nome, @ e selo de admin, só.
+export function GroupMembers({ group: g, meId }: { group: GroupView; meId: string }) {
+  const isAdmin = (m: GroupView['members'][number]) =>
+    m.role === 'admin' || m.person.userId === g.ownerId;
+  const sorted = [...g.members].sort((a, b) =>
+    Number(isAdmin(b)) - Number(isAdmin(a))
+    || a.person.displayName.localeCompare(b.person.displayName, 'pt-BR'));
+  return <div className="granja-members">
+    <strong><Users aria-hidden /> Quem tá na granja · {sorted.length}</strong>
+    <ul aria-label={`Membros de ${g.name}`}>
+      {sorted.map(m => <li key={m.person.userId} data-me={m.person.userId === meId || undefined}>
+        <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(m.person.displayName)}</span>
+        <span className="granja-member-who">
+          <strong>{m.person.displayName}</strong>
+          <span>@{m.person.username}</span>
+        </span>
+        {isAdmin(m) && <span className="granja-member-badge">Admin</span>}
+        {m.person.userId === meId && <span className="granja-member-badge" data-you>você</span>}
+      </li>)}
+    </ul>
+    <p className="e-muted">Só quem é deste grupo privado vê esta lista.</p>
+  </div>;
 }
 
 function DigestCard({ groups, meId, today, on, toggle }: {

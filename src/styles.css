@@ -2658,6 +2658,8 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 .nv-rael{display:flex;gap:10px;align-items:center}.nv-rael img{object-fit:contain;flex:none}.nv-rael .nv-hint{flex:1}
 .nv-photo{position:relative}.nv-photo .hv-thumb{width:100%;height:150px;object-fit:cover;border-radius:14px}.nv-badge{position:absolute;top:8px;right:8px;background:var(--primary);color:var(--primary-foreground);font-weight:800;border-radius:999px;padding:4px 10px}
 .nv-mini{display:grid;gap:8px;border:1px dashed var(--border);border-radius:14px;padding:10px}
+.nv-avatar{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#14130e;color:#F6E58D!important;font-weight:800;font-size:12px;border:2px solid #F6E58D}
+.nv-item .nv-badge{position:static;flex:none;background:#14130e;color:#F6E58D;font-size:10px;padding:2px 8px;border:1px solid #F6E58D}
 .nv-dots{display:flex;justify-content:center;gap:5px}.nv-dots span{width:6px;height:6px;border-radius:50%;background:var(--border)}.nv-dots span[data-on=true]{background:var(--foreground);width:16px;border-radius:3px}
 .nv-nav{display:grid;grid-template-columns:1fr 2fr;gap:8px}.nv-skip{justify-self:center;border:0;background:none;color:var(--muted-foreground);font-size:13px;text-decoration:underline;padding:6px}
 .suggestion-pref{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.suggestion-pref span{width:100%;font-size:12px;font-weight:700;color:var(--muted-foreground)}

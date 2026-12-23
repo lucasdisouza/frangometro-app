@@ -111,6 +111,29 @@
 .frangada .social-explain{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
 .frangada .social-explain ol{margin:8px 0;padding-left:20px;display:grid;gap:6px}
 
+/* Quem tá na granja: lista de membros do grupo privado, nome inteiro sem
+   espremer, rolagem própria se o grupo encher (até 20 pessoas). */
+.granja-members{display:grid;gap:8px;background:var(--background);
+  border:1px solid var(--border);border-radius:16px;padding:12px 14px}
+.granja-members>strong{display:flex;align-items:center;gap:6px;font-size:15px}
+.granja-members>strong svg{width:18px;height:18px}
+.granja-members ul{list-style:none;margin:0;padding:0;display:grid;
+  max-height:324px;overflow-y:auto}
+.granja-members li{display:flex;align-items:center;gap:10px;padding:8px 0;
+  border-bottom:1px solid var(--border)}
+.granja-members li:last-child{border-bottom:0}
+.granja-members li[data-me=true] .granja-member-who strong{color:inherit}
+.granja-member-who{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+.granja-member-who strong{font-size:15px;line-height:1.25;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.granja-member-who span{font-size:13px;color:var(--muted-foreground);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.granja-member-badge{flex:0 0 auto;padding:2px 9px;border-radius:999px;
+  background:#14130e;color:#F6E58D;font-size:11px;font-weight:800;
+  letter-spacing:.4px;border:1px solid #F6E58D}
+.granja-member-badge[data-you]{background:var(--muted);color:var(--foreground)}
+.granja-members p{margin:0;font-size:12px}
+
 /* Check-in ao finalizar treino: confirmação, foto opcional e meme do Rael. */
 .finish-checkin-targets{display:grid;gap:8px;margin:10px 0}
 .finish-checkin-target{align-items:center;gap:10px;border:1px solid var(--border);

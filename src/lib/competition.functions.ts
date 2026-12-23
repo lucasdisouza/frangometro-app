@@ -116,9 +116,11 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
       groups: (groups ?? []).map((g: Db) => ({
         id: g.id, name: g.name, description: g.description, ownerId: g.owner_id,
         myRole: roleOf.get(g.id) ?? 'membro',
+        // Lista de membros da Granja: bloqueado/identidade apagada já some
+        // pelo RLS (person null); pausado some pros outros, igual ao ranking.
         members: (members ?? []).filter((m: Db) => m.group_id === g.id)
           .map((m: Db) => ({ person: byId.get(m.user_id) ?? null, role: m.role }))
-          .filter((m: Db) => m.person),
+          .filter((m: Db) => m.person && (m.person.userId === me || !m.person.paused)),
         challenges: (challenges ?? []).filter((c: Db) => c.group_id === g.id).map((c: Db) => {
           const challenge: Challenge = {
             id: c.id, groupId: c.group_id, title: c.title, mode: c.mode,
