@@ -84,7 +84,30 @@
 .frangada-podium .frangada-step{width:100%;border-radius:12px 12px 0 0;background:#14130e;color:#F6E58D;
   font-family:var(--font-display);display:grid;place-items:center}
 .frangada-checkin-photo{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:0 0 auto}
-.frangada .social-person{align-items:center}
+/* Linha de pessoa (pedido/amigo/busca): nome nunca espremido pelos botões.
+   Avatar + nome/@ ocupam a primeira linha inteira; as ações descem pra
+   linha de baixo, largas e com alvo de toque de verdade. */
+.frangada .social-person{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;
+  padding:12px 0;border-bottom:1px solid var(--border)}
+.frangada .social-person .frangada-avatar{color:#F6E58D}
+.frangada .social-person-who{flex:1 1 160px;min-width:0;display:grid;gap:1px}
+.frangada .social-person-who strong{font-size:15px;line-height:1.25;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.frangada .social-person-who span{font-size:13px;color:var(--muted-foreground);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frangada .social-person-who small{font-size:13px;color:var(--muted-foreground);
+  line-height:1.35;overflow-wrap:anywhere}
+.frangada .social-person .social-actions{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+.frangada .social-person .social-actions>*{flex:1 1 120px;min-height:48px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.frangada .social-person .social-actions>button[aria-label^="Bloquear"],
+.frangada .social-person .social-actions>button[aria-label^="Denunciar"]{flex:0 0 52px}
+/* Pedido recebido é o momento de aceitar: cartão próprio, sem cara de lista. */
+.frangada .social-person-pedido{background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:16px;box-shadow:0 4px 14px rgba(20,19,14,.08)}
+.frangada .social-person-pedido .frangada-avatar{width:52px;height:52px;font-size:18px}
+.frangada .social-person-pedido .social-person-who strong{font-size:17px}
+.frangada .social-person-pedido .social-actions{margin-top:4px}
 .frangada .social-explain{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
 .frangada .social-explain ol{margin:8px 0;padding-left:20px;display:grid;gap:6px}
 

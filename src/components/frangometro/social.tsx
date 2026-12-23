@@ -111,11 +111,16 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const friendAction = (targetUserId: string, action: 'pedir' | 'aceitar' | 'recusar' | 'desfazer' | 'bloquear' | 'desbloquear') =>
     void run(() => socialFriendAction({ data: { targetUserId, action } }), () => setFound(null));
 
-  const personRow = (p: Person, actions: React.ReactNode) => <div className="social-person" key={p.userId}>
-    <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(p.displayName)}</span>
-    <div style={{ flex: 1, minWidth: 0 }}><strong>{p.displayName}</strong><span> @{p.username}</span>{p.bio && <small style={{ display: 'block' }}>{p.bio}</small>}</div>
-    <div className="social-actions">{actions}</div>
-  </div>;
+  const personRow = (p: Person, actions: React.ReactNode, pedido = false) =>
+    <div className={pedido ? 'social-person social-person-pedido' : 'social-person'} key={p.userId}>
+      <span className="frangada-avatar" aria-hidden="true">{initialsOf(p.displayName)}</span>
+      <div className="social-person-who">
+        <strong>{p.displayName}</strong>
+        <span>@{p.username}{pedido ? ' quer ser seu amigo' : ''}</span>
+        {p.bio && <small>{p.bio}</small>}
+      </div>
+      <div className="social-actions">{actions}</div>
+    </div>;
 
   return <div className="ph-screen social-panel">
     <div className="social-me">
@@ -129,7 +134,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
         <Button variant="app" size="touch" disabled={busy} onClick={() => friendAction(p.userId, 'aceitar')}><Check />Aceitar</Button>
         <Button variant="tool" size="touch" disabled={busy} onClick={() => friendAction(p.userId, 'recusar')}><X />Recusar</Button>
         <Button variant="tool" size="touch" disabled={busy} aria-label={`Bloquear @${p.username}`} onClick={() => friendAction(p.userId, 'bloquear')}><Ban /></Button>
-      </>))}</section>}
+      </>, true))}</section>}
 
     {view === 'feed' && <>
     <section aria-label="Check-in de hoje" className="frangada-checkin">
