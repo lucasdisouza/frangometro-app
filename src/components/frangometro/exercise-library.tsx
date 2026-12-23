@@ -21,7 +21,8 @@ const fold=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLower
 /** Todas as palavras da busca precisam aparecer (em qualquer ordem) no nome em português ou inglês, músculos, grupo ou equipamento. */
 /** Um nome aparece uma vez só na lista: o catálogo vem antes dos próprios; os repetidos continuam valendo no histórico pelo id. */
 export function uniqueByName<T extends {nome:string}>(list:T[]):T[]{const seen=new Set<string>();return list.filter(e=>{const k=fold(e.nome).replace(/\s+/g,' ').trim();if(seen.has(k))return false;seen.add(k);return true;});}
-export function matchesExercise(e:Exercise,query:string){const hay=fold(`${e.nome} ${e.nome_en??''} ${e.musculos} ${e.grupo_muscular} ${e.equipamento}`);return fold(query).split(/\s+/).filter(Boolean).every(w=>hay.includes(w));}
+const SEARCH_ALIASES:Record<string,string>={'peck-deck':'pec deck crucifixo na maquina crucifixo maquina fly na maquina butterfly','supino-maquina':'chest press supino sentado na maquina'};
+export function matchesExercise(e:Exercise,query:string){const hay=fold(`${e.nome} ${e.nome_en??''} ${e.musculos} ${e.grupo_muscular} ${e.equipamento} ${SEARCH_ALIASES[e.id]??''}`);return fold(query).split(/\s+/).filter(Boolean).every(w=>hay.includes(w));}
 export function ExerciseThumb({exercise}:{exercise:Exercise|undefined}) {const thumb=imageUrl(exercise?.imagens?.[0]);return thumb?<img className="hv-thumb" src={thumb} alt="" loading="lazy" width={48} height={48} draggable={false} onError={fallbackLocal(exercise?.imagens?.[0])}/>:<span className="hv-thumb hv-thumb-empty" aria-hidden="true">{(exercise?.nome??'?').slice(0,1)}</span>;}
 export function ExerciseImage({exercise}:{exercise:Exercise|undefined}) {
  const [frame,setFrame]=useState(0);const [play,setPlay]=useState(false);
