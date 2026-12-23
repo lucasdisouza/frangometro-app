@@ -2998,3 +2998,10 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 .electric-app[data-page=evolucao] .evolution-tabs-row>.e-tabs{flex-wrap:wrap;overflow-x:visible!important}
 .electric-app[data-page=evolucao] .evolution-tabs-row>.e-tabs button{flex:1 0 21%!important;padding-inline:2px!important}
 @media(max-width:400px){.electric-app .evolution-tabs-row>.e-tabs button{font-size:12px!important;letter-spacing:-.01em}}
+
+/* Barra de baixo: 7 abas sempre (Hoje, Comer, Treino, Granja, Loja,
+   Evolução, Perfil). A regra mora também no CSS principal, que carrega em
+   toda página, pra Loja nunca sumir se o chunk da Granja falhar/atrasar
+   (print do Lucas, 23/12/2026 07:14: barra com 6 abas, sem a Loja). */
+.electric-app.electric-app.electric-app[data-page]>.e-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.electric-app>.e-nav .nav-button{min-width:0!important}
