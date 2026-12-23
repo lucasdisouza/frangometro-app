@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Ban, Check, Copy, Flag, LogOut, Plus, Trophy, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CheckinMeme } from './checkin-meme';
 import { CHALLENGE_DURATIONS, CHALLENGE_MODE_LABELS, type ChallengeMode } from '@/lib/competition-rules';
 import { raelPhrase } from '@/lib/rael-phrases';
 import {
@@ -175,7 +176,9 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
 }) {
   const [goal, setGoal] = useState(c.myParticipation?.weeklyGoal ?? 3);
   const [team, setTeam] = useState(c.myParticipation?.teamName ?? '');
-  const checkedToday = c.recentCheckins.some(k => k.userId === meId && k.localDate === today && !k.invalidated);
+  const myCheckinToday = c.recentCheckins.find(k => k.userId === meId && k.localDate === today && !k.invalidated);
+  const checkedToday = !!myCheckinToday;
+  const myStanding = c.standings.find(r => r.userId === meId);
   return <div className="competition-challenge">
     <header><strong>{c.title}</strong>
       <span>{CHALLENGE_MODE_LABELS[c.mode]} · {fmtDay(c.startsOn)} a {fmtDay(c.endsOn)}
@@ -233,6 +236,10 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
                 data: { challengeId: c.id, localDate: today, kind: 'descanso', source: 'manual' },
               }))}>Descanso planejado</Button>
           </>}
+      {myCheckinToday && <CheckinMeme seed={`${today}-${c.id}`}
+        context={{ kind: myCheckinToday.kind === 'descanso' ? 'descanso' : 'treino',
+          challengeTitle: c.title, percent: myStanding?.percent,
+          dateLabel: new Date(`${today}T12:00:00`).toLocaleDateString('pt-BR') }} />}
       <Button variant="tool" size="touch" disabled={busy}
         onClick={() => { if (window.confirm('Sair do desafio? Seu ranking some.')) void run(() => leaveChallenge({ data: { challengeId: c.id } })); }}>
         Sair do desafio</Button>

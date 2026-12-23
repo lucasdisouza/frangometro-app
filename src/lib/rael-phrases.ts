@@ -9,7 +9,7 @@ export const RAEL_MEME_PHRASES = [
   'Treino feito, fome liberada.',
   'Pintinho de ontem, galo de hoje.',
   'Minha única meta: voltar amanhã.',
-  'Pesou? Levantei mesmo assim.',
+  'Difícil? Levantei mesmo assim.',
   'O boné do Rael aprova.',
   'Vim, vi, suei, voltei pra casa.',
   'O sofá tentou negociar. Perdeu.',

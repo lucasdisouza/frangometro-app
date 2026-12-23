@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Award, Barcode, Bell, Camera, Check, Flag, Flame, GripVertical, Mic, ScanText, Search, Sparkles, Target, Timer, X } from 'lucide-react';
+import { Award, Barcode, Bell, Camera, Check, Flag, Flame, GripVertical, Laugh, Mic, ScanText, Search, Sparkles, Target, Timer, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useComplete } from './complete-state';
 import { useJournal } from './journal-state';
@@ -35,6 +35,7 @@ function Tela({ id }: { id: Novidade['id'] }) {
     case 'micronutrientes': return <><div className="nv-grid">{[['Ferro', '8,2 mg'], ['Cálcio', '640 mg'], ['Potássio', '2.100 mg'], ['Vitamina C', '72 mg']].map(([k, v]) => <div key={k}><small>{k}</small><b>{v}</b></div>)}</div><div className="nv-hint">Dados de 5 de 6 itens lançados. Sem dado, sem número inventado.</div></>;
     case 'taf-plano': return <><div className="nv-item nv-card"><Timer /><b>Corrida 12 min</b><span>meta 2.400 m</span></div><div className="nv-item nv-card"><Flag /><b>Barra fixa</b><span>meta 8 reps</span></div></>;
     case 'onboarding-retoma': return <><div className="nv-item"><Check /><b>Objetivo</b><span>guardado</span></div><div className="nv-item"><Check /><b>Peso e altura</b><span>guardado</span></div><div className="nv-hint">Fechou no meio? Volta de onde parou.</div></>;
+    case 'meme-checkin': return <><div className="nv-item nv-card"><Laugh /><b>Treinei. O sofá ficou ofendido.</b><span>meme do check-in</span></div><div className="nv-row2"><span className="nv-btn nv-on">Clássico</span><span className="nv-btn">Provocação</span><span className="nv-btn">O sofá chorou</span></div></>;
     default: return <div className="nv-item nv-card"><Sparkles /><b>Novidade do Rael</b></div>;
   }
 }
