@@ -10,6 +10,7 @@ import {
   dateKey, standings, teamStandings, validWeeklyGoal,
   type Challenge, type Checkin, type Participant,
 } from './competition-rules';
+import { validCheckinPhotoPath } from '@/components/frangometro/frangada-rules';
 import { achievementsFor, checkinStreak } from './social-retention';
 
 // Competição (fase 2): grupos privados por convite + desafios de constância,
@@ -37,7 +38,6 @@ async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const dayOffsetKey = (days: number) => dateKey(new Date(Date.now() + days * 86400000));
 const newCode = () => {
   const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   return [...crypto.getRandomValues(new Uint8Array(9))]
@@ -158,6 +158,7 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
               .slice(0, 30).map((k: Db) => ({
                 id: k.id, userId: k.user_id, localDate: k.local_date, kind: k.kind,
                 source: k.source, invalidated: !!k.invalidated_at,
+                photoUrl: k.photo_path ? (photoUrlOf.get(k.photo_path) ?? null) : null,
                 invalidatedReason: k.invalidated_reason,
                 hasPhoto: !!k.photo_path, photoHidden: !!k.photo_hidden_at,
                 photoUrl: photoVisibleToMe(k) ? photoUrlOf.get(k.photo_path) ?? null : null,
@@ -187,7 +188,6 @@ export const createSocialGroup = createServerFn({ method: 'POST' })
   .handler(async ({ data, context }) => {
     const s = db(context); await requireActiveProfile(s, context.userId);
     const name = cleanSocialText(data.name, GROUP_NAME_MAX);
-    if (!name) throw new Error('Dê um nome ao grupo.');
     const warnings = sensitiveWarnings(`${name} ${data.description ?? ''}`);
     if (warnings.length) throw new Error(`Tire do grupo: ${warnings.join(', ')}.`);
     const { data: groupId, error } = await s.rpc('create_social_group', {
@@ -270,10 +270,9 @@ export const createChallenge = createServerFn({ method: 'POST' })
   }).parse(d))
   .handler(async ({ data, context }) => {
     const s = db(context); await requireActiveProfile(s, context.userId);
-    // Fuso: à noite no Brasil o servidor UTC já virou o dia; hoje local vale.
-    if (data.startsOn < dayOffsetKey(-1)) throw new Error('O desafio começa hoje ou depois.');
+    const today = dateKey(new Date());
+    if (data.startsOn < today) throw new Error('O desafio começa hoje ou depois.');
     const title = cleanSocialText(data.title, CHALLENGE_TITLE_MAX);
-    if (!title) throw new Error('Dê um nome ao desafio.');
     const warnings = sensitiveWarnings(title);
     if (warnings.length) throw new Error(`Tire do título: ${warnings.join(', ')}.`);
     const { data: row, error } = await s.from('challenges').insert({
@@ -297,25 +296,7 @@ export const joinChallenge = createServerFn({ method: 'POST' })
     const me = context.userId; const s = db(context);
     await requireActiveProfile(s, me);
     if (!validWeeklyGoal(data.weeklyGoal)) throw new Error('Meta semanal é de 1 a 7 treinos.');
-    const { data: challenge } = await s.from('challenges').select('mode')
-      .eq('id', data.challengeId).maybeSingle();
-    if (!challenge) throw new Error('Desafio não encontrado.');
-    let teamName = cleanTeamName(data.teamName);
-    if (challenge.mode === 'equipes' && !teamName) {
-      throw new Error('Em equipes, escolha o nome do seu time.');
-    }
-    if (challenge.mode !== 'equipes') teamName = null;
-    if (teamName && sensitiveWarnings(teamName).length) {
-      throw new Error('Tire dado pessoal do nome da equipe.');
-    }
-    // Saiu no meio e já tinha check-in: não volta com meta/equipe nova.
-    const { data: prior } = await s.from('challenge_checkins').select('id')
-      .eq('challenge_id', data.challengeId).eq('user_id', me).limit(1);
-    const { data: current } = await s.from('challenge_participants').select('user_id')
-      .match({ challenge_id: data.challengeId, user_id: me }).maybeSingle();
-    if (prior?.length && !current) {
-      throw new Error('Você já participou desse desafio; sair e voltar não troca a meta.');
-    }
+    const teamName = cleanTeamName(data.teamName);
     const { error } = await s.from('challenge_participants').insert({
       challenge_id: data.challengeId, user_id: me,
       weekly_goal: data.weeklyGoal, team_name: teamName,
@@ -356,21 +337,8 @@ export const checkinChallenge = createServerFn({ method: 'POST' })
       throw new Error('Foto de prova é só no check-in de treino.');
     }
     if (data.photoPath
-        && !data.photoPath.startsWith(`${context.userId}/checkins/`)) {
+        && !validCheckinPhotoPath(data.photoPath, context.userId) && !data.photoPath.startsWith(`${context.userId}/checkins/`)) {
       throw new Error('Foto inválida. Tenta de novo.');
-    }
-    // Janela do check-in: hoje local (ontem UTC à noite no Brasil) ou ontem
-    // local com tolerância. Nada de preencher o passado nem lançar amanhã.
-    if (data.localDate < dayOffsetKey(-2) || data.localDate > dayOffsetKey(0)) {
-      throw new Error('Check-in é do dia de hoje. Dia passado não se preenche depois.');
-    }
-    if (data.photoPath) {
-      const slash = data.photoPath.lastIndexOf('/');
-      const { data: found } = await s.storage.from('social-media')
-        .list(data.photoPath.slice(0, slash), { search: data.photoPath.slice(slash + 1) });
-      if (!found?.some((f: Db) => f.name === data.photoPath!.slice(slash + 1))) {
-        throw new Error('Foto não chegou. Tenta anexar de novo.');
-      }
     }
     const { error } = await s.from('challenge_checkins').insert({
       challenge_id: data.challengeId, user_id: context.userId,
@@ -388,16 +356,6 @@ export const deleteChallengeCheckin = createServerFn({ method: 'POST' })
   .inputValidator((d: unknown) => z.object({ checkinId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const s = db(context);
-    const { data: existing } = await s.from('challenge_checkins')
-      .select('local_date, invalidated_at').eq('id', data.checkinId)
-      .eq('user_id', context.userId).maybeSingle();
-    if (!existing) throw new Error('Check-in não encontrado.');
-    if (existing.invalidated_at) {
-      throw new Error('Check-in invalidado pelo admin não se apaga nem se refaz.');
-    }
-    if (existing.local_date < dayOffsetKey(-2)) {
-      throw new Error('Check-in de dia passado não se apaga nem se troca.');
-    }
     const { data: rows } = await s.from('challenge_checkins')
       .delete().eq('id', data.checkinId).eq('user_id', context.userId)
       .select('id, photo_path');
@@ -420,14 +378,6 @@ export const setCheckinPhoto = createServerFn({ method: 'POST' })
     if (data.photoPath
         && !data.photoPath.startsWith(`${context.userId}/checkins/`)) {
       throw new Error('Foto inválida. Tenta de novo.');
-    }
-    if (data.photoPath) {
-      const slash = data.photoPath.lastIndexOf('/');
-      const { data: found } = await s.storage.from('social-media')
-        .list(data.photoPath.slice(0, slash), { search: data.photoPath.slice(slash + 1) });
-      if (!found?.some((f: Db) => f.name === data.photoPath!.slice(slash + 1))) {
-        throw new Error('Foto não chegou. Tenta anexar de novo.');
-      }
     }
     const { data: oldPath, error } = await s.rpc('set_checkin_photo', {
       p_checkin: data.checkinId, p_path: data.photoPath,

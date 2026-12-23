@@ -5,6 +5,7 @@ import { CheckinMeme } from './checkin-meme';
 import { initialsOf } from './frangada-rules';
 import { CHALLENGE_DURATIONS, CHALLENGE_MODE_LABELS, type ChallengeMode } from '@/lib/competition-rules';
 import { raelPhrase } from '@/lib/rael-phrases';
+import { inviteMessage, raelWeeklyChallenge } from '@/lib/social-growth';
 import { CHALLENGE_TEMPLATES, challengePace, socialDigest, type Achievement, type DigestItem } from '@/lib/social-retention';
 import {
   checkinChallenge, createChallenge, createGroupInvite, createSocialGroup,
@@ -134,6 +135,9 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
       <p>O ranking é a <b>% da meta de cada um</b>: quem tem meta 2x e faz 2 empata com quem tem meta 6x e faz 6. Descanso planejado conta ponto, treinar além da meta não vira vantagem. Foto de prova no treino é opcional e dá +2 pts. Peso e carga nunca aparecem.</p>
     </div>
     {error && <p role="alert" className="e-auth-error">{error}</p>}
+    <div className="social-explain" aria-label="Desafio do Rael desta semana">
+      <p>🐔 <strong>Desafio do Rael desta semana: {raelWeeklyChallenge(today).title}</strong> — {raelWeeklyChallenge(today).hook} Cria no seu grupo em 7 dias, meta sugerida {raelWeeklyChallenge(today).suggestedWeeklyGoal}x/semana.</p>
+    </div>
     <div className="social-explain" aria-label="Provocação do Rael">
       <p><strong>Rael provoca, com carinho:</strong> {raelPhrase('provocacao', provocationIndex)}</p>
       <Button variant="tool" size="touch" className="e-outline"
@@ -168,9 +172,13 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
       {generated[g.id] && <div className="social-explain" role="status">
         <p>Código de convite deste grupo (vale 7 dias, até 20 pessoas):</p>
         <p className="social-code"><strong>{generated[g.id]}</strong>
-          <Button variant="tool" size="touch" aria-label="Copiar código de convite"
-            onClick={() => void navigator.clipboard?.writeText(generated[g.id]!)}><Copy />Copiar</Button></p>
-        <p>Manda esse código no WhatsApp ou Instagram. A pessoa entra aqui em “Entrar com código de convite”.</p>
+          <Button variant="tool" size="touch" aria-label="Copiar convite completo"
+            onClick={() => void navigator.clipboard?.writeText(inviteMessage(g.name, generated[g.id]!))}><Copy />Copiar convite</Button>
+          <Button variant="tool" size="touch" aria-label="Compartilhar convite"
+            onClick={() => { const text = inviteMessage(g.name, generated[g.id]!);
+              if (navigator.share) void navigator.share({ text }).catch(() => undefined);
+              else void navigator.clipboard?.writeText(text); }}><Users />Mandar pra galera</Button></p>
+        <p>A mensagem já explica a regra justa: ganha quem aparece, não quem levanta mais.</p>
       </div>}
 
       {g.challenges.map(c => <ChallengeCard key={c.id} challenge={c} meId={meId}
@@ -433,15 +441,15 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
     {c.recentCheckins.length > 0 && <details className="competition-checkins" open={rankingOnly || undefined}>
       <summary>Check-ins recentes</summary>
       {c.recentCheckins.map(k => <div className="social-person" key={k.id}>
-        {!k.photoUrl && <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(k.person.displayName)}</span>}
+        {k.photoUrl
+          ? <img className="frangada-checkin-photo" src={k.photoUrl} alt={`Foto do check-in de ${k.person.displayName}`} loading="lazy" />
+          : <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(k.person.displayName)}</span>}
         <div style={{ flex: 1, minWidth: 0 }}><strong>{k.person.displayName}</strong>
           <span>{fmtDay(k.localDate)} · {k.kind === 'treino' ? 'treino' : 'descanso'}
             {k.source !== 'manual' ? ` · ${k.source}` : ''}
             {k.hasPhoto && !k.photoHidden ? ' · foto de prova (+2)' : ''}
             {k.photoHidden ? ' · foto oculta por denúncia' : ''}
             {k.invalidated ? ` · invalidado${k.invalidatedReason ? `: ${k.invalidatedReason}` : ''}` : ''}</span>
-          {k.photoUrl && <img className="competition-checkin-photo" src={k.photoUrl}
-            alt={`Foto de prova do treino de ${k.person.displayName}`} loading="lazy" />}
         </div>
         <div className="social-actions">
           {k.userId === meId && k.hasPhoto && <Button variant="tool" size="touch" disabled={busy}
