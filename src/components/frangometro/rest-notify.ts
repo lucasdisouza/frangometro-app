@@ -185,7 +185,17 @@ export function syncRestServerPush(restUntil: number): void {
     if (seconds <= 0) return;
     // Este aparelho precisa estar inscrito E salvo no servidor; inscrição que o
     // servidor perdeu (expirou, banco limpo) é salva de novo aqui, sem pedir nada.
-    const local = await currentSubscription().catch(() => null);
+    let local = await currentSubscription().catch(() => null);
+    // Permissão já concedida mas inscrição sumiu (expirou/limpou): reinscreve
+    // em silêncio, sem esperar a pessoa tocar em "Ativar aviso" de novo.
+    if (!local && swAllowed() && pushSupported()) {
+      try {
+        const { publicKey } = await getVapidPublicKey();
+        local = await subscribe(publicKey);
+        await saveSubscription({ data: { ...local, device_label: deviceLabel() } });
+        healedEndpoint = local.endpoint;
+      } catch { local = null; }
+    }
     if (local && healedEndpoint !== local.endpoint) {
       try { await saveSubscription({ data: { ...local, device_label: deviceLabel() } }); healedEndpoint = local.endpoint; } catch { /* sem conta: o agendamento abaixo falha e vira 'error' */ }
     }

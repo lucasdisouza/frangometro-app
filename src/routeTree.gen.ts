@@ -20,6 +20,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as TreinoRouteImport } from './routes/treino'
 import { Route as ApiPublicPainelResumoRouteImport } from './routes/api/public/painel-resumo'
+import { Route as ApiPublicRestAlarmArmRouteImport } from './routes/api/public/rest-alarm-arm'
 import { Route as ApiPublicRestEndRouteImport } from './routes/api/public/rest-end'
 import { Route as ApiPublicJobsSendDueRemindersRouteImport } from './routes/api/public/jobs/send-due-reminders'
 import { Route as ApiPublicSportsStravaReturnRouteImport } from './routes/api/public/sports/strava/return'
@@ -79,6 +80,11 @@ const ApiPublicPainelResumoRoute = ApiPublicPainelResumoRouteImport.update({
   path: '/api/public/painel-resumo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRestAlarmArmRoute = ApiPublicRestAlarmArmRouteImport.update({
+  id: '/api/public/rest-alarm-arm',
+  path: '/api/public/rest-alarm-arm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicRestEndRoute = ApiPublicRestEndRouteImport.update({
   id: '/api/public/rest-end',
   path: '/api/public/rest-end',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/termos': typeof TermosRoute
   '/treino': typeof TreinoRoute
   '/api/public/painel-resumo': typeof ApiPublicPainelResumoRoute
+  '/api/public/rest-alarm-arm': typeof ApiPublicRestAlarmArmRoute
   '/api/public/rest-end': typeof ApiPublicRestEndRoute
   '/api/public/jobs/send-due-reminders': typeof ApiPublicJobsSendDueRemindersRoute
   '/api/public/sports/strava/return': typeof ApiPublicSportsStravaReturnRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/treino': typeof TreinoRoute
   '/api/public/painel-resumo': typeof ApiPublicPainelResumoRoute
+  '/api/public/rest-alarm-arm': typeof ApiPublicRestAlarmArmRoute
   '/api/public/rest-end': typeof ApiPublicRestEndRoute
   '/api/public/jobs/send-due-reminders': typeof ApiPublicJobsSendDueRemindersRoute
   '/api/public/sports/strava/return': typeof ApiPublicSportsStravaReturnRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/termos': typeof TermosRoute
   '/treino': typeof TreinoRoute
   '/api/public/painel-resumo': typeof ApiPublicPainelResumoRoute
+  '/api/public/rest-alarm-arm': typeof ApiPublicRestAlarmArmRoute
   '/api/public/rest-end': typeof ApiPublicRestEndRoute
   '/api/public/jobs/send-due-reminders': typeof ApiPublicJobsSendDueRemindersRoute
   '/api/public/sports/strava/return': typeof ApiPublicSportsStravaReturnRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/treino'
     | '/api/public/painel-resumo'
+    | '/api/public/rest-alarm-arm'
     | '/api/public/rest-end'
     | '/api/public/jobs/send-due-reminders'
     | '/api/public/sports/strava/return'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/treino'
     | '/api/public/painel-resumo'
+    | '/api/public/rest-alarm-arm'
     | '/api/public/rest-end'
     | '/api/public/jobs/send-due-reminders'
     | '/api/public/sports/strava/return'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/treino'
     | '/api/public/painel-resumo'
+    | '/api/public/rest-alarm-arm'
     | '/api/public/rest-end'
     | '/api/public/jobs/send-due-reminders'
     | '/api/public/sports/strava/return'
@@ -209,6 +221,7 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   TreinoRoute: typeof TreinoRoute
   ApiPublicPainelResumoRoute: typeof ApiPublicPainelResumoRoute
+  ApiPublicRestAlarmArmRoute: typeof ApiPublicRestAlarmArmRoute
   ApiPublicRestEndRoute: typeof ApiPublicRestEndRoute
   ApiPublicJobsSendDueRemindersRoute: typeof ApiPublicJobsSendDueRemindersRoute
   ApiPublicSportsStravaReturnRoute: typeof ApiPublicSportsStravaReturnRoute
@@ -293,6 +306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPainelResumoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/rest-alarm-arm': {
+      id: '/api/public/rest-alarm-arm'
+      path: '/api/public/rest-alarm-arm'
+      fullPath: '/api/public/rest-alarm-arm'
+      preLoaderRoute: typeof ApiPublicRestAlarmArmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/rest-end': {
       id: '/api/public/rest-end'
       path: '/api/public/rest-end'
@@ -329,6 +349,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   TreinoRoute: TreinoRoute,
   ApiPublicPainelResumoRoute: ApiPublicPainelResumoRoute,
+  ApiPublicRestAlarmArmRoute: ApiPublicRestAlarmArmRoute,
   ApiPublicRestEndRoute: ApiPublicRestEndRoute,
   ApiPublicJobsSendDueRemindersRoute: ApiPublicJobsSendDueRemindersRoute,
   ApiPublicSportsStravaReturnRoute: ApiPublicSportsStravaReturnRoute,

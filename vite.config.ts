@@ -13,7 +13,9 @@ export default defineConfig({
     tsconfigPaths(),
     tailwindcss(),
     tanstackStart({ server: { entry: "server" } }),
-    nitro({ preset: "cloudflare_module", cloudflare: { wrangler: { name: "frangometro", vars: { SUPABASE_URL: "https://dodrnhwushzwwpkpuchy.supabase.co", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_jCV6XitGw8uUGsHVlEtlLg_7zkWWHg-" } } } }),
+    // cloudflare-durable: o Durable Object do Nitro guarda o alarme do fim do
+    // descanso (aviso com app fechado) sem depender de segredos do QStash.
+    nitro({ preset: "cloudflare-durable", plugins: ["./src/server/plugins/rest-alarm.ts"], cloudflare: { wrangler: { name: "frangometro", vars: { SUPABASE_URL: "https://dodrnhwushzwwpkpuchy.supabase.co", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_jCV6XitGw8uUGsHVlEtlLg_7zkWWHg-" }, durable_objects: { bindings: [{ name: "$DurableObject", class_name: "$DurableObject" }] }, migrations: [{ tag: "v1", new_sqlite_classes: ["$DurableObject"] }] } } }),
     viteReact(),
   ],
 });
