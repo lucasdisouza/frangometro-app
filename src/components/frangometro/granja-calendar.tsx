@@ -22,7 +22,7 @@ function Face({ entry, size }: { entry: CalendarEntry; size: 'mini' | 'list' }) 
     return <img className={`granja-face granja-face-${size}`}
       src={entry.photoUrl ?? entry.person.avatarUrl ?? ''}
       alt={entry.photoUrl ? `Foto do check-in de ${entry.person.displayName}` : `Foto de ${entry.person.displayName}`}
-      loading="lazy" />;
+      loading="lazy" decoding="async" />;
   }
   return <span className={`granja-face granja-face-${size} granja-face-initials`}
     data-done={done || undefined} aria-hidden="true">

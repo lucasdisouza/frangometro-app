@@ -48,11 +48,18 @@ const newCode = () => {
 export const getCompetitionState = createServerFn({ method: 'GET' })
   .middleware([requireSupabaseAuth]).handler(async ({ context }) => {
     const me = context.userId; const s = db(context);
-    const { data: myProfile } = await s.from('social_profiles')
-      .select('user_id, paused').eq('user_id', me).maybeSingle();
+    // Perfil, grupos e bloqueios não dependem entre si: uma rodada só.
+    const blocksPromise = import('@/integrations/supabase/client.server')
+      .then(async ({ supabaseAdmin }) => {
+        const { data } = await (supabaseAdmin as Db).from('blocks')
+          .select('blocker_id, blocked_id').or(`blocker_id.eq.${me},blocked_id.eq.${me}`);
+        return data ?? [];
+      }).catch(() => []);
+    const [{ data: myProfile }, { data: myMemberships }] = await Promise.all([
+      s.from('social_profiles').select('user_id, paused').eq('user_id', me).maybeSingle(),
+      s.from('social_group_members').select('group_id, role').eq('user_id', me),
+    ]);
     if (!myProfile || myProfile.paused) return { groups: [] };
-    const { data: myMemberships } = await s.from('social_group_members')
-      .select('group_id, role').eq('user_id', me);
     if (!myMemberships?.length) return { groups: [] };
     const groupIds = myMemberships.map((m: Db) => m.group_id);
     const [{ data: groups }, { data: members }, { data: challenges }] = await Promise.all([
@@ -70,7 +77,7 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
             .select('challenge_id, user_id, weekly_goal, team_name').in('challenge_id', challengeIds),
           s.from('challenge_checkins')
             .select('id, challenge_id, user_id, local_date, kind, source, invalidated_at, invalidated_reason, photo_path, photo_hidden_at')
-            .in('challenge_id', challengeIds).order('local_date', { ascending: false }),
+            .in('challenge_id', challengeIds).order('local_date', { ascending: false }).limit(2000),
         ])
       : [{ data: [] }, { data: [] }];
     const checkinIds = (checkins ?? []).map((k: Db) => k.id);
@@ -96,13 +103,12 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
     // abaixo), foto só com URL assinada de 10 min.
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const admin = supabaseAdmin as Db;
-    const [{ data: profiles }, { data: blockRows }] = userIds.length
-      ? await Promise.all([
-          admin.from('social_profiles').select(PROFILE_COLS).in('user_id', userIds),
-          admin.from('blocks').select('blocker_id, blocked_id')
-            .or(`blocker_id.eq.${me},blocked_id.eq.${me}`),
-        ])
-      : [{ data: [] }, { data: [] }];
+    const [{ data: profiles }, blockRows] = await Promise.all([
+      userIds.length
+        ? admin.from('social_profiles').select(PROFILE_COLS).in('user_id', userIds)
+        : Promise.resolve({ data: [] }),
+      blocksPromise,
+    ]);
     const blockedIds = new Set((blockRows ?? []).map((b: Db) =>
       b.blocker_id === me ? b.blocked_id : b.blocker_id));
     const visibleProfiles = (profiles ?? []).filter((p: Db) => p.user_id === me || !blockedIds.has(p.user_id));
@@ -110,20 +116,9 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
       .filter((p: Db) => p.avatar_path && validSocialAvatarPath(p.avatar_path, p.user_id)
         && (p.user_id === me || !p.paused))
       .map((p: Db) => p.avatar_path as string);
-    const avatarUrlOf = new Map<string, string>();
-    if (avatarPaths.length) {
-      const { data: signed } = await admin.storage.from('social-media')
-        .createSignedUrls(avatarPaths, 600);
-      for (const item of signed ?? []) {
-        if (item.signedUrl && item.path) avatarUrlOf.set(item.path, item.signedUrl);
-      }
-    }
-    const byId = new Map<string, Db>(visibleProfiles.map((p: Db) => [
-      p.user_id, pub(p, p.avatar_path ? avatarUrlOf.get(p.avatar_path) ?? null : null),
-    ]));
     const today = dateKey(new Date());
     const roleOf = new Map(myMemberships.map((m: Db) => [m.group_id, m.role]));
-    // Foto de prova: URL assinada de 1h só para quem pode ver. Denunciada
+    // Foto de prova: URL assinada só para quem pode ver. Denunciada
     // (oculta) só dono e admin do grupo enxergam, para revisar.
     const groupOfChallenge = new Map((challenges ?? []).map((c: Db) => [c.id, c.group_id]));
     const photoVisibleToMe = (k: Db) => !!k.photo_path
@@ -131,14 +126,26 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
         || roleOf.get(groupOfChallenge.get(k.challenge_id)) === 'admin');
     const photoPaths = [...new Set((checkins ?? []).filter(photoVisibleToMe)
       .map((k: Db) => k.photo_path as string))];
-    const photoUrlOf = new Map<string, string>();
-    if (photoPaths.length) {
-      const { data: signed } = await s.storage.from('social-media')
-        .createSignedUrls(photoPaths, 600);
-      for (const item of signed ?? []) {
-        if (item.signedUrl && item.path) photoUrlOf.set(item.path, item.signedUrl);
-      }
+    // Assinar avatar e foto de prova ao mesmo tempo, não em fila.
+    const [avatarSigned, photoSigned] = await Promise.all([
+      avatarPaths.length
+        ? admin.storage.from('social-media').createSignedUrls(avatarPaths, 600)
+        : Promise.resolve({ data: [] }),
+      photoPaths.length
+        ? s.storage.from('social-media').createSignedUrls(photoPaths, 600)
+        : Promise.resolve({ data: [] }),
+    ]);
+    const avatarUrlOf = new Map<string, string>();
+    for (const item of avatarSigned.data ?? []) {
+      if (item.signedUrl && item.path) avatarUrlOf.set(item.path, item.signedUrl);
     }
+    const photoUrlOf = new Map<string, string>();
+    for (const item of photoSigned.data ?? []) {
+      if (item.signedUrl && item.path) photoUrlOf.set(item.path, item.signedUrl);
+    }
+    const byId = new Map<string, Db>(visibleProfiles.map((p: Db) => [
+      p.user_id, pub(p, p.avatar_path ? avatarUrlOf.get(p.avatar_path) ?? null : null),
+    ]));
 
     return {
       groups: (groups ?? []).map((g: Db) => ({

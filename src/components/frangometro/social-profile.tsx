@@ -23,7 +23,7 @@ export type SocialPerson = {
 export function PersonAvatar({ person, size }: { person: SocialPerson; size?: 'sm' | 'lg' }) {
   if (person.avatarUrl) {
     return <img className="frangada-avatar frangada-avatar-photo" data-size={size}
-      src={person.avatarUrl} alt={`Foto de ${person.displayName}`} loading="lazy" />;
+      src={person.avatarUrl} alt={`Foto de ${person.displayName}`} loading="lazy" decoding="async" />;
   }
   return <span className="frangada-avatar" data-size={size} aria-hidden="true">
     {initialsOf(person.displayName)}
@@ -191,7 +191,7 @@ export function SocialProfileSheet({ userId, today, onClose, onChanged }: {
         <span className="e-label">ÚLTIMOS CHECK-INS</span>
         {profile.recentPosts.map(post => <article className="social-post" key={post.id}>
           {post.photoUrl && <img className="frangada-post-photo" src={post.photoUrl}
-            alt={`Foto do check-in de ${profile.displayName}`} loading="lazy" />}
+            alt={`Foto do check-in de ${profile.displayName}`} loading="lazy" decoding="async" />}
           <p>{post.text}</p>
           <small className="e-muted">{new Date(post.createdAt).toLocaleDateString('pt-BR')}
             {post.kind === 'treino' ? ' · check-in de treino' : ''}</small>

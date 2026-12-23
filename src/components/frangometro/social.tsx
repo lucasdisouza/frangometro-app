@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Ban, BellRing, Camera, Check, Ellipsis, Flag, Link2, QrCode, Search, Share2, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,8 @@ import {
 } from '@/lib/social-profile-rules';
 import { FRANGOMETRO_URL } from '@/lib/social-growth';
 import qrcode from 'qrcode-generator';
+import { GRANJA_CACHE_MS, cachedLoad, peekCache } from '@/lib/granja-loja-cache';
+import { GranjaSkeleton } from './page-skeletons';
 
 type Person = { userId: string; username: string; displayName: string; bio: string; discoverable: boolean; paused: boolean; avatarUrl?: string | null; status?: StatusKind | null; nudgesEnabled?: boolean };
 type FeedPost = {
@@ -38,6 +40,19 @@ type SocialState = {
   friends: Person[]; incoming: Person[]; outgoing: Person[]; blocked: Person[]; feed: FeedPost[];
   nudgesSentToday: string[]; nudgesReceived: Person[];
 };
+
+const socialCacheKey = (userId: string, today: string) => `social:${userId}:${today}`;
+const normalizeSocialState = (r: Partial<SocialState>): SocialState => ({
+  profile: r.profile ?? null, friends: r.friends ?? [], incoming: r.incoming ?? [],
+  outgoing: r.outgoing ?? [], blocked: r.blocked ?? [], feed: r.feed ?? [],
+  nudgesSentToday: r.nudgesSentToday ?? [], nudgesReceived: r.nudgesReceived ?? [],
+});
+export function prefetchSocial(userId: string, today: string) {
+  if (!userId) return;
+  void cachedLoad(socialCacheKey(userId, today), GRANJA_CACHE_MS,
+    async () => normalizeSocialState(await getSocialState({ data: { today } }) as Partial<SocialState>))
+    .catch(() => undefined);
+}
 
 const REPORT_LABELS: Record<string, string> = {
   assedio: 'Assédio', spam: 'Spam', 'conteudo-inadequado': 'Conteúdo inadequado', outro: 'Outro',
@@ -57,7 +72,7 @@ function ProfileQr({ url }: { url: string }) {
 
 function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const cloud = useCloud(); const c = useComplete();
-  const [state, setState] = useState<SocialState | null>(null);
+  const [state, setState] = useState<SocialState | null>(() => cloud.session ? peekCache<SocialState>(socialCacheKey(cloud.session.user.id, c.today)) : null);
   const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false);
   const [username, setUsername] = useState(''); const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState(''); const [discoverable, setDiscoverable] = useState(false);
@@ -74,38 +89,54 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const [linkToken, setLinkToken] = useState('');
   const [linkNotice, setLinkNotice] = useState('');
   const [photoSyncFailed, setPhotoSyncFailed] = useState(false);
+  const photoSyncTried = useRef(false);
   const [photoPromptOff, setPhotoPromptOff] = useState(() => {
     try { return Date.now() - Number(localStorage.getItem('frango-foto-convite-off') ?? 0) < 14 * 864e5; } catch { return false; }
   });
 
-  const load = useCallback(async () => {
-    try { const r = await getSocialState({ data: { today: c.today } }) as Partial<SocialState>;
-      // Foto que já existia só neste aparelho sobe sozinha uma vez, pra
-      // amigo e granja verem sem a pessoa precisar escolher de novo.
-      const local = readAvatar();
-      if (r.profile && !r.profile.avatarUrl && local) {
-        try {
-          const path = await uploadAvatarPhoto(local);
-          await updateSocialAvatar({ data: { avatarPath: path } });
-          const r2 = await getSocialState({ data: { today: c.today } }) as Partial<SocialState>;
-          if (r2.profile) r.profile = r2.profile;
-        } catch { setPhotoSyncFailed(true); }
-      } else if (r.profile?.avatarUrl && !local) {
-        // Foto única: a que está no servidor desce pro aparelho, pra o
-        // Perfil mostrar a mesma foto da Granja em qualquer celular.
-        try {
-          const blob = await (await fetch(r.profile.avatarUrl)).blob();
-          const dataUrl = await new Promise<string>((ok, no) => {
-            const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = no; fr.readAsDataURL(blob);
-          });
-          if (dataUrl.startsWith('data:image/')) writeAvatar(dataUrl);
-        } catch { /* sem foto local por enquanto; iniciais no Perfil */ }
-      }
-      setState({ profile: r.profile ?? null, friends: r.friends ?? [], incoming: r.incoming ?? [], outgoing: r.outgoing ?? [], blocked: r.blocked ?? [], feed: r.feed ?? [], nudgesSentToday: r.nudgesSentToday ?? [], nudgesReceived: r.nudgesReceived ?? [] });
+  const load = useCallback(async (force = false) => {
+    const userId = cloud.session?.user.id;
+    if (!userId) return;
+    try {
+      const next = await cachedLoad(socialCacheKey(userId, c.today), GRANJA_CACHE_MS,
+        async () => normalizeSocialState(await getSocialState({ data: { today: c.today } }) as Partial<SocialState>),
+        force);
+      // A tela abre com o que já chegou; sincronizar a foto é segundo plano
+      // e nunca segura a Granja no "Abrindo…" (era o gargalo de quem tinha
+      // foto só no aparelho: upload + segunda consulta antes de renderizar).
+      setState(next);
       window.dispatchEvent(new Event(FRIEND_REQUEST_REFRESH_EVENT));
-      setError(''); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Não consegui abrir o social agora.'); }
-  }, [c.today]);
+      setError('');
+      const local = readAvatar();
+      if (next.profile && !next.profile.avatarUrl && local && !photoSyncTried.current) {
+        photoSyncTried.current = true;
+        void (async () => {
+          try {
+            const path = await uploadAvatarPhoto(local);
+            await updateSocialAvatar({ data: { avatarPath: path } });
+            await load(true);
+          } catch { setPhotoSyncFailed(true); }
+        })();
+      } else if (next.profile?.avatarUrl && !local && !photoSyncTried.current) {
+        // Foto única: a do servidor desce pro aparelho em segundo plano,
+        // pra o Perfil mostrar a mesma foto da Granja em qualquer celular.
+        photoSyncTried.current = true;
+        void (async () => {
+          try {
+            const blob = await (await fetch(next.profile!.avatarUrl!)).blob();
+            const dataUrl = await new Promise<string>((ok, no) => {
+              const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = no; fr.readAsDataURL(blob);
+            });
+            if (dataUrl.startsWith('data:image/')) writeAvatar(dataUrl);
+          } catch { /* sem foto local por enquanto; iniciais no Perfil */ }
+        })();
+      }
+    } catch (e) {
+      if (!peekCache(socialCacheKey(userId, c.today))) {
+        setError(e instanceof Error ? e.message : 'Não consegui abrir o social agora.');
+      }
+    }
+  }, [cloud.session, c.today]);
   useEffect(() => { if (cloud.session) void load(); }, [cloud.session, load]);
   useEffect(() => { if (cloud.accountName && !displayName) setDisplayName(cloud.accountName); }, [cloud.accountName, displayName]);
   // Link/QR do perfil (?perfil=TOKEN): vira pedido de amizade uma vez e
@@ -131,7 +162,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
 
   const run = async (fn: () => Promise<unknown>, after?: () => void) => {
     setBusy(true); setError(''); setNotice('');
-    try { await fn(); after?.(); await load(); }
+    try { await fn(); after?.(); await load(true); }
     catch (e) { setError(e instanceof Error ? e.message : 'Não deu agora. Tente de novo.'); }
     finally { setBusy(false); }
   };
@@ -150,8 +181,8 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   </div>;
 
   if (!state) return <div className="ph-screen">{error
-    ? <><p role="alert" className="e-auth-error">{error}</p><Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => void load()}>Tentar de novo</Button></>
-    : <p className="e-muted">Abrindo a granja…</p>}</div>;
+    ? <><p role="alert" className="e-auth-error">{error}</p><Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => void load(true)}>Tentar de novo</Button></>
+    : <GranjaSkeleton />}</div>;
 
   if (!state.profile) return <div className="ph-screen">
     <div className="social-explain">
@@ -274,7 +305,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
           <span className="frangada-who"><strong>{post.author.displayName}</strong>
           <span>@{post.author.username} · {new Date(post.createdAt).toLocaleDateString('pt-BR')}{post.kind === 'treino' ? ' · check-in de treino' : ''}</span></span>
         </PersonTap></header>
-        {post.photoUrl && <img className="frangada-post-photo" src={post.photoUrl} alt={`Foto do check-in de ${post.author.displayName}`} loading="lazy" />}
+        {post.photoUrl && <img className="frangada-post-photo" src={post.photoUrl} alt={`Foto do check-in de ${post.author.displayName}`} loading="lazy" decoding="async" />}
         <p>{post.text}</p>
         <div className="social-actions" role="group" aria-label="Reações">
           {REACTION_KINDS.map(kind => <Button key={kind} variant="tool" size="touch" disabled={busy}
@@ -436,7 +467,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
     </section>
     </>}
     <SocialProfileSheet userId={viewingId} today={c.today}
-      onClose={() => setViewingId(null)} onChanged={() => void load()} />
+      onClose={() => setViewingId(null)} onChanged={() => void load(true)} />
   </div>;
 }
 

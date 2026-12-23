@@ -18,6 +18,8 @@ import {
   restoreCheckinPhoto, setCheckinPhoto,
 } from '@/lib/competition.functions';
 import { supabase } from '@/integrations/supabase/client';
+import { GRANJA_CACHE_MS, cachedLoad, peekCache } from '@/lib/granja-loja-cache';
+import { GranjaSkeleton } from './page-skeletons';
 
 type Person = { userId: string; username: string; displayName: string; paused?: boolean; avatarUrl?: string | null; bio?: string };
 type Standing = {
@@ -75,10 +77,18 @@ async function uploadCheckinPhoto(meId: string, file: File): Promise<string> {
   return path;
 }
 
+const competitionCacheKey = (meId: string) => `competition:${meId}`;
+export function prefetchCompetition(meId: string) {
+  if (!meId) return;
+  void cachedLoad(competitionCacheKey(meId), GRANJA_CACHE_MS,
+    async () => ((await getCompetitionState()).groups ?? []) as GroupView[])
+    .catch(() => undefined);
+}
+
 export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos' }: {
   meId: string; today: string; trainedToday: boolean; section?: 'grupos' | 'ranking';
 }) {
-  const [groups, setGroups] = useState<GroupView[] | null>(null);
+  const [groups, setGroups] = useState<GroupView[] | null>(() => peekCache<GroupView[]>(competitionCacheKey(meId)));
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const [groupName, setGroupName] = useState(''); const [inviteCode, setInviteCode] = useState('');
   const [generated, setGenerated] = useState<Record<string, string>>({});
@@ -88,17 +98,22 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
     try { return localStorage.getItem('frangada-resumo') !== 'off'; } catch { return true; }
   });
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (force = false) => {
     try {
-      const r = await getCompetitionState();
-      setGroups((r.groups ?? []) as GroupView[]); setError('');
-    } catch (e) { setError(e instanceof Error ? e.message : 'Não consegui abrir a competição agora.'); }
-  }, []);
+      const next = await cachedLoad(competitionCacheKey(meId), GRANJA_CACHE_MS,
+        async () => ((await getCompetitionState()).groups ?? []) as GroupView[], force);
+      setGroups(next); setError('');
+    } catch (e) {
+      if (!peekCache(competitionCacheKey(meId))) {
+        setError(e instanceof Error ? e.message : 'Não consegui abrir a competição agora.');
+      }
+    }
+  }, [meId]);
   useEffect(() => { void load(); }, [load]);
 
   const run = async (fn: () => Promise<unknown>, after?: () => void) => {
     setBusy(true); setError('');
-    try { await fn(); after?.(); await load(); }
+    try { await fn(); after?.(); await load(true); }
     catch (e) { setError(e instanceof Error ? e.message : 'Não deu agora. Tente de novo.'); }
     finally { setBusy(false); }
   };
@@ -107,8 +122,8 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
     <span className="e-label">GRANJA · GRUPOS E DESAFIOS</span>
     {error
       ? <><p role="alert" className="e-auth-error">{error}</p>
-        <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => void load()}>Tentar de novo</Button></>
-      : <p className="e-muted">Abrindo a Granja…</p>}
+        <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => void load(true)}>Tentar de novo</Button></>
+      : <GranjaSkeleton />}
   </section>;
 
   if (section === 'ranking') {
@@ -213,7 +228,7 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
       <Users />Entrar no grupo
     </Button>
     <SocialProfileSheet userId={viewingId} today={today}
-      onClose={() => setViewingId(null)} onChanged={() => void load()} />
+      onClose={() => setViewingId(null)} onChanged={() => void load(true)} />
   </section>;
 }
 
@@ -512,7 +527,7 @@ function CheckinThread({ checkin: k, meId, busy, run, isAdmin, onOpenProfile }: 
   return <div className="competition-checkin">
     <div className="social-person">
       {k.photoUrl
-        ? <img className="frangada-checkin-photo" src={k.photoUrl} alt={`Foto do check-in de ${k.person.displayName}`} loading="lazy" />
+        ? <img className="frangada-checkin-photo" src={k.photoUrl} alt={`Foto do check-in de ${k.person.displayName}`} loading="lazy" decoding="async" />
         : <PersonAvatar person={k.person} size="sm" />}
       <div style={{ flex: 1, minWidth: 0 }}>
         <PersonTap person={k.person} onOpen={id => onOpenProfile?.(id)}><strong>{k.person.displayName}</strong></PersonTap>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Camera, Trophy, UserPlus, Users } from 'lucide-react';
-import { SocialPanel } from './social';
+import { SocialPanel, prefetchSocial } from './social';
+import { prefetchCompetition } from './competition';
 import { FRANGADA_VIEWS, type FrangadaView } from './frangada-rules';
 
 const VIEW_ICONS: Record<FrangadaView, typeof Camera> = {
@@ -27,4 +28,10 @@ export function FrangadaPage() {
     </div>
     <SocialPanel view={view} />
   </div>;
+}
+
+/** Aquece consultas da Granja no ocioso/toque na aba, sem segurar a tela. */
+export function prefetchGranja(userId: string, today: string) {
+  prefetchSocial(userId, today);
+  prefetchCompetition(userId);
 }

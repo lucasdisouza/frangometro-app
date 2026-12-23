@@ -109,7 +109,7 @@ export const getSocialState = createServerFn({ method: 'POST' }).middleware([req
   const profile = await myProfile(s, me);
   if (!profile) return { profile: null, friends: [], incoming: [], outgoing: [], blocked: [], feed: [], nudgesSentToday: [], nudgesReceived: [] };
   const now = Date.now();
-  const [{ data: friendships }, { data: blocks }, { data: posts }, { data: myReports }, { data: nudges }] = await Promise.all([
+  const [{ data: friendships }, { data: blocks }, { data: posts }, { data: myReports }, { data: nudges }, { data: myExtras }, { data: myLink }] = await Promise.all([
     s.from('friendships').select('user_a, user_b, requested_by, status, expires_at')
       .or(`user_a.eq.${me},user_b.eq.${me}`),
     s.from('blocks').select('blocked_id').eq('blocker_id', me),
@@ -121,6 +121,11 @@ export const getSocialState = createServerFn({ method: 'POST' }).middleware([req
     s.from('social_nudges').select('sender_id, target_id')
       .eq('nudge_date', nudgeDayKey())
       .or(`sender_id.eq.${me},target_id.eq.${me}`),
+    // Status/link do meu perfil não dependem do resto: mesma rodada.
+    s.from('social_profile_extras')
+      .select('status_kind, status_date, status_visibility, achievements_visibility')
+      .eq('user_id', me).maybeSingle(),
+    s.from('social_profile_links').select('created_at').eq('owner_id', me).maybeSingle(),
   ]);
   const alive = (friendships ?? []).filter((f: Db) =>
     f.status === 'amigos' || Date.parse(f.expires_at) > now);
@@ -133,7 +138,22 @@ export const getSocialState = createServerFn({ method: 'POST' }).middleware([req
   const { data: people } = otherIds.length
     ? await s.from('social_profiles').select(PROFILE_COLS).in('user_id', otherIds)
     : { data: [] };
-  const avatarUrls = await signAvatars([profile, ...(people ?? [])]);
+  const peopleIds = new Set((people ?? []).map((p: Db) => p.user_id));
+  const relationIds = [...new Set([
+    ...alive.map((f: Db) => (f.user_a === me ? f.user_b : f.user_a)),
+    ...(blocks ?? []).map((b: Db) => b.blocked_id),
+  ])].filter(id => id !== me && !peopleIds.has(id));
+  // Assinar fotos e buscar relação fora do RLS são independentes: uma rodada.
+  const [avatarUrls, relationRows] = await Promise.all([
+    signAvatars([profile, ...(people ?? [])]),
+    relationIds.length
+      ? import('@/integrations/supabase/client.server').then(async ({ supabaseAdmin }) => {
+          const { data } = await (supabaseAdmin as Db).from('social_profiles')
+            .select('user_id, username, display_name, paused').in('user_id', relationIds);
+          return data ?? [];
+        })
+      : Promise.resolve([]),
+  ]);
   const byId = new Map((people ?? []).map((p: Db) => [p.user_id, pub(p, avatarUrls.get(p.user_id) ?? null)]));
   const friends = []; const incoming = []; const outgoing = [];
   for (const f of alive) {
@@ -146,15 +166,8 @@ export const getSocialState = createServerFn({ method: 'POST' }).middleware([req
   // Gestão (amigos/pedidos/bloqueados) nunca some: quem pausou ou bloqueou
   // sai do RLS, então @/nome/pausa vêm via service role só para quem já tem
   // relação comigo. Sem perfil, linha com fallback para desfazer/recusar.
-  const relationIds = [...new Set([
-    ...alive.map((f: Db) => (f.user_a === me ? f.user_b : f.user_a)),
-    ...(blocks ?? []).map((b: Db) => b.blocked_id),
-  ])].filter(id => id !== me && !byId.has(id));
   if (relationIds.length) {
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { data: rows } = await (supabaseAdmin as Db).from('social_profiles')
-      .select('user_id, username, display_name, paused').in('user_id', relationIds);
-    for (const r of rows ?? []) byId.set(r.user_id, {
+    for (const r of relationRows) byId.set(r.user_id, {
       userId: r.user_id, username: r.username, displayName: r.display_name,
       bio: '', discoverable: false, paused: r.paused, nudgesEnabled: false,
     });
@@ -175,14 +188,25 @@ export const getSocialState = createServerFn({ method: 'POST' }).middleware([req
   }
   const reportedByMe = new Set((myReports ?? []).map((r: Db) => r.target_id));
   const visible = profile.paused ? [] : (posts ?? []).filter((p: Db) => !reportedByMe.has(p.id));
-  const { data: reactions } = visible.length
-    ? await s.from('social_reactions').select('post_id, user_id, kind')
-        .in('post_id', visible.map((p: Db) => p.id))
-    : { data: [] };
   const photoPaths = visible.map((p: Db) => p.photo_path).filter(Boolean);
-  const { data: signed } = photoPaths.length
-    ? await s.storage.from('social-media').createSignedUrls(photoPaths, 600)
-    : { data: [] };
+  const friendIds = friends.map((f: Db) => f.userId);
+  // Reações, fotos do feed e status dos amigos: três buscas, uma rodada.
+  const [{ data: reactions }, { data: signed }, extrasRows] = await Promise.all([
+    visible.length
+      ? s.from('social_reactions').select('post_id, user_id, kind')
+          .in('post_id', visible.map((p: Db) => p.id))
+      : Promise.resolve({ data: [] }),
+    photoPaths.length
+      ? s.storage.from('social-media').createSignedUrls(photoPaths, 600)
+      : Promise.resolve({ data: [] }),
+    friendIds.length
+      ? import('@/integrations/supabase/client.server').then(async ({ supabaseAdmin }) => {
+          const { data } = await (supabaseAdmin as Db).from('social_profile_extras')
+            .select('user_id, status_kind, status_date, status_visibility').in('user_id', friendIds);
+          return data ?? [];
+        })
+      : Promise.resolve([]),
+  ]);
   const photoUrlOf = new Map((signed ?? []).map((x: Db) => [x.path, x.signedUrl]));
   const feed = visible.map((p: Db) => ({
     id: p.id, authorId: p.author_id, kind: p.kind, text: p.text, createdAt: p.created_at,
@@ -195,22 +219,12 @@ export const getSocialState = createServerFn({ method: 'POST' }).middleware([req
   // Status do dia: o meu (pra editar) e o dos amigos aceitos que deixaram
   // amigos verem. Tabela própria com RLS do dono; leitura dos outros só
   // via service role e só de quem já é meu amigo aceito.
-  const { data: myExtras } = await s.from('social_profile_extras')
-    .select('status_kind, status_date, status_visibility, achievements_visibility')
-    .eq('user_id', me).maybeSingle();
-  const friendIds = friends.map((f: Db) => f.userId);
   if (friendIds.length) {
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { data: extrasRows } = await (supabaseAdmin as Db).from('social_profile_extras')
-      .select('user_id, status_kind, status_date, status_visibility').in('user_id', friendIds);
-    const today = clientToday;
-    const statusById = new Map((extrasRows ?? [])
+    const statusById = new Map(extrasRows
       .filter((r: Db) => canSeeProfileExtra(r.status_visibility, 'amigo'))
-      .map((r: Db) => [r.user_id, statusOfDay(r.status_kind, r.status_date, today)]));
+      .map((r: Db) => [r.user_id, statusOfDay(r.status_kind, r.status_date, clientToday)]));
     for (const f of friends as Db[]) f.status = statusById.get(f.userId) ?? null;
   }
-  const { data: myLink } = await s.from('social_profile_links')
-    .select('created_at').eq('owner_id', me).maybeSingle();
   return {
     profile: {
       ...pub(profile, avatarUrls.get(me) ?? null), shareWorkouts: profile.share_workouts,

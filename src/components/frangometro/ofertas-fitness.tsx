@@ -6,6 +6,8 @@ import {
   type FitnessOffer,
 } from '@/lib/ofertas-fitness';
 import { lojaAvisoDoDia } from '@/lib/loja-avisos';
+import { LOJA_CACHE_MS, cachedLoad, peekCache, putCache } from '@/lib/granja-loja-cache';
+import { LojaSkeleton } from './page-skeletons';
 import './ofertas.css';
 
 // Aba Ofertas: vitrine fitness do Lucas. As caçadas do Loot gravam em
@@ -30,7 +32,7 @@ const toOffer = (r: any): FitnessOffer => ({
 // Foto da oferta com reserva: sem image_url (Magalu/KaBuM entraram assim em
 // 23/12) ou com URL quebrada/hotlink bloqueado, o card mostra um bloco do
 // mesmo tamanho em vez de buraco — grade alinhada e nada de imagem quebrada.
-export function OfertaImagem({ offer }: { offer: FitnessOffer }) {
+export function OfertaImagem({ offer, priority = false }: { offer: FitnessOffer; priority?: boolean }) {
   const [failed, setFailed] = useState(false);
   if (!offer.imageUrl || failed) {
     return (
@@ -45,37 +47,76 @@ export function OfertaImagem({ offer }: { offer: FitnessOffer }) {
       className="oferta-img"
       src={offer.imageUrl}
       alt=""
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      decoding="async"
+      width={640}
+      height={640}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
     />
   );
 }
 
+const LOJA_CACHE_KEY = 'loja:ofertas';
+const LOJA_STORAGE_KEY = 'frangometro:loja-ofertas:v1';
+// Vitrine pública: a última lista conferida fica no aparelho e aparece na
+// hora ao reabrir; a rede confirma em segundo plano. Preço vencido continua
+// fora porque freshOffers filtra pela conferência/validade na leitura.
+function readStoredOffers(): { offers: FitnessOffer[]; savedAt: number } | null {
+  try {
+    const raw = localStorage.getItem(LOJA_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { savedAt?: number; offers?: FitnessOffer[] };
+    if (!Array.isArray(parsed.offers) || !parsed.savedAt) return null;
+    if (Date.now() - parsed.savedAt > 24 * 3600_000) return null;
+    const fresh = freshOffers(parsed.offers, Date.now());
+    return fresh.length ? { offers: fresh, savedAt: parsed.savedAt } : null;
+  } catch { return null; }
+}
+
+async function fetchOffers(): Promise<FitnessOffer[]> {
+  const { data, error } = await (supabase as Db)
+    .from('fitness_offers')
+    .select(COLS)
+    .eq('active', true)
+    .order('sort', { ascending: true })
+    .order('checked_at', { ascending: false })
+    .limit(60);
+  if (error) throw error;
+  const offers = freshOffers((data ?? []).map(toOffer), Date.now());
+  try {
+    localStorage.setItem(LOJA_STORAGE_KEY, JSON.stringify({ savedAt: Date.now(), offers }));
+  } catch { /* sem storage: cache em memória segura a sessão */ }
+  return offers;
+}
+
+/** Chamado no ocioso/toque na aba: quando a pessoa entrar, já está pronto. */
+export function prefetchLoja() {
+  const stored = readStoredOffers();
+  if (stored && !peekCache(LOJA_CACHE_KEY)) putCache(LOJA_CACHE_KEY, stored.offers, stored.savedAt);
+  void cachedLoad(LOJA_CACHE_KEY, LOJA_CACHE_MS, fetchOffers).catch(() => undefined);
+}
+
 export function OfertasFitnessPage() {
-  const [offers, setOffers] = useState<FitnessOffer[] | null>(null);
+  const [offers, setOffers] = useState<FitnessOffer[] | null>(() => {
+    const cached = peekCache<FitnessOffer[]>(LOJA_CACHE_KEY);
+    if (cached) return cached;
+    const stored = readStoredOffers();
+    if (stored) putCache(LOJA_CACHE_KEY, stored.offers, stored.savedAt);
+    return stored?.offers ?? null;
+  });
   const [failed, setFailed] = useState(false);
   const [category, setCategory] = useState<string>('tudo');
   const [copied, setCopied] = useState<string>('');
 
   useEffect(() => {
     let alive = true;
-    (async () => {
-      try {
-        const { data, error } = await (supabase as Db)
-          .from('fitness_offers')
-          .select(COLS)
-          .order('sort', { ascending: true })
-          .order('checked_at', { ascending: false })
-          .limit(60);
-        if (!alive) return;
-        if (error) { setFailed(true); setOffers([]); return; }
-        setOffers(freshOffers((data ?? []).map(toOffer), Date.now()));
-      } catch {
-        if (alive) { setFailed(true); setOffers([]); }
-      }
-    })();
+    cachedLoad(LOJA_CACHE_KEY, LOJA_CACHE_MS, fetchOffers)
+      .then(fresh => { if (alive) { setOffers(fresh); setFailed(false); } })
+      .catch(() => { if (alive && !offers) { setFailed(true); setOffers([]); } });
     return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const visible = (offers ?? []).filter(o => category === 'tudo' || o.category === category);
@@ -113,7 +154,7 @@ export function OfertasFitnessPage() {
         ))}
       </div>
 
-      {offers === null && <p className="ofertas-state">Farejando promoção boa…</p>}
+      {offers === null && <LojaSkeleton />}
 
       {offers !== null && visible.length === 0 && (
         <div className="ofertas-state">
@@ -125,11 +166,11 @@ export function OfertasFitnessPage() {
       )}
 
       <div className="ofertas-grid">
-        {visible.map(offer => {
+        {visible.map((offer, index) => {
           const off = discountPercent(offer);
           return (
             <article className="oferta-card" key={offer.id}>
-              <OfertaImagem offer={offer} />
+              <OfertaImagem offer={offer} priority={index < 2} />
               <div className="oferta-body">
                 <div className="oferta-meta">
                   <span className="oferta-store">{offer.store}</span>

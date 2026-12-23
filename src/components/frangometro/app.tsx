@@ -16,8 +16,8 @@ import { Rael } from './rael-art';
 import { GeminiInvitation,GeminiSettings } from './gemini-settings';
 import { useAvatar } from './avatar';
 import { ProfileHub } from './profile-hub';
-import { FrangadaPage } from './frangada';
-import { OfertasFitnessPage } from './ofertas-fitness';
+import { GranjaSkeleton, LojaSkeleton } from './page-skeletons';
+import { prefetchWhenIdle } from '@/lib/granja-loja-cache';
 import './frangada.css';
 import { SupportNotice } from './mood-journal';
 import { BaseDataEditor,WeightTargetSuggestion } from './personal-targets';
@@ -28,6 +28,10 @@ import { activeMealSlots } from './meal-schedule';
 import { storageNotice } from './test-release';
 import { visibleBalance } from './display-rules';
 const OnboardingQuestions=lazy(()=>import('./onboarding').then(m=>({default:m.OnboardingQuestions})));
+// Granja e Loja fora do pacote inicial: chunk próprio, aquecido no ocioso
+// e no toque da aba, com esqueleto no formato da tela enquanto chega.
+const FrangadaPage=lazy(()=>import('./frangada').then(m=>({default:m.FrangadaPage})));
+const OfertasFitnessPage=lazy(()=>import('./ofertas-fitness').then(m=>({default:m.OfertasFitnessPage})));
 import { MealScheduleEditor } from './meal-schedule-editor';
 import { TodayMeals } from './today-meals';
 import { Suspense, lazy, useEffect, useState } from 'react';
@@ -73,6 +77,8 @@ export function FrangoApp({ page }: { page: Page }) {
  const navigate=useNavigate();const c=useComplete();const j=useJournal(); const s=useFrango(); const cloud=useCloud();const avatarUrl=useAvatar();const theme=useThemeMode();
  const syncLabel={'sem-conta':'salvando aqui','buscando':'buscando…','em-dia':'tudo salvo','enviando':'salvando…','erro':'não salvou'}[cloud.syncState];
  const [hojeSub,setHojeSub]=useState<string>(HOJE_SUBS[0]);useEffect(()=>setHojeSub(HOJE_SUBS[Math.floor(Math.random()*HOJE_SUBS.length)]??HOJE_SUBS[0]),[]);const [testMode,setTestMode]=useState(false);useEffect(()=>setTestMode(isTestMode()),[]); const ai=useRaelAssistant();const [raelSay,setRaelSay]=useState(''); const [modal,setModal]=useState<string|null>(null); const [muscle,setMuscle]=useState(''); const sleepValue=sleepFor(j.records,s.selectedDate);const sleep=sleepValue!==null?formatSleep(sleepValue):'—'; const [weightInput,setWeightInput]=useState(s.weight?String(s.weight):''); const [reminders,setReminders]=useState(true); const [duration,setDuration]=useState('20');
+ const warmPage=(target:Page)=>{ if(target==='frangada'&&cloud.session) void import('./frangada').then(m=>m.prefetchGranja(cloud.session!.user.id,c.today)).catch(()=>undefined); if(target==='ofertas') void import('./ofertas-fitness').then(m=>m.prefetchLoja()).catch(()=>undefined); };
+ useEffect(()=>{ prefetchWhenIdle(()=>{ if(page!=='frangada') warmPage('frangada'); if(page!=='ofertas') warmPage('ofertas'); }); },[page,cloud.session,c.today]);
  useEffect(()=>{document.documentElement.dataset['concept']='electric';document.documentElement.dataset['identity']=s.concept;document.documentElement.dataset['mode']=theme.mode;},[theme.mode,s.concept]);
  // Toast fica 6s e renderiza acima de sheet/modal (z inline abaixo): o relógio não corre escondido atrás de modal.
  useEffect(()=>{if(!s.notice)return;const t=setTimeout(()=>s.setNotice(''),6000);return()=>clearTimeout(t);},[s.notice,s.setNotice]);
@@ -84,10 +90,10 @@ export function FrangoApp({ page }: { page: Page }) {
  {page==='treino'&&!c.session&&<h1 className="hv-page-title">Treino</h1>}
  {page==='hoje'&&<CompactToday open={open} moment={moment}/>}
  {page==='comer'&&<Food addMeal={()=>open('Refeição')}/>}{page==='treino'&&<Training/>}{page==='evolucao'&&<Evolution weight={()=>open('Peso')}/>}
- {page==='frangada'&&<FrangadaPage/>}
- {page==='ofertas'&&<OfertasFitnessPage/>}
+ {page==='frangada'&&<Suspense fallback={<GranjaSkeleton/>}><FrangadaPage/></Suspense>}
+ {page==='ofertas'&&<Suspense fallback={<LojaSkeleton/>}><OfertasFitnessPage/></Suspense>}
  {page==='perfil'&&<ProfileHub open={open} themePref={theme.pref} setThemePref={theme.setPref} fallbackImg={suppliedRaelImages['maos-na-cintura']} testMode={testMode}/>}
- <footer className="e-footer"><span>{storageNotice}</span></footer></PageDeck></main>{page!=='treino'&&<WorkoutPill/>}<nav className="e-nav" aria-label="Navegação principal"><SlidingNavPill activeIndex={nav.findIndex(n=>n.page===page)}/>{nav.map(n=><Button asChild variant="nav" size="touch" key={n.page} data-active={page===n.page} data-state={n.page==='perfil'&&cloud.session?cloud.syncState:undefined}><Link to={n.to} aria-current={page===n.page?'page':undefined} aria-label={n.page==='perfil'&&cloud.session?`Perfil · ${syncLabel}`:undefined}><n.icon/>{n.page==='perfil'&&cloud.session&&<i className="sync-dot" aria-hidden="true"/>}{n.page==='frangada'&&<GranjaNavBadge/>}<span>{n.name}</span></Link></Button>)}</nav>
+ <footer className="e-footer"><span>{storageNotice}</span></footer></PageDeck></main>{page!=='treino'&&<WorkoutPill/>}<nav className="e-nav" aria-label="Navegação principal"><SlidingNavPill activeIndex={nav.findIndex(n=>n.page===page)}/>{nav.map(n=><Button asChild variant="nav" size="touch" key={n.page} data-active={page===n.page} data-state={n.page==='perfil'&&cloud.session?cloud.syncState:undefined}><Link to={n.to} onPointerDown={()=>warmPage(n.page)} onFocus={()=>warmPage(n.page)} aria-current={page===n.page?'page':undefined} aria-label={n.page==='perfil'&&cloud.session?`Perfil · ${syncLabel}`:undefined}><n.icon/>{n.page==='perfil'&&cloud.session&&<i className="sync-dot" aria-hidden="true"/>}{n.page==='frangada'&&<GranjaNavBadge/>}<span>{n.name}</span></Link></Button>)}</nav>
  <Sheet className={modal==='Dados base'?'base-data-sheet':''} title={modal==='Dados base'?'Dados base (opcional)':modal==='Humor'?'Como tá aí dentro?':modal==='Refeição'?'O prato não depõe. Só registra.':modal||''} open={modal!==null} close={close}>
  {modal==='Aplicativos conectados'&&<SportsConnections/>}
  {modal==='IA'&&<GeminiSettings onDone={close}/>}
