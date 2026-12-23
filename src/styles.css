@@ -2888,3 +2888,20 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 .competition-digest ul{margin:0;padding-left:18px;display:grid;gap:6px}
 .competition-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .competition-badges span{padding:2px 8px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--foreground)}
+
+/* Nutrientes do dia na Hoje: visível, nunca escondido atrás de toque */
+.today-nutrients{display:grid;gap:10px;padding:14px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--card);color:var(--foreground)}
+.today-nutrients-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.today-nutrients-head h2{margin:0;font-size:16px}
+.today-nutrients-head a{font-size:13px;font-weight:700;color:inherit;min-height:44px;display:inline-flex;align-items:center}
+.today-nutrients-cal strong{font-size:24px;font-variant-numeric:tabular-nums}
+.today-nutrients-cal small{font-size:14px;font-weight:400;color:var(--muted-foreground)}
+.today-nutrients progress{appearance:none;display:block;width:100%;height:8px;border:0;border-radius:4px;overflow:hidden;background:var(--muted);margin-top:6px}
+.today-nutrients progress::-webkit-progress-bar{background:var(--muted)}
+.today-nutrients progress::-webkit-progress-value{background:var(--primary)}
+.today-nutrients progress::-moz-progress-bar{background:var(--primary)}
+.today-nutrients-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.today-nutrient span{display:block;font-size:12px;font-weight:700;color:var(--muted-foreground)}
+.today-nutrient strong{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.today-nutrient small{font-size:11px;font-weight:400;color:var(--muted-foreground)}
+@media(max-width:380px){.today-nutrients-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
