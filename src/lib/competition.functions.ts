@@ -3,8 +3,10 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { cleanSocialText, sensitiveWarnings } from '@/components/frangometro/social-rules';
 import {
-  CHALLENGE_DURATIONS, CHALLENGE_MODES, CHALLENGE_TITLE_MAX, GROUP_NAME_MAX,
-  challengeEnd, challengeStatus, cleanTeamName, cooperativeProgress,
+  CHALLENGE_DURATIONS, CHALLENGE_MODES, CHALLENGE_TITLE_MAX,
+  CHECKIN_COMMENT_MAX, CHECKIN_REACTION_KINDS, GROUP_NAME_MAX,
+  challengeEnd, challengeStatus, checkinReactionSummary, cleanCheckinComment,
+  cleanTeamName, cooperativeProgress,
   dateKey, standings, teamStandings, validWeeklyGoal,
   type Challenge, type Checkin, type Participant,
 } from './competition-rules';
@@ -65,9 +67,21 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
             .in('challenge_id', challengeIds).order('local_date', { ascending: false }),
         ])
       : [{ data: [] }, { data: [] }];
+    const checkinIds = (checkins ?? []).map((k: Db) => k.id);
+    const [{ data: checkinComments }, { data: checkinReactions }] = checkinIds.length
+      ? await Promise.all([
+          s.from('challenge_checkin_comments')
+            .select('id, checkin_id, author_id, text, created_at')
+            .in('checkin_id', checkinIds).is('deleted_at', null)
+            .order('created_at', { ascending: true }).limit(500),
+          s.from('challenge_checkin_reactions')
+            .select('checkin_id, user_id, kind').in('checkin_id', checkinIds),
+        ])
+      : [{ data: [] }, { data: [] }];
     const userIds = [...new Set([
       ...(members ?? []).map((m: Db) => m.user_id),
       ...(participants ?? []).map((p: Db) => p.user_id),
+      ...(checkinComments ?? []).map((c: Db) => c.author_id),
     ])];
     const { data: profiles } = userIds.length
       ? await s.from('social_profiles').select(PROFILE_COLS).in('user_id', userIds)
@@ -121,6 +135,16 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
                 source: k.source, invalidated: !!k.invalidated_at,
                 invalidatedReason: k.invalidated_reason,
                 person: byId.get(k.user_id) ?? null,
+                comments: (checkinComments ?? [])
+                  .filter((cm: Db) => cm.checkin_id === k.id)
+                  .map((cm: Db) => ({
+                    id: cm.id, text: cm.text, createdAt: cm.created_at,
+                    person: byId.get(cm.author_id) ?? null,
+                  })).filter((cm: Db) => cm.person).slice(-30),
+                reactions: checkinReactionSummary(
+                  (checkinReactions ?? []).map((r: Db) => ({
+                    checkinId: r.checkin_id, userId: r.user_id, kind: r.kind,
+                  })), k.id, me),
               })).filter((k: Db) => k.person),
           };
         }),
@@ -310,5 +334,81 @@ export const invalidateChallengeCheckin = createServerFn({ method: 'POST' })
       p_checkin: data.checkinId, p_reason: cleanSocialText(data.reason, 120),
     });
     if (error) throw new Error('Só admin do grupo invalida check-in.');
+    return { ok: true };
+  });
+
+/** Comentar no check-in de outra pessoa (ou no meu): grupo do desafio ou amigo do dono. */
+export const commentCheckin = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    checkinId: z.string().uuid(), text: z.string().min(1).max(CHECKIN_COMMENT_MAX),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const s = db(context); await requireActiveProfile(s, context.userId);
+    const text = cleanCheckinComment(data.text);
+    if (!text) throw new Error('Escreve alguma coisa antes de comentar.');
+    const warnings = sensitiveWarnings(text);
+    if (warnings.length) throw new Error(`Tire do comentário: ${warnings.join(', ')}.`);
+    const { error } = await s.from('challenge_checkin_comments').insert({
+      checkin_id: data.checkinId, author_id: context.userId, text,
+    });
+    if (error) throw new Error(error.message?.includes('rate_limit')
+      ? 'Muitos comentários seguidos. Tente de novo daqui a pouco.'
+      : 'Só quem é do grupo ou amigo de quem fez o check-in comenta aqui.');
+    return { ok: true };
+  });
+
+/** Moderação: autor, dono do check-in ou admin do grupo apaga o comentário. */
+export const deleteCheckinComment = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ commentId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: rows } = await db(context).from('challenge_checkin_comments')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', data.commentId).is('deleted_at', null).select('id');
+    if (!rows?.length) throw new Error('Comentário não encontrado ou sem permissão pra apagar.');
+    return { ok: true };
+  });
+
+/** Reagir ao check-in (Frango!/Respeito/O sofá chorou); tocar de novo remove. */
+export const reactCheckin = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    checkinId: z.string().uuid(),
+    kind: z.enum(CHECKIN_REACTION_KINDS as unknown as [string, ...string[]]),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = context.userId; const s = db(context);
+    await requireActiveProfile(s, me);
+    const { data: mine } = await s.from('challenge_checkin_reactions')
+      .select('kind').match({ checkin_id: data.checkinId, user_id: me }).maybeSingle();
+    if (mine?.kind === data.kind) {
+      await s.from('challenge_checkin_reactions').delete()
+        .match({ checkin_id: data.checkinId, user_id: me });
+      return { ok: true, mine: null };
+    }
+    const { error } = await s.from('challenge_checkin_reactions').upsert({
+      checkin_id: data.checkinId, user_id: me, kind: data.kind,
+    });
+    if (error) throw new Error('Só quem é do grupo ou amigo de quem fez o check-in reage aqui.');
+    return { ok: true, mine: data.kind };
+  });
+
+/** Denunciar comentário de check-in: entra na fila, some pra quem denunciou via bloqueio/denúncia. */
+export const reportCheckinComment = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    commentId: z.string().uuid(), authorId: z.string().uuid(),
+    category: z.enum(['assedio', 'spam', 'conteudo-inadequado', 'outro']),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await db(context).from('social_reports').insert({
+      reporter_id: context.userId, target_kind: 'comentario-checkin',
+      target_id: data.commentId, target_user_id: data.authorId,
+      category: data.category,
+    });
+    if (error) throw new Error(error.message?.includes('rate_limit')
+      ? 'Muitas denúncias seguidas. Tente de novo daqui a pouco.'
+      : 'Não consegui registrar a denúncia.');
     return { ok: true };
   });

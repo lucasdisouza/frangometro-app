@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  challengeEnd, challengeStatus, cleanTeamName, cooperativeProgress,
+  challengeEnd, challengeStatus, checkinReactionSummary, cleanCheckinComment,
+  cleanTeamName, cooperativeProgress,
   expectedWorkouts, standings, teamStandings, validWeeklyGoal,
   type Challenge, type Checkin, type Participant,
 } from '@/lib/competition-rules';
@@ -84,5 +85,23 @@ describe('competição: cooperativo e equipes', () => {
       ['Frangos', 75, 2], ['Sofá', 75, 1],
     ]);
     expect(teamStandings(standings(desafio, [part('x', 2)], []))).toEqual([]);
+  });
+});
+
+describe('comentários e reações no check-in', () => {
+  it('comentário limpa espaços e corta em 200', () => {
+    expect(cleanCheckinComment('  bora   frango \n ')).toBe('bora frango');
+    expect(cleanCheckinComment('x'.repeat(300))).toHaveLength(200);
+    expect(cleanCheckinComment('   ')).toBe('');
+  });
+  it('resumo de reações conta por tipo e marca a minha', () => {
+    const r = checkinReactionSummary([
+      { checkinId: 'k1', userId: 'a', kind: 'frango' },
+      { checkinId: 'k1', userId: 'b', kind: 'frango' },
+      { checkinId: 'k1', userId: 'me', kind: 'respeito' },
+      { checkinId: 'k2', userId: 'a', kind: 'sofa-chorou' },
+    ], 'k1', 'me');
+    expect(r).toEqual({ counts: { frango: 2, respeito: 1 }, mine: 'respeito' });
+    expect(checkinReactionSummary([], 'k1', 'me')).toEqual({ counts: {}, mine: null });
   });
 });

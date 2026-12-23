@@ -2874,3 +2874,7 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 .social-warn{margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--muted)}
 .social-code{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .social-code strong{font-size:1.35rem;letter-spacing:.08em}
+.competition-checkin{padding:6px 0 12px;border-bottom:1px solid var(--border)}
+.competition-comment{padding-left:14px;border-bottom:none}
+.competition-comment-form{display:flex;gap:8px;align-items:end;margin-top:8px}
+.competition-comment-form .e-field{flex:1;margin:0}

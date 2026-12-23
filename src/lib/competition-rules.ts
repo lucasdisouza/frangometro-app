@@ -140,3 +140,24 @@ export function teamStandings(rows: Standing[]): TeamStanding[] {
     points: members.reduce((s, r) => s + r.points, 0),
   })).sort((a, b) => b.percent - a.percent || b.points - a.points || a.teamName.localeCompare(b.teamName));
 }
+
+/** Comentário no check-in: texto curto, só de quem vê o check-in (grupo ou amigo). */
+export const CHECKIN_COMMENT_MAX = 200;
+export const CHECKIN_REACTION_KINDS = ['frango', 'respeito', 'sofa-chorou'] as const;
+export type CheckinReactionKind = (typeof CHECKIN_REACTION_KINDS)[number];
+export function cleanCheckinComment(raw: string): string {
+  return raw.replace(/\s+/g, ' ').trim().slice(0, CHECKIN_COMMENT_MAX);
+}
+export function checkinReactionSummary(
+  reactions: { checkinId: string; userId: string; kind: string }[],
+  checkinId: string, me: string,
+) {
+  const counts: Record<string, number> = {};
+  let mine: string | null = null;
+  for (const r of reactions) {
+    if (r.checkinId !== checkinId) continue;
+    counts[r.kind] = (counts[r.kind] ?? 0) + 1;
+    if (r.userId === me) mine = r.kind;
+  }
+  return { counts, mine };
+}
