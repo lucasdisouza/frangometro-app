@@ -417,7 +417,7 @@ export const checkinChallenge = createServerFn({ method: 'POST' })
       throw new Error('Foto de prova é só no check-in de treino.');
     }
     if (data.photoPath
-        && !validCheckinPhotoPath(data.photoPath, context.userId) && !data.photoPath.startsWith(`${context.userId}/checkins/`)) {
+        && !validCheckinPhotoPath(data.photoPath, context.userId) && !(data.photoPath as string).startsWith(`${context.userId}/checkins/`)) {
       throw new Error('Foto inválida. Tenta de novo.');
     }
     const { error } = await s.from('challenge_checkins').insert({

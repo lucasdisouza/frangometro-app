@@ -45,7 +45,7 @@
 .frangada .social-post>p{padding:2px 14px 10px;font-size:15px;line-height:1.45;margin:0}
 .frangada-post-photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#14130e}
 .frangada .social-post>.social-actions{padding:8px 10px 12px;display:flex;flex-wrap:wrap;gap:6px}
-.frangada .social-actions .tool-button{border:1px solid var(--border);border-radius:999px;padding:6px 12px;min-height:40px}
+.frangada .social-actions .tool-button{border:1px solid var(--border);border-radius:999px;padding:6px 12px;min-height:44px}
 .frangada .social-actions .tool-button[data-active=true]{background:#F6E58D;color:#14130e;border-color:#14130e;font-weight:800}
 
 .frangada-checkin{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;
@@ -59,7 +59,7 @@
 .frangada-photo-preview{position:relative;border-radius:14px;overflow:hidden}
 .frangada-photo-preview img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .frangada-photo-preview button{position:absolute;top:8px;right:8px;background:#14130e;color:#fffdf2;
-  border:0;border-radius:999px;min-height:40px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
+  border:0;border-radius:999px;min-height:44px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
 
 .frangada .competition-group{padding:14px!important}
 .frangada .competition-challenge{border-top:1px solid var(--border);padding-top:12px;margin-top:12px;display:grid;gap:10px}

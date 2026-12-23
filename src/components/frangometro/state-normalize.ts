@@ -57,32 +57,32 @@ function normalizeSet(raw: unknown): Obj | null {
   if (!isObj(raw)) return null;
   return {
     ...raw,
-    kg: clamp(raw.kg, 0, 86400, 0), // kg vira SEG em exercício de tempo; teto fino é da entrada
-    reps: clamp(raw.reps, 0, 1000, 0),
-    done: bool(raw.done),
-    type: oneOf(raw.type, ['', 'W', 'D', 'F'] as const, ''),
-    rpe: clamp(raw.rpe, 0, SET_CAPS.rpe, 8),
-    ...(typeof raw.note === 'string' ? { note: raw.note } : {}),
+    kg: clamp(raw['kg'], 0, 86400, 0), // kg vira SEG em exercício de tempo; teto fino é da entrada
+    reps: clamp(raw['reps'], 0, 1000, 0),
+    done: bool(raw['done']),
+    type: oneOf(raw['type'], ['', 'W', 'D', 'F'] as const, ''),
+    rpe: clamp(raw['rpe'], 0, SET_CAPS.rpe, 8),
+    ...(typeof raw['note'] === 'string' ? { note: raw['note'] } : {}),
   };
 }
 
 function normalizeWorkoutExercise(raw: unknown): Obj | null {
-  if (!isObj(raw) || typeof raw.id !== 'string' || !raw.id) return null;
-  const sets = Array.isArray(raw.sets)
-    ? raw.sets.map(normalizeSet).filter((s): s is Obj => s !== null)
+  if (!isObj(raw) || typeof raw['id'] !== 'string' || !raw['id']) return null;
+  const sets = Array.isArray(raw['sets'])
+    ? raw['sets'].map(normalizeSet).filter((s): s is Obj => s !== null)
     : [];
-  const min = clamp(raw.min, 0, 1000, 8);
-  const max = Math.max(min, clamp(raw.max, 0, 1000, 12));
+  const min = clamp(raw['min'], 0, 1000, 8);
+  const max = Math.max(min, clamp(raw['max'], 0, 1000, 12));
   return {
     ...raw,
-    id: raw.id,
+    id: raw['id'],
     sets,
-    rest: Math.round(clamp(raw.rest, 0, SET_CAPS.rest, 90)),
+    rest: Math.round(clamp(raw['rest'], 0, SET_CAPS.rest, 90)),
     min,
     max,
-    note: str(raw.note),
-    ...(typeof raw.title === 'string' ? { title: raw.title } : {}),
-    ...(typeof raw.superset === 'boolean' ? { superset: raw.superset } : {}),
+    note: str(raw['note']),
+    ...(typeof raw['title'] === 'string' ? { title: raw['title'] } : {}),
+    ...(typeof raw['superset'] === 'boolean' ? { superset: raw['superset'] } : {}),
   };
 }
 
@@ -93,43 +93,43 @@ function normalizeExercises(v: unknown): Obj[] {
 }
 
 function normalizeRoutine(raw: unknown): Obj | null {
-  if (!isObj(raw) || typeof raw.id !== 'string' || !raw.id) return null;
+  if (!isObj(raw) || typeof raw['id'] !== 'string' || !raw['id']) return null;
   return {
     ...raw,
-    id: raw.id,
-    name: str(raw.name).trim().slice(0, 60) || 'Rotina',
-    exercises: normalizeExercises(raw.exercises),
+    id: raw['id'],
+    name: str(raw['name']).trim().slice(0, 60) || 'Rotina',
+    exercises: normalizeExercises(raw['exercises']),
   };
 }
 
 function normalizeWorkout(raw: unknown): Obj | null {
-  if (!isObj(raw) || typeof raw.id !== 'string' || !raw.id) return null;
-  const start = num(raw.start, NaN);
+  if (!isObj(raw) || typeof raw['id'] !== 'string' || !raw['id']) return null;
+  const start = num(raw['start'], NaN);
   if (!Number.isFinite(start) || start <= 0) return null;
-  const end = num(raw.end, NaN);
+  const end = num(raw['end'], NaN);
   return {
     ...raw,
-    id: raw.id,
-    name: str(raw.name).trim().slice(0, 80) || 'Treino',
+    id: raw['id'],
+    name: str(raw['name']).trim().slice(0, 80) || 'Treino',
     start,
     ...(Number.isFinite(end) && end >= start ? { end } : {}),
-    exercises: normalizeExercises(raw.exercises),
-    origin: oneOf(raw.origin, ['App', 'Hevy', 'Painel'] as const, 'App'),
-    note: str(raw.note),
+    exercises: normalizeExercises(raw['exercises']),
+    origin: oneOf(raw['origin'], ['App', 'Hevy', 'Painel'] as const, 'App'),
+    note: str(raw['note']),
   };
 }
 
 function normalizePlan(raw: unknown, fallback: unknown): Obj {
   const base = isObj(fallback) ? fallback : { start: '', days: [], exceptions: {} };
-  if (!isObj(raw)) return { ...base, days: stringList(base.days), exceptions: stringMap(base.exceptions) };
+  if (!isObj(raw)) return { ...base, days: stringList(base['days']), exceptions: stringMap(base['exceptions']) };
   const exceptions = Object.fromEntries(
-    Object.entries(stringMap(raw.exceptions)).filter(([date]) => dateKeyOk(date)),
+    Object.entries(stringMap(raw['exceptions'])).filter(([date]) => dateKeyOk(date)),
   );
   return {
     ...raw,
-    start: dateKeyOk(raw.start) ? raw.start : str(base.start),
-    days: Array.isArray(raw.days)
-      ? raw.days.filter((d): d is string => typeof d === 'string').slice(0, 31)
+    start: dateKeyOk(raw['start']) ? raw['start'] : str(base['start']),
+    days: Array.isArray(raw['days'])
+      ? raw['days'].filter((d): d is string => typeof d === 'string').slice(0, 31)
       : [],
     exceptions,
   };
@@ -138,19 +138,19 @@ function normalizePlan(raw: unknown, fallback: unknown): Obj {
 function normalizeTafPlan(raw: unknown): Obj {
   const src = isObj(raw) ? raw : {};
   return {
-    competition: str(src.competition),
-    deadline: dateKeyOk(src.deadline) ? src.deadline : '',
-    tests: objList(src.tests)
-      .filter(t => typeof t.id === 'string' && t.id)
+    competition: str(src['competition']),
+    deadline: dateKeyOk(src['deadline']) ? src['deadline'] : '',
+    tests: objList(src['tests'])
+      .filter(t => typeof t['id'] === 'string' && t['id'])
       .map(t => ({
         ...t,
-        id: t.id,
-        name: str(t.name) || 'Teste',
-        unit: str(t.unit),
-        target: clamp(t.target, 0, 1_000_000, 0),
-        current: clamp(t.current, 0, 1_000_000, 0),
-        ...(t.direction === 'increase' || t.direction === 'decrease'
-          ? { direction: t.direction }
+        id: t['id'],
+        name: str(t['name']) || 'Teste',
+        unit: str(t['unit']),
+        target: clamp(t['target'], 0, 1_000_000, 0),
+        current: clamp(t['current'], 0, 1_000_000, 0),
+        ...(t['direction'] === 'increase' || t['direction'] === 'decrease'
+          ? { direction: t['direction'] }
           : {}),
       })),
   };
@@ -161,23 +161,23 @@ const RECORD_KINDS = ['meal', 'water', 'mood', 'sleep', 'weight', 'metric', 'wor
 
 function normalizeRecord(raw: unknown): Obj | null {
   if (!isObj(raw)) return null;
-  if (typeof raw.id !== 'string' || !raw.id) return null;
-  if (!validDate(raw.at)) return null;
-  const kind = oneOf(raw.kind, RECORD_KINDS, 'note');
-  const value = num(raw.value, NaN);
+  if (typeof raw['id'] !== 'string' || !raw['id']) return null;
+  if (!validDate(raw['at'])) return null;
+  const kind = oneOf(raw['kind'], RECORD_KINDS, 'note');
+  const value = num(raw['value'], NaN);
   if (!Number.isFinite(value)) return null;
   // Peso fora da faixa do app não vira peso atual nem quebra gráfico.
   if (kind === 'weight' && (value < 30 || value > 300)) return null;
   return {
     ...raw,
-    id: raw.id,
-    at: raw.at,
+    id: raw['id'],
+    at: raw['at'],
     kind,
-    name: str(raw.name).trim().slice(0, 120) || 'Registro',
+    name: str(raw['name']).trim().slice(0, 120) || 'Registro',
     value: clamp(value, -1_000_000, 1_000_000, 0),
-    unit: str(raw.unit),
+    unit: str(raw['unit']),
     source: 'registro manual',
-    ...(Array.isArray(raw.tags) ? { tags: stringList(raw.tags) } : {}),
+    ...(Array.isArray(raw['tags']) ? { tags: stringList(raw['tags']) } : {}),
   };
 }
 
@@ -186,30 +186,30 @@ function normalizeMeal(raw: unknown): Obj | null {
   const clean = sanitizeMeal({ ...raw }) as Obj;
   return {
     ...clean,
-    detail: str(raw.detail).slice(0, 300),
-    time: str(raw.time) || 'Agora',
-    ...(typeof raw.id === 'string' && raw.id ? { id: raw.id } : {}),
-    ...(validDate(raw.at) ? { at: raw.at } : {}),
-    ...(typeof raw.slotId === 'string' && raw.slotId ? { slotId: raw.slotId } : {}),
-    ...(isObj(raw.micros) ? { micros: raw.micros } : {}),
+    detail: str(raw['detail']).slice(0, 300),
+    time: str(raw['time']) || 'Agora',
+    ...(typeof raw['id'] === 'string' && raw['id'] ? { id: raw['id'] } : {}),
+    ...(validDate(raw['at']) ? { at: raw['at'] } : {}),
+    ...(typeof raw['slotId'] === 'string' && raw['slotId'] ? { slotId: raw['slotId'] } : {}),
+    ...(isObj(raw['micros']) ? { micros: raw['micros'] } : {}),
   };
 }
 
 function normalizePlate(raw: unknown): Obj | null {
-  if (!isObj(raw) || typeof raw.id !== 'string' || !raw.id) return null;
+  if (!isObj(raw) || typeof raw['id'] !== 'string' || !raw['id']) return null;
   const clean = sanitizeMeal({ ...raw }) as Obj;
   return {
     ...clean,
-    id: raw.id,
-    detail: str(raw.detail).slice(0, 300),
-    protein: clamp(raw.protein, 0, 2000, 0),
-    carbs: clamp(raw.carbs, 0, 2000, 0),
-    fat: clamp(raw.fat, 0, 2000, 0),
-    fiber: clamp(raw.fiber, 0, 2000, 0),
-    portion: clamp(raw.portion, 0, 10000, 0),
-    unit: str(raw.unit) || 'g',
-    category: oneOf(raw.category, ['Refeições', 'Alimentos', 'Receitas'] as const, 'Alimentos'),
-    ...(isObj(raw.micros) ? { micros: raw.micros } : {}),
+    id: raw['id'],
+    detail: str(raw['detail']).slice(0, 300),
+    protein: clamp(raw['protein'], 0, 2000, 0),
+    carbs: clamp(raw['carbs'], 0, 2000, 0),
+    fat: clamp(raw['fat'], 0, 2000, 0),
+    fiber: clamp(raw['fiber'], 0, 2000, 0),
+    portion: clamp(raw['portion'], 0, 10000, 0),
+    unit: str(raw['unit']) || 'g',
+    category: oneOf(raw['category'], ['Refeições', 'Alimentos', 'Receitas'] as const, 'Alimentos'),
+    ...(isObj(raw['micros']) ? { micros: raw['micros'] } : {}),
   };
 }
 
@@ -222,57 +222,57 @@ function normalizeProfile(raw: unknown, fallback: unknown): Obj {
   return {
     ...base,
     ...src,
-    name: str(src.name, str(base.name, 'você')).trim().slice(0, 60) || 'você',
+    name: str(src['name'], str(base['name'], 'você')).trim().slice(0, 60) || 'você',
     calories: target('calories', 0, 20000),
     protein: target('protein', 0, 2000),
     carbs: target('carbs', 0, 2000),
     fat: target('fat', 0, 2000),
     fiber: target('fiber', 0, 2000),
     water: target('water', 0, 20000),
-    step: clamp(src.step, 0, 100, num(base.step, 2)),
-    taf: bool(src.taf, bool(base.taf)),
+    step: clamp(src['step'], 0, 100, num(base['step'], 2)),
+    taf: bool(src['taf'], bool(base['taf'])),
   };
 }
 
 function normalizeBase(raw: unknown): Obj {
   const src = isObj(raw) ? raw : {};
   return {
-    weight: nullableNum(src.weight, 30, 300),
-    height: nullableNum(src.height, 100, 250),
+    weight: nullableNum(src['weight'], 30, 300),
+    height: nullableNum(src['height'], 100, 250),
     age: (() => {
-      const age = nullableNum(src.age, 18, 100);
+      const age = nullableNum(src['age'], 18, 100);
       return age === null ? null : Math.round(age);
     })(),
     formula: oneOf(
-      src.formula,
+      src['formula'],
       ['Feminina', 'Masculina', 'Média das duas', 'Prefiro não informar'] as const,
       emptyBase.formula,
     ),
     activity: oneOf(
-      src.activity,
+      src['activity'],
       ['Sedentário', 'Leve', 'Moderado', 'Intenso', 'Muito intenso'] as const,
       emptyBase.activity,
     ),
-    objective: oneOf(src.objective, ['Manter', 'Perder', 'Ganhar'] as const, emptyBase.objective),
-    pace: clamp(src.pace, 0, 1, emptyBase.pace),
-    targetWeight: nullableNum(src.targetWeight, 30, 300),
+    objective: oneOf(src['objective'], ['Manter', 'Perder', 'Ganhar'] as const, emptyBase.objective),
+    pace: clamp(src['pace'], 0, 1, emptyBase.pace),
+    targetWeight: nullableNum(src['targetWeight'], 30, 300),
   };
 }
 
 function normalizeBodyGoals(raw: unknown): Obj {
   const src = isObj(raw) ? raw : {};
   const starts: Obj = {};
-  if (isObj(src.starts)) {
+  if (isObj(src['starts'])) {
     for (const key of ['weight', 'fat', 'lean'] as const) {
-      const start = src.starts[key];
-      if (isObj(start) && Number.isFinite(num(start.value, NaN)) && validDate(start.at)) {
-        starts[key] = { value: num(start.value), at: start.at };
+      const start = src['starts'][key];
+      if (isObj(start) && Number.isFinite(num(start['value'], NaN)) && validDate(start['at'])) {
+        starts[key] = { value: num(start['value']), at: start['at'] };
       }
     }
   }
   return {
-    fatTarget: nullableNum(src.fatTarget, 1, 70),
-    leanTarget: nullableNum(src.leanTarget, 10, 200),
+    fatTarget: nullableNum(src['fatTarget'], 1, 70),
+    leanTarget: nullableNum(src['leanTarget'], 10, 200),
     starts,
   };
 }
@@ -280,12 +280,12 @@ function normalizeBodyGoals(raw: unknown): Obj {
 function normalizeTargets(raw: unknown): Obj {
   const src = isObj(raw) ? raw : {};
   return {
-    calories: clamp(src.calories, 0, 20000, genericTargets.calories),
-    protein: clamp(src.protein, 0, 2000, genericTargets.protein),
-    carbs: clamp(src.carbs, 0, 2000, genericTargets.carbs),
-    fat: clamp(src.fat, 0, 2000, genericTargets.fat),
-    fiber: clamp(src.fiber, 0, 2000, genericTargets.fiber),
-    water: clamp(src.water, 0, 20000, genericTargets.water),
+    calories: clamp(src['calories'], 0, 20000, genericTargets.calories),
+    protein: clamp(src['protein'], 0, 2000, genericTargets.protein),
+    carbs: clamp(src['carbs'], 0, 2000, genericTargets.carbs),
+    fat: clamp(src['fat'], 0, 2000, genericTargets.fat),
+    fiber: clamp(src['fiber'], 0, 2000, genericTargets.fiber),
+    water: clamp(src['water'], 0, 20000, genericTargets.water),
   };
 }
 
@@ -337,13 +337,13 @@ export function normalizeStoredValue<T>(key: string, value: unknown, fallback: T
       return done(repairCustomExercises(objList(value) as never[]));
     case 'slots': {
       const slots = objList(value)
-        .filter(s => typeof s.id === 'string' && s.id)
+        .filter(s => typeof s['id'] === 'string' && s['id'])
         .map(s => ({
           ...s,
-          id: s.id,
-          name: str(s.name).trim().slice(0, 60) || 'Refeição',
-          time: timeOk(s.time) ? s.time : '12:00',
-          ...(typeof s.hidden === 'boolean' ? { hidden: s.hidden } : {}),
+          id: s['id'],
+          name: str(s['name']).trim().slice(0, 60) || 'Refeição',
+          time: timeOk(s['time']) ? s['time'] : '12:00',
+          ...(typeof s['hidden'] === 'boolean' ? { hidden: s['hidden'] } : {}),
         }));
       return done(slots.length ? slots : structuredClone(defaultMealSlots));
     }
@@ -352,54 +352,54 @@ export function normalizeStoredValue<T>(key: string, value: unknown, fallback: T
     case 'metrics':
       return done(
         objList(value)
-          .filter(m => typeof m.id === 'string' && m.id)
+          .filter(m => typeof m['id'] === 'string' && m['id'])
           .map(m => ({
             ...m,
-            id: m.id,
-            name: str(m.name).trim().slice(0, 60) || 'Medida',
-            side: oneOf(m.side, ['Sem lado', 'Esquerdo', 'Direito'] as const, 'Sem lado'),
-            unit: str(m.unit) || 'cm',
+            id: m['id'],
+            name: str(m['name']).trim().slice(0, 60) || 'Medida',
+            side: oneOf(m['side'], ['Sem lado', 'Esquerdo', 'Direito'] as const, 'Sem lado'),
+            unit: str(m['unit']) || 'cm',
             period: oneOf(
-              m.period,
+              m['period'],
               ['Diária', 'Semanal', 'Quinzenal', 'Mensal', 'Quando eu quiser'] as const,
               'Semanal',
             ),
-            reminder: bool(m.reminder),
+            reminder: bool(m['reminder']),
           })),
       );
     case 'goals':
       return done(
         objList(value)
-          .filter(g => typeof g.id === 'string' && g.id)
+          .filter(g => typeof g['id'] === 'string' && g['id'])
           .map(g => ({
             ...g,
-            id: g.id,
-            name: str(g.name).trim().slice(0, 80) || 'Objetivo',
-            target: clamp(g.target, 0, 1_000_000, 0),
-            current: clamp(g.current, 0, 1_000_000, 0),
-            unit: str(g.unit),
-            start: dateKeyOk(g.start) ? g.start : '',
-            end: dateKeyOk(g.end) ? g.end : '',
-            ...(Array.isArray(g.log)
+            id: g['id'],
+            name: str(g['name']).trim().slice(0, 80) || 'Objetivo',
+            target: clamp(g['target'], 0, 1_000_000, 0),
+            current: clamp(g['current'], 0, 1_000_000, 0),
+            unit: str(g['unit']),
+            start: dateKeyOk(g['start']) ? g['start'] : '',
+            end: dateKeyOk(g['end']) ? g['end'] : '',
+            ...(Array.isArray(g['log'])
               ? {
-                  log: objList(g.log)
-                    .filter(e => validDate(e.at) && Number.isFinite(num(e.value, NaN)))
-                    .map(e => ({ at: e.at, value: num(e.value) })),
+                  log: objList(g['log'])
+                    .filter(e => validDate(e['at']) && Number.isFinite(num(e['value'], NaN)))
+                    .map(e => ({ at: e['at'], value: num(e['value']) })),
                 }
               : {}),
-            ...(Array.isArray(g.plan) ? { plan: stringList(g.plan) } : {}),
+            ...(Array.isArray(g['plan']) ? { plan: stringList(g['plan']) } : {}),
           })),
       );
     case 'photos':
       return done(
         objList(value)
-          .filter(p => typeof p.id === 'string' && p.id && typeof p.src === 'string')
+          .filter(p => typeof p['id'] === 'string' && p['id'] && typeof p['src'] === 'string')
           .map(p => ({
             ...p,
-            id: p.id,
-            at: validDate(p.at) ? p.at : new Date(0).toISOString(),
-            view: str(p.view) || 'frente',
-            src: p.src,
+            id: p['id'],
+            at: validDate(p['at']) ? p['at'] : new Date(0).toISOString(),
+            view: str(p['view']) || 'frente',
+            src: p['src'],
           })),
       );
     case 'training-plan':
@@ -431,8 +431,8 @@ export function normalizeStoredValue<T>(key: string, value: unknown, fallback: T
     case 'target-history':
       return done(
         objList(value)
-          .filter(e => validDate(e.at))
-          .map(e => ({ at: e.at, targets: normalizeTargets(e.targets), source: str(e.source) })),
+          .filter(e => validDate(e['at']))
+          .map(e => ({ at: e['at'], targets: normalizeTargets(e['targets']), source: str(e['source']) })),
       );
     case 'progress-undo': {
       if (!isObj(value)) return done({});
@@ -461,11 +461,11 @@ export function normalizeStoredValue<T>(key: string, value: unknown, fallback: T
     case 'shopping-list': {
       const src = isObj(value) ? value : {};
       return done({
-        checked: stringList(src.checked),
-        hidden: stringList(src.hidden),
-        extra: objList(src.extra)
-          .filter(e => typeof e.key === 'string' && e.key)
-          .map(e => ({ key: e.key, name: str(e.name).trim().slice(0, 80) || 'Item' })),
+        checked: stringList(src['checked']),
+        hidden: stringList(src['hidden']),
+        extra: objList(src['extra'])
+          .filter(e => typeof e['key'] === 'string' && e['key'])
+          .map(e => ({ key: e['key'], name: str(e['name']).trim().slice(0, 80) || 'Item' })),
       });
     }
     case 'plate-stock':
@@ -473,8 +473,8 @@ export function normalizeStoredValue<T>(key: string, value: unknown, fallback: T
         objList(value)
           .map(p => ({
             ...p,
-            kg: clamp(p.kg, 0, 100, 0),
-            count: Math.round(clamp(p.count, 0, 100, 0)),
+            kg: clamp(p['kg'], 0, 100, 0),
+            count: Math.round(clamp(p['count'], 0, 100, 0)),
           }))
           .filter(p => p.kg > 0),
       );
@@ -490,8 +490,8 @@ export function normalizeStoredValue<T>(key: string, value: unknown, fallback: T
       return done(normalizeDeletedItems(value));
     case 'painel-link':
       return done(
-        isObj(value) && typeof value.hash === 'string' && validDate(value.at)
-          ? { hash: value.hash, at: value.at }
+        isObj(value) && typeof value['hash'] === 'string' && validDate(value['at'])
+          ? { hash: value['hash'], at: value['at'] }
           : null,
       );
     case 'convite-conta-fechado':
@@ -597,8 +597,8 @@ export function mergeDeletedItems(a: unknown, b: unknown, now = Date.now()): Del
 
 export function itemId(item: unknown): string | null {
   if (!isObj(item)) return null;
-  if (typeof item.id === 'string' && item.id) return item.id;
-  if (typeof item.legacyId === 'string' && item.legacyId) return item.legacyId;
+  if (typeof item['id'] === 'string' && item['id']) return item['id'];
+  if (typeof item['legacyId'] === 'string' && item['legacyId']) return item['legacyId'];
   return null;
 }
 

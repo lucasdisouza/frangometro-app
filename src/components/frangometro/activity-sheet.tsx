@@ -43,7 +43,7 @@ export function ActivitySheet({ close }: { close: () => void }) {
   <label className="e-field">Atividade<input value={query} placeholder="Caminhada, futebol, dança…" onChange={e => setQuery(e.target.value)} /></label>
   <div className="activity-grid" role="listbox" aria-label="Atividades">
    {list.slice(0,6).map(a => { const Icon = icons[a.name] ?? Plus; return <Button key={a.name} variant="tool" size="touch" role="option" aria-selected={false} onClick={() => setKind(a)}><Icon /><span>{a.name}</span></Button>; })}
-   {!list.length && <p className="c-empty">Nenhuma atividade com esse nome.</p>}{!list.some(a=>a.name==='Outra')&&<Button variant="tool" size="touch" onClick={()=>setKind(activityKinds.find(a=>a.name==='Outra')!)}><Plus/><span>Outra (nome livre)</span></Button>}
+   {!list.length && <p className="c-empty">Nenhuma atividade com esse nome.</p>}{!list.some(a=>a.name==='Outra')&&<Button variant="tool" size="touch" onClick={()=>setKind(activityKinds.find(a=>a.name==='Outra')??list[0]??null)}><Plus/><span>Outra (nome livre)</span></Button>}
   </div>
  </>;
  return <>

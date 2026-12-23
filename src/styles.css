@@ -2930,3 +2930,15 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 /* Nutrientes zerados: dia sem refeição explica o zero, não parece dado perdido */
 .food-empty-notice{display:flex;align-items:center;gap:10px;padding:10px 2px 2px}
 .food-empty-notice p{margin:0;flex:1;font-size:14px;color:var(--muted-foreground)}
+/* Auditoria visual 23/12: nada se engole a 390px. */
+.plan-week span{font-size:11px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.tcal-day small{white-space:normal;overflow-wrap:anywhere}
+.today-nutrients-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.today-nutrient span{font-size:13px}
+.today-nutrient strong{white-space:normal;overflow-wrap:anywhere}
+.today-nutrient small{font-size:12px}
+.food-macro-line strong{font-size:14px;white-space:nowrap}
+.nv-dots{flex-wrap:wrap}
+.e-pop-x{width:44px;height:44px}
+.nv-skip{min-height:44px;padding:10px 14px}
+.e-head-text small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}

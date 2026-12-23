@@ -13,9 +13,9 @@ import { carregarPrintsNovidades } from './novidades-prints';
 // Print da tela de exemplo no tema atual do aparelho (claro/escuro, conforme o
 // data-mode que o app aplica); se a imagem falhar, mostra a tela viva no lugar.
 function useTemaAtual(): 'light' | 'dark' {
-  const [tema, setTema] = useState<'light' | 'dark'>(() => (typeof document !== 'undefined' && document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light'));
+  const [tema, setTema] = useState<'light' | 'dark'>(() => (typeof document !== 'undefined' && document.documentElement.dataset['mode'] === 'dark' ? 'dark' : 'light'));
   useEffect(() => {
-    const sync = () => setTema(document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light');
+    const sync = () => setTema(document.documentElement.dataset['mode'] === 'dark' ? 'dark' : 'light');
     sync();
     const obs = new MutationObserver(sync);
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });

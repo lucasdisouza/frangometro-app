@@ -24,7 +24,7 @@ describe('normalizador de formato gravado', () => {
   });
   it('rotina sem exercises ganha lista vazia; perfil inválido ganha padrão', () => {
     const routines = normalizeStoredValue('routines', [{ id: 'a', name: 'Push' }], []) as Routine[];
-    expect(routines[0].exercises).toEqual([]);
+    expect(routines[0]!.exercises).toEqual([]);
     const profile = normalizeStoredValue('profile', 'lixo', { name: 'Lucas' }) as { name: string };
     expect(profile.name).toBe('Lucas');
   });
