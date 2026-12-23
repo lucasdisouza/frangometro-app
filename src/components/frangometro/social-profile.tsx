@@ -161,9 +161,9 @@ export function SocialProfileSheet({ userId, today, onClose, onChanged }: {
         {!a
           ? <p className="e-muted">Conquistas escondidas pela privacidade da pessoa. Cada um mostra o que quer.</p>
           : a.workouts + a.restDays === 0
-          ? <p className="e-muted">{profile.relation === 'amigo' || profile.relation === 'buscavel'
-              ? 'Conquistas de desafio aparecem quando vocês dividem um grupo. Constância primeiro, troféu depois.'
-              : 'Ainda sem check-in em desafio. O primeiro é o que o sofá mais teme.'}</p>
+          ? <p className="e-muted">{profile.sharedGroups.length > 0
+              ? 'Ainda sem check-in em desafio. O primeiro é o que o sofá mais teme.'
+              : 'Conquistas de desafio aparecem quando vocês dividirem um grupo. Constância primeiro, troféu depois.'}</p>
           : <>
             <div className="social-profile-stats">
               <div><strong>{a.workouts}</strong><span>treinos</span></div>
