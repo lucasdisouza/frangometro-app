@@ -117,13 +117,28 @@ export function enrichEstimateItems(items: MealEstimateItem[]): MealEstimateItem
   return items.map(enrichEstimateItem);
 }
 
-/** "Arroz branco cozido · 150 g" -> { name, grams }. Sem gramas no texto, null. */
+/**
+ * "Arroz branco cozido · 150 g" -> { name, grams }. Aceita os formatos que os
+ * registros antigos realmente têm: sem separador ("Feijão 80g"), com traço,
+ * favorito ("Arroz · 150 g · 1 porção") e porção ajustada pelo Papo
+ * ("... · 150 g · Porção ajustada × 1,5", gramas multiplicadas). Sem gramas
+ * no texto, null — quem chama pode inferir pelas calorias registradas.
+ */
 export function parseMealDetail(detail: string): { name: string; grams: number } | null {
-  const m = /^(.*?)\s*·\s*(\d+(?:[.,]\d+)?)\s*(g|kg|ml)\s*$/i.exec(detail.trim());
+  let text = detail.trim();
+  let factor = 1;
+  const adjusted = /\s*·\s*por[çc][ãa]o ajustada\s*[×x]\s*(\d+(?:[.,]\d+)?)\s*$/i.exec(text);
+  if (adjusted) {
+    factor = Number(adjusted[1]!.replace(',', '.')) || 1;
+    text = text.slice(0, adjusted.index).trim();
+  }
+  // Sufixo de favorito sem gramas ("· 1 porção", "· 2 unidades") não é peso.
+  text = text.replace(/\s*·\s*\d+(?:[.,]\d+)?\s*(por[çc][ãa]o|por[çc][õo]es|unidade|unidades|fatia|fatias|colher|colheres)\s*$/i, '').trim();
+  const m = /^(.*?)(?:\s*·\s*|\s*[-–]\s*|\s+)(\d+(?:[.,]\d+)?)\s*(g|kg|ml)\s*$/i.exec(text);
   if (!m) return null;
   const name = m[1]!.trim();
   const amount = Number(m[2]!.replace(',', '.'));
-  const grams = m[3]!.toLowerCase() === 'kg' ? amount * 1000 : amount;
+  const grams = (m[3]!.toLowerCase() === 'kg' ? amount * 1000 : amount) * factor;
   return name && grams > 0 && grams <= 10000 ? { name, grams } : null;
 }
 
@@ -133,14 +148,31 @@ export type MealNutrients = {
   micros?: MicroSnapshot | undefined;
 };
 
-/** Micros de um item já lançado: snapshot guardado, ou estimativa da base pelo nome+gramas. */
-export function estimateMicrosForMeal(meal: Pick<MealNutrients, 'detail' | 'micros'>): MicroSnapshot | undefined {
+/**
+ * Micros de um item já lançado (retroativo): snapshot guardado, ou estimativa
+ * da base pelo nome+gramas do detalhe. Sem gramas no detalhe, infere a porção
+ * pelas calorias que a própria pessoa registrou (kcal do item ÷ kcal/100 g da
+ * base), só com casamento confiante e porção plausível — é estimativa rotulada
+ * na tela, nunca dado inventado sem âncora.
+ */
+export function estimateMicrosForMeal(meal: Pick<MealNutrients, 'detail' | 'micros'> & { calories?: number | undefined }): MicroSnapshot | undefined {
   const saved = sanitizeMicros(meal.micros);
   const parsed = parseMealDetail(meal.detail);
-  if (!parsed) return saved;
-  const food = matchFoodByName(parsed.name);
-  // Base completa snapshot parcial/antigo; o que só a IA estimou continua.
-  return food ? mergeMicros(foodMicros(food, parsed.grams), saved) : saved;
+  if (parsed) {
+    const food = matchFoodByName(parsed.name);
+    // Base completa snapshot parcial/antigo; o que só a IA estimou continua.
+    return food ? mergeMicros(foodMicros(food, parsed.grams), saved) : saved;
+  }
+  const calories = meal.calories ?? 0;
+  if (!(calories > 0)) return saved;
+  // Nome candidato: detalhe sem sufixo de porção; prato composto ("a + b") não casa.
+  const name = meal.detail.replace(/\s*·\s*\d+(?:[.,]\d+)?\s*(por[çc][ãa]o|por[çc][õo]es|unidade|unidades|fatia|fatias|colher|colheres)\s*$/i, '').trim();
+  if (!name || name.includes('+')) return saved;
+  const food = matchFoodByName(name);
+  if (!food || !(food.kcal_100g > 0)) return saved;
+  const grams = (calories / food.kcal_100g) * 100;
+  if (grams < 5 || grams > 3000) return saved;
+  return mergeMicros(foodMicros(food, grams), saved);
 }
 
 /**

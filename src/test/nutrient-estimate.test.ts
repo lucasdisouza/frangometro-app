@@ -87,6 +87,21 @@ describe('nutrientes estimados: refeição lançada', () => {
     expect(merged?.zinco).toBeCloseTo(0.49, 2);
   });
 
+  it('retroativo: formatos antigos de detalhe também estimam (ontem não fica 0/16)', () => {
+    // Sem separador, com traço, favorito com porção e porção ajustada pelo Papo.
+    expect(parseMealDetail('Feijão carioca cozido 80g')).toEqual({ name: 'Feijão carioca cozido', grams: 80 });
+    expect(parseMealDetail('Feijão carioca cozido - 80 g')).toEqual({ name: 'Feijão carioca cozido', grams: 80 });
+    expect(parseMealDetail('Feijão carioca cozido · 80 g · 1 porção')).toEqual({ name: 'Feijão carioca cozido', grams: 80 });
+    expect(parseMealDetail('Feijão carioca cozido · 80 g · Porção ajustada × 1,5')).toEqual({ name: 'Feijão carioca cozido', grams: 120 });
+    expect(estimateMicrosForMeal({ detail: 'Feijão carioca cozido · 80 g · 1 porção' })?.ferro).toBeCloseTo(1.03, 2);
+    // Sem gramas: porção inferida pela caloria registrada do próprio item.
+    const semGramas = estimateMicrosForMeal({ detail: 'Feijão carioca cozido', calories: 61 });
+    expect(semGramas?.ferro).toBeGreaterThan(0.5);
+    // Sem âncora nenhuma (sem gramas e sem caloria) continua sem inventar.
+    expect(estimateMicrosForMeal({ detail: 'Feijão carioca cozido' })).toBeUndefined();
+    expect(estimateMicrosForMeal({ detail: 'Arroz + feijão', calories: 400 })).toBeUndefined();
+  });
+
   it('sanitize trava micros implausíveis e soma preserva ausência', () => {
     expect(sanitizeMicros({ ferro: 3, calcio: 99999, lixo: 1 })).toEqual({ ferro: 3 });
     const clean = sanitizeMeal({ name: 'Almoço', detail: 'x', calories: 100, micros: { ferro: 2, sodio: 999999 } });
