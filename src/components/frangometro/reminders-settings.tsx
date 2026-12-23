@@ -4,7 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { Button } from '@/components/ui/button';
 import { useCloud } from './cloud-provider';
 import { configPristine, DEFAULTS, deriveReminderDefaults, KINDS, LABELS, localParts, MAX_PER_DAY, mergeLegacyReminders, planWeekdays, type ReminderConfig, type ReminderKind } from '@/lib/reminder-rules';
-import { deleteDevice, getPrefs, getVapidPublicKey, listDevices, savePrefs, saveSubscription } from '@/lib/reminders.functions';
+import { deleteDevice, getPrefs, getVapidPublicKey, listDevices, savePrefs, saveSubscription, sendTest } from '@/lib/reminders.functions';
 import { useReminderConfig } from './reminders-store';
 import { useComplete } from './complete-state';
 import { useJournal } from './journal-state';
@@ -36,10 +36,10 @@ export function InstallGuide() {
 export function RemindersSettings() {
   const cloud = useCloud(); const c = useComplete(); const j = useJournal();
   const [config, saveConfig, configReady] = useReminderConfig();
-  const fPrefs = useServerFn(getPrefs), fSave = useServerFn(savePrefs), fKey = useServerFn(getVapidPublicKey), fSub = useServerFn(saveSubscription), fList = useServerFn(listDevices), fDel = useServerFn(deleteDevice);
+  const fPrefs = useServerFn(getPrefs), fSave = useServerFn(savePrefs), fKey = useServerFn(getVapidPublicKey), fSub = useServerFn(saveSubscription), fList = useServerFn(listDevices), fDel = useServerFn(deleteDevice), fTest = useServerFn(sendTest);
   const [devices, setDevices] = useState<{ id: string; label: string; endpoint: string }[]>([]); const [mine, setMine] = useState<string | null>(null);
   const [kind,setKind]=useState<string>('');
-  const [perm, setPerm] = useState<string>('default'); const [msg, setMsg] = useState(''); const [loaded, setLoaded] = useState(false); const [busy, setBusy] = useState(false); const [healed, setHealed] = useState(false); const [env, setEnv] = useState({ ios: false, standalone: false, supported: false, allowed: false });
+  const [perm, setPerm] = useState<string>('default'); const [msg, setMsg] = useState(''); const [loaded, setLoaded] = useState(false); const [busy, setBusy] = useState(false); const [testing, setTesting] = useState(false); const [healed, setHealed] = useState(false); const [env, setEnv] = useState({ ios: false, standalone: false, supported: false, allowed: false });
   useEffect(() => { setEnv({ ios: isIOS(), standalone: isStandalone(), supported: pushSupported(), allowed: swAllowed() }); if ('Notification' in window) setPerm(Notification.permission); void currentEndpoint().then(setMine); }, []);
   // Espelho no servidor: é dele que o push com o app fechado lê a MESMA configuração.
   const mirror = async (next: ReminderConfig) => {
@@ -95,7 +95,7 @@ export function RemindersSettings() {
       : !env.allowed ? <p className="e-muted">Os avisos com o app fechado só funcionam no endereço publicado do app.</p>
       : perm === 'denied' ? <p className="e-auth-error" role="alert">As notificações estão bloqueadas. No iPhone: Ajustes › Notificações › Frangômetro › Permitir notificações. Depois volte aqui.</p>
       : <div className="reminder-device-row" role="group" aria-label="Notificações neste aparelho"><span className="reminder-device-name">Neste aparelho</span><span className="reminder-device-state" data-on={saved}>{saved ? 'Ativas' : 'Desligadas'}</span>
-        {saved ? <Button variant="tool" size="touch" className="reminder-device-btn" aria-label="Desativar neste aparelho" onClick={() => { const d = devices.find(x => x.endpoint === mine); if (d) void fDel({ data: { id: d.id } }).then(async () => { await dropSubscription(); setMine(null); setHealed(true); setDevices(await fList()); }); }}>Desligar</Button>
+        {saved ? <><Button variant="tool" size="touch" className="reminder-device-btn" aria-label="Enviar notificação de teste" disabled={testing} onClick={() => { setTesting(true); void fTest().then(r => setMsg(r.sent ? 'Teste enviado. Feche o app e veja se chega.' : r.message)).catch(() => setMsg('O teste falhou. Tente de novo.')).finally(() => setTesting(false)); }}>{testing ? 'Enviando…' : 'Testar'}</Button><Button variant="tool" size="touch" className="reminder-device-btn" aria-label="Desativar neste aparelho" onClick={() => { const d = devices.find(x => x.endpoint === mine); if (d) void fDel({ data: { id: d.id } }).then(async () => { await dropSubscription(); setMine(null); setHealed(true); setDevices(await fList()); }); }}>Desligar</Button></>
           : <Button variant="app" size="touch" className="reminder-device-btn" aria-label="Ativar aparelho" disabled={busy} onClick={() => void activate()}>{busy ? 'Ativando…' : 'Ativar'}</Button>}</div>}
     {msg && <p role={msg.startsWith('Falhou') ? 'alert' : 'status'} className={msg.startsWith('Falhou') ? 'e-auth-error' : 'e-muted'}>{msg}</p>}
     <div className="reminder-kinds" role="list" aria-label="Tipos de lembrete">{KINDS.map(k => { const t = config.types[k]; const name = k==='peso'?'Peso':k==='relatorio'?'Relatório':LABELS[k]; return <div key={k} role="listitem" className="reminder-kind" data-open={kind===k}><button type="button" className="ph-row" aria-expanded={kind===k} onClick={()=>setKind(kind===k?'':k)}><span className="ph-title">{name}</span><span className="ph-value">{t.on?`Ligado · ${t.time}`:'Desligado'}</span><ChevronRight className="ph-arrow" aria-hidden="true" /></button>{kind===k&&<fieldset className="section-space"><legend className="sr-only">{LABELS[k]}</legend><label className="c-checkbox"><input type="checkbox" checked={t.on} onChange={e => setType(k, { on: e.target.checked })} />Ligado</label><label className="e-field">Horário<input type="time" value={t.time} onChange={e => { if (e.target.value) setType(k, { time: e.target.value }); }} /></label><div className="action-row" role="group" aria-label={`Dias · ${LABELS[k]}`}>{DAYS.map((d, i) => <Button key={i} variant="tool" size="touch" className="e-outline" aria-pressed={t.days.includes(i)} onClick={() => setType(k, { days: t.days.includes(i) ? t.days.filter(x => x !== i) : [...t.days, i].sort() })}>{d}</Button>)}</div></fieldset>}</div>; })}</div>

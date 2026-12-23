@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const fSub = vi.fn(async () => ({ ok: true }));
 let list: { id: string; label: string; endpoint: string }[] = [];
@@ -10,7 +10,7 @@ vi.mock('./../components/frangometro/journal-state', () => ({ useJournal: () => 
 vi.mock('@/lib/reminders.functions', () => ({
   getPrefs: async () => null, savePrefs: async () => ({ ok: true }), getVapidPublicKey: async () => ({ publicKey: 'k' }),
   listDevices: async () => list, saveSubscription: (...a: unknown[]) => (fSub as unknown as (...x: unknown[]) => Promise<unknown>)(...a),
-  deleteDevice: async () => ({ ok: true }), sendTest: async () => ({ message: 'ok' }),
+  deleteDevice: async () => ({ ok: true }), sendTest: async () => ({ sent: 1, failed: 0, message: 'ok' }),
 }));
 let endpoint: string | null = null;
 vi.mock('./../components/frangometro/push-client', () => ({
@@ -38,10 +38,12 @@ describe('tela de notificações: este aparelho', () => {
     expect(screen.queryByText('Ativas')).toBeNull();
     expect(screen.getByRole('button', { name: 'Ativar aparelho' })).toBeTruthy();
   });
-  it('inscrição salva mostra ATIVO e nenhum botão de teste de desenvolvedor', async () => {
+  it('inscrição salva mostra ATIVO e botão Testar envia push de teste', async () => {
     endpoint = 'e1'; list = [{ id: 'i', label: 'iPhone', endpoint: 'e1' }];
     render(<RemindersSettings />);
     expect(await screen.findByText('Ativas')).toBeTruthy();
-    expect(screen.queryByText(/Testar/)).toBeNull(); expect(screen.queryByRole('button', { name: /teste/i })).toBeNull(); expect(fSub).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar notificação de teste' }));
+    expect(await screen.findByText(/Teste enviado/)).toBeTruthy();
+    expect(fSub).not.toHaveBeenCalled();
   });
 });
