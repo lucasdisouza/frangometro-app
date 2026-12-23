@@ -7,15 +7,15 @@ const num = (v: unknown, cap: number): number | undefined => {
 };
 export function sanitizeMeal<T extends Record<string, unknown>>(meal: T): T {
   const out: Record<string, unknown> = { ...meal };
-  out.name = String(meal.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Refeição';
-  out.calories = num(meal.calories, MEAL_CAPS.calories) ?? 0;
+  out['name'] = String(meal['name'] ?? '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Refeição';
+  out['calories'] = num(meal['calories'], MEAL_CAPS.calories) ?? 0;
   for (const k of ['protein', 'carbs', 'fat', 'fiber']) {
     const v = num(meal[k], MEAL_CAPS.macro);
     if (v === undefined) delete out[k]; else out[k] = v;
   }
   if ('grams' in out) {
-    const g = num(meal.grams, MEAL_CAPS.grams);
-    if (g === undefined) delete out.grams; else out.grams = g;
+    const g = num(meal['grams'], MEAL_CAPS.grams);
+    if (g === undefined) delete out['grams']; else out['grams'] = g;
   }
   return out as T;
 }

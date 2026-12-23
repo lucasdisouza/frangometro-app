@@ -431,7 +431,7 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
           </>}
       {myCheckinToday && <CheckinMeme seed={`${today}-${c.id}`}
         context={{ kind: myCheckinToday.kind === 'descanso' ? 'descanso' : 'treino',
-          challengeTitle: c.title, percent: myStanding?.percent,
+          challengeTitle: c.title, ...(myStanding ? { percent: myStanding.percent } : {}),
           dateLabel: new Date(`${today}T12:00:00`).toLocaleDateString('pt-BR') }} />}
       <Button variant="tool" size="touch" disabled={busy}
         onClick={() => { if (window.confirm('Sair do desafio? Seu ranking some.')) void run(() => leaveChallenge({ data: { challengeId: c.id } })); }}>

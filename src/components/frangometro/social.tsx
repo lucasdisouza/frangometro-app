@@ -246,10 +246,10 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
 
 // Social que quebra não derruba o app: cai aqui dentro, com saída pra tentar de novo.
 class SocialBoundary extends Component<{ children: ReactNode }, { quebrou: boolean }> {
-  state = { quebrou: false };
+  override state = { quebrou: false };
   static getDerivedStateFromError() { return { quebrou: true }; }
-  componentDidCatch(error: unknown) { console.error('social quebrou isolado', error); }
-  render() {
+  override componentDidCatch(error: unknown) { console.error('social quebrou isolado', error); }
+  override render() {
     if (!this.state.quebrou) return this.props.children;
     return <div className="ph-screen">
       <p role="alert" className="e-auth-error">A parte de amigos travou aqui dentro. Treino e dieta seguem normais.</p>

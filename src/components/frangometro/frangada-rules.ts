@@ -20,7 +20,7 @@ export function checkinPhotoPath(userId: string, unique: string): string {
 }
 
 /** Só aceita foto da própria pasta: ninguém anexa a foto de outra pessoa. */
-export function validCheckinPhotoPath(path: unknown, userId: string): path is string {
+export function validCheckinPhotoPath(path: unknown, userId: string): boolean {
   if (typeof path !== 'string' || !userId) return false;
   const [folder, file, ...rest] = path.split('/');
   return rest.length === 0 && folder === userId && !!file && PHOTO_FILE.test(file);

@@ -153,7 +153,7 @@ export function teamStandings(rows: Standing[]): TeamStanding[] {
     byTeam.set(key, [...(byTeam.get(key) ?? []), r]);
   }
   return [...byTeam.values()].map(members => ({
-    teamName: members[0].teamName!,
+    teamName: members[0]?.teamName ?? '',
     members: members.length,
     percent: Math.round(members.reduce((s, r) => s + r.percent, 0) / members.length),
     points: members.reduce((s, r) => s + r.points, 0),

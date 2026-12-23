@@ -136,9 +136,9 @@ describe('furos de borda', () => {
     }));
     const c7 = { ...c30, endsOn: '2026-12-07' };
     // 1 treino (10) + bônus meta (15) + descanso teto 6×5=30
-    expect(standings(c7, p, ks)[0].points).toBe(55);
+    expect(standings(c7, p, ks)[0]!.points).toBe(55);
     const p7 = [{ challengeId: 'c', userId: 'u', weeklyGoal: 7, teamName: null }];
-    expect(standings(c7, p7, ks)[0].points).toBe(10);
+    expect(standings(c7, p7, ks)[0]!.points).toBe(10);
   });
   it('equipe fragmentada por caixa/acento junta', () => {
     const rows = [
@@ -146,6 +146,6 @@ describe('furos de borda', () => {
       { userId: 'b', teamName: 'frangôs', weeklyGoal: 3, workouts: 1, countedWorkouts: 1, expected: 3, percent: 33, points: 10, restDays: 0, lastCheckin: null, photos: 0, photoBonus: 0 },
     ];
     expect(teamStandings(rows)).toHaveLength(1);
-    expect(teamStandings(rows)[0].members).toBe(2);
+    expect(teamStandings(rows)[0]!.members).toBe(2);
   });
 });

@@ -158,7 +158,6 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
               .slice(0, 30).map((k: Db) => ({
                 id: k.id, userId: k.user_id, localDate: k.local_date, kind: k.kind,
                 source: k.source, invalidated: !!k.invalidated_at,
-                photoUrl: k.photo_path ? (photoUrlOf.get(k.photo_path) ?? null) : null,
                 invalidatedReason: k.invalidated_reason,
                 hasPhoto: !!k.photo_path, photoHidden: !!k.photo_hidden_at,
                 photoUrl: photoVisibleToMe(k) ? photoUrlOf.get(k.photo_path) ?? null : null,
