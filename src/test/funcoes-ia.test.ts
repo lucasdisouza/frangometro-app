@@ -1,4 +1,5 @@
-import { printsNovidades } from '@/components/frangometro/novidades-prints';
+import { printsNovidades as printsClaro } from '@/components/frangometro/novidades-prints-claro';
+import { printsNovidades as printsEscuro } from '@/components/frangometro/novidades-prints-escuro';
 import { describe, expect, it } from 'vitest';
 import type { Workout } from '@/components/frangometro/complete-data';
 import { exercises } from '@/components/frangometro/complete-data';
@@ -92,7 +93,7 @@ describe('novidades do Rael', () => {
     expect(novidadesNovas('2026-12-02').map(n => n.id)).toEqual(['objetivos', 'fotos-prato', 'sequencias', 'comparar', 'compras', 'carga-padrao', 'desfazer', 'conexoes', 'credito-treino', 'lembretes-unicos', 'taf-plano', 'onboarding-retoma', 'micronutrientes', 'animacoes', 'segurar-confirmar', 'salvar-rotina', 'catalogo-completo', 'amigos', 'frangada', 'frases-rael', 'meme-checkin', 'frangada-ritmo', 'foto-prova', 'desafio-rael', 'frangada-aba', 'prints-novidades']);
     expect(novidadesNovas('').length).toBe(36);
     expect(novidadesNovas(NOVIDADES_VERSAO)).toEqual([]);
-    for (const n of novidades) { expect(n.titulo).toBeTruthy(); expect(n.texto.length).toBeLessThan(140); expect(n.onde).toBeTruthy(); expect(printsNovidades[n.id], `print de ${n.id}`).toMatch(/^data:image\/webp;base64,/); }
+    for (const n of novidades) { expect(n.titulo).toBeTruthy(); expect(n.texto.length).toBeLessThan(140); expect(n.onde).toBeTruthy(); expect(printsClaro[n.id], `print claro de ${n.id}`).toMatch(/^data:image\/webp;base64,/); expect(printsEscuro[n.id], `print escuro de ${n.id}`).toMatch(/^data:image\/webp;base64,/); expect(printsEscuro[n.id], `print escuro difere do claro em ${n.id}`).not.toBe(printsClaro[n.id]); }
   });
   it('aparece uma vez para quem já usava; quem chega agora não vê', () => {
     expect(novidadesState('', true, true, true)).toBe('mostrar');

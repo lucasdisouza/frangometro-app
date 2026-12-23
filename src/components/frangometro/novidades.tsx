@@ -8,14 +8,32 @@ import { useLocalState } from './local-state';
 import { getRaelImage } from './rael-images';
 import { NOVIDADES_VERSAO, novidadesNovas, novidadesState, type Novidade } from './novidades-data';
 import { TelaNovidade } from './novidades-tela';
+import { carregarPrintsNovidades } from './novidades-prints';
 
-// Print da tela de exemplo; se a imagem falhar, mostra a tela viva no lugar.
+// Print da tela de exemplo no tema atual do aparelho (claro/escuro, conforme o
+// data-mode que o app aplica); se a imagem falhar, mostra a tela viva no lugar.
+function useTemaAtual(): 'light' | 'dark' {
+  const [tema, setTema] = useState<'light' | 'dark'>(() => (typeof document !== 'undefined' && document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light'));
+  useEffect(() => {
+    const sync = () => setTema(document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light');
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    return () => obs.disconnect();
+  }, []);
+  return tema;
+}
 function PrintNovidade({ item }: { item: Novidade }) {
+  const tema = useTemaAtual();
   const [src, setSrc] = useState<string | null>(null);
   const [falhou, setFalhou] = useState(false);
-  useEffect(() => { let vivo = true; import('./novidades-prints').then(m => { if (vivo) setSrc(m.printsNovidades[item.id] ?? null); }).catch(() => { if (vivo) setFalhou(true); }); return () => { vivo = false; }; }, [item.id]);
+  useEffect(() => {
+    let vivo = true; setFalhou(false);
+    carregarPrintsNovidades(tema).then(prints => { if (vivo) setSrc(prints[item.id] ?? null); }).catch(() => { if (vivo) setFalhou(true); });
+    return () => { vivo = false; };
+  }, [item.id, tema]);
   if (falhou || !src) return <div className="nv-screen" aria-hidden><TelaNovidade id={item.id} /></div>;
-  return <div className="nv-screen nv-print-wrap"><img className="nv-print" src={src} alt={`Tela de exemplo: ${item.titulo}`} onError={() => setFalhou(true)} /></div>;
+  return <div className="nv-screen nv-print-wrap"><img key={tema} className="nv-print" src={src} alt={`Tela de exemplo: ${item.titulo}`} onError={() => setFalhou(true)} /></div>;
 }
 
 export function Novidades() {
