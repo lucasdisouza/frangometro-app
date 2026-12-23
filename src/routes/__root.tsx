@@ -15,6 +15,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { HOME_DESCRIPTION, HOME_TITLE, shareMeta } from "../lib/share-meta";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { CHUNK_RELOAD_KEY, isChunkLoadError, shouldAutoReload } from "../lib/chunk-error";
 import { FrangoProvider } from "@/components/frangometro/state";
 import { CloudProvider, useCloud } from "@/components/frangometro/cloud-provider";
 import { SplashScreen } from "@/components/frangometro/splash-screen";
@@ -48,24 +49,34 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const chunkVelho = isChunkLoadError(error);
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+    if (!chunkVelho) return;
+    try {
+      const last = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY));
+      if (shouldAutoReload(last || null, Date.now())) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+        window.location.reload();
+      }
+    } catch { /* sem sessionStorage, fica o botão */ }
+  }, [error, chunkVelho]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <RaelEmpty image="preocupado" size="lg">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            Essa tela não carregou
+            {chunkVelho ? "Atualizando o Frangômetro" : "Essa tela não carregou"}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Meu boné travou por um instante. Tente de novo ou volte ao início.
+            {chunkVelho ? "Saiu versão nova e seu aparelho ainda estava com a antiga. Recarregando pra pegar a nova…" : "Meu boné travou por um instante. Tente de novo ou volte ao início."}
           </p>
         </RaelEmpty>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
+              if (chunkVelho) { window.location.reload(); return; }
               router.invalidate();
               reset();
             }}
@@ -129,9 +140,6 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{__html:"try{var t=JSON.parse(localStorage.getItem('frangometro:v2:theme')||'\"auto\"');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.mode=d?'dark':'light';}catch(e){}"}}/>
-        {/* Deploy novo pode chegar ao aparelho antes dos assets dele (HTML novo + chunk 404 = tela inicial quebrada).
-            Se um asset do próprio app falhar, recarrega uma vez para pegar o conjunto consistente; trava anti-loop de 60s. */}
-        <script dangerouslySetInnerHTML={{__html:"try{addEventListener('error',function(e){var el=e&&e.target;var src=el&&(el.src||el.href);if(!src||src.indexOf('/assets/')<0)return;var k='frangometro:asset-reload';var last=Number(sessionStorage.getItem(k)||0);if(Date.now()-last<60000)return;sessionStorage.setItem(k,String(Date.now()));setTimeout(function(){location.reload();},1500);},true);}catch(e){}"}}/>
         <HeadContent />
         {/* Fontes entram sem bloquear a tela: link de CSS externo no head deixa o app BRANCO até carregar (sinal fraco no iPhone). */}
         <script dangerouslySetInnerHTML={{__html:"try{var l=document.createElement('link');l.rel='stylesheet';l.href='"+FONTS_URL+"';document.head.appendChild(l);}catch(e){}"}}/>

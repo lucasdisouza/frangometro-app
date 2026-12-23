@@ -1,4 +1,5 @@
 import { Novidades } from './novidades';
+import { SilentBoundary } from './silent-boundary';
 import { SlidingNavPill } from './animacoes';
 import { isTestMode } from '@/lib/test-mode';
 import { shareMeta } from '@/lib/share-meta';
@@ -98,5 +99,5 @@ export function FrangoApp({ page }: { page: Page }) {
  {modal==='Lembretes'&&<RemindersSettings/>}
  {modal==='Privacidade'&&<PrivacySettings/>}
  {modal==='Meus registros'&&<RecordReports/>}
- </Sheet><FirstUseConsent/><Suspense fallback={null}><OnboardingQuestions/></Suspense><WeightTargetSuggestion/><Novidades/></div>;
+ </Sheet><SilentBoundary><FirstUseConsent/></SilentBoundary><SilentBoundary><Suspense fallback={null}><OnboardingQuestions/></Suspense></SilentBoundary><SilentBoundary><WeightTargetSuggestion/></SilentBoundary><SilentBoundary><Novidades/></SilentBoundary></div>;
 }
