@@ -8,6 +8,7 @@ import { useJournal } from './journal-state';
 import { useComplete } from './complete-state';
 import { mealsForDate } from './meal-record-rules';
 import type { MealEstimate } from './rael-ai.types';
+import { enrichEstimateItems } from './nutrient-estimate';
 
 function dayKey(value: string | number | Date) {
   const date = new Date(value);
@@ -53,12 +54,16 @@ export function useRaelAssistant() {
     try {const value=await deviceGemini('Você é Rael: frango de massinha brasileiro, inclusivo, irônico com o sofá e consigo mesmo, nunca com corpo ou pessoa. Sem culpa ou prescrição. Carinhoso sem sarcasmo; sofrimento sem humor, indique CVV 188. Responda JSON {"line":"uma ou duas frases"}. Dados escolhidos: '+JSON.stringify(localStorage.getItem(contextConsentKey)==='true'?context:{data:null}));const line=(value as {line?:unknown}).line;return typeof line==='string'?{line}:{line:'',error:'Resposta incompleta.'};}catch(e){return {line:'',error:e instanceof Error?e.message:'Não foi possível conversar.'};}
   }, [ c.profile.calories, c.profile.water, c.today, c.todayWorkouts.length, j.records, s.allMeals, s.mood, s.water, s.weight]);
 
+  // IA identifica alimento e gramas; proteína/macros/micros são completados
+  // pela base (TACO) quando o nome casa, senão ficam os estimados pela IA.
   const estimate = useCallback(async (image: string | string[], hint?: string): Promise<MealEstimate & { error?: string }> => {
-    return deviceEstimate(hint ?? 'Foto de refeição', image);
+    const result = await deviceEstimate(hint ?? 'Foto de refeição', image);
+    return { ...result, items: enrichEstimateItems(result.items) };
   }, []);
 
   const estimateText = useCallback(async (text: string): Promise<MealEstimate & { error?: string }> => {
-    return deviceEstimate(text);
+    const result = await deviceEstimate(text);
+    return { ...result, items: enrichEstimateItems(result.items) };
   }, []);
 
   return { ask, estimate, estimateText };

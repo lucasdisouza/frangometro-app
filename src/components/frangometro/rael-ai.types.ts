@@ -1,4 +1,6 @@
 // Tipos compartilhados entre a tela e o servidor. Nada aqui lê segredos.
+import type { MicroSnapshot } from './micronutrientes';
+
 export type RaelRequest = {
   date: string;
   calories: number;
@@ -20,6 +22,8 @@ export type MealEstimateItem = {
   carbs: number;
   fat: number;
   fiber: number;
+  // Micros estimados da porção (base TACO quando casa, senão estimativa da IA).
+  micros?: MicroSnapshot | undefined;
 };
 
 export type MealEstimate = {

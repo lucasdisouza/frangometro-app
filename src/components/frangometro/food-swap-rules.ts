@@ -1,6 +1,7 @@
 // Troca de alimento identificado pela IA: só usa a base `foods` já existente.
 import { foods, foodPortion, normalize, type FoodItem } from './complete-data';
 import type { MealEstimateItem } from './rael-ai.types';
+import { foodMicros } from './micronutrientes';
 
 const searchable = foods.map((f) => ({ f, full: normalize(f.nome), words: f.nome.split(/[\s,/()-]+/).map(normalize).filter(Boolean) }));
 
@@ -16,5 +17,6 @@ export function searchFoods(query: string, limit = 5): FoodItem[] {
 }
 
 export function estimateFromFood(food: FoodItem, grams: number): MealEstimateItem {
-  return { name: food.nome, grams, ...foodPortion(food, grams) };
+  const micros = foodMicros(food, grams);
+  return { name: food.nome, grams, ...foodPortion(food, grams), ...(micros ? { micros } : {}) };
 }

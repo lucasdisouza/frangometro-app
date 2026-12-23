@@ -10,6 +10,7 @@ import type { MealEstimateItem } from './rael-ai.types';
 import type { FoodItem } from './complete-data';
 import { FoodSwap } from './food-swap';
 import { estimateFromFood } from './food-swap-rules';
+import { microsLine, sumMicros } from './nutrient-estimate';
 
 type Row = MealEstimateItem & { estimateIndex: number; origin?: MealEstimateItem; food?: FoodItem };
 const confidenceLabel = { alta: 'a IA viu com clareza', 'média': 'a porção é incerta', baixa: 'a foto ou o texto ficou confuso' };
@@ -51,6 +52,7 @@ export function EstimatedMeal({ items, note, confidence, slotId, onLogged }: {
         carbs: row.carbs,
         fat: row.fat,
         fiber: row.fiber,
+        ...(row.micros ? { micros: row.micros } : {}),
         time,
       });
     }
@@ -66,7 +68,7 @@ export function EstimatedMeal({ items, note, confidence, slotId, onLogged }: {
         <article className="quick-food-row" key={`${row.name}-${index}`}>
           <header><strong>{row.name}</strong><Button variant="tool" size="touch" aria-label={`Remover ${row.name}`} onClick={() => setRows((current) => current.filter((_, position) => position !== index))}><Trash2 /></Button></header>
           <label className="e-field">Quantidade · g<input type="number" min="0.1" step="any" value={row.grams || ''} onChange={(event) => update(index, row.food && Number(event.target.value) > 0 ? estimateFromFood(row.food, Number(event.target.value)) : scaleEstimate((row.origin ?? items[row.estimateIndex] ?? row), Number(event.target.value)))} /></label>
-          <p>{row.calories} kcal · Proteína {row.protein} g · Carboidrato {row.carbs} g · Gordura {row.fat} g · Fibra {row.fiber} g</p>
+          <p>{row.calories} kcal · Proteína {row.protein} g · Carboidrato {row.carbs} g · Gordura {row.fat} g · Fibra {row.fiber} g</p>{microsLine(row.micros) && <p className="e-muted">Micros estimados: {microsLine(row.micros)}</p>}
           <NutritionEditor values={row} change={(key, value) => update(index, { [key]: value === undefined ? 0 : value } as Partial<MealEstimateItem>)} reset={() => update(index, (row.origin ?? items[row.estimateIndex] ?? row))} />
         <Button variant="tool" size="touch" className="e-outline" aria-label={`Trocar ${row.name}`} onClick={() => setSwapping(swapping === index ? null : index)}><Repeat2 />Trocar alimento</Button>
         {swapping === index && <FoodSwap name={row.name} onCancel={() => setSwapping(null)} onPick={(food) => { const next = estimateFromFood(food, row.grams > 0 ? row.grams : 100); setRows((current) => current.map((r, position) => position === index ? { ...next, estimateIndex: r.estimateIndex, origin: next, food } : r)); setSwapping(null); }} />}
@@ -74,7 +76,7 @@ export function EstimatedMeal({ items, note, confidence, slotId, onLogged }: {
       ))}
       {rows.length > 0 && (
         <>
-          <div className="quick-meal-total"><strong>Total · {total.calories} kcal</strong><p>Proteína {total.protein} g · Carboidrato {total.carbs} g · Gordura {total.fat} g · Fibra {total.fiber} g</p></div>
+          <div className="quick-meal-total"><strong>Total · {total.calories} kcal</strong><p>Proteína {total.protein} g · Carboidrato {total.carbs} g · Gordura {total.fat} g · Fibra {total.fiber} g</p>{microsLine(sumMicros(rows)) && <p className="e-muted">Micros estimados: {microsLine(sumMicros(rows))}</p>}</div>
           {!slotId && (
             <label className="e-field">Refeição
               <select value={chosen} onChange={(event) => setChosen(event.target.value)}>

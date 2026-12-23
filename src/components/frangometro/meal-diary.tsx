@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { estimateMicrosForMeal, sumMicros } from './nutrient-estimate';
 import { Pencil,Plus,MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useFrango,type Meal } from './state';
@@ -17,7 +18,7 @@ export function MealDiary() {
  const [entryMode,setEntryMode]=useState('Buscar');
  const slots=activeMealSlots(j.slots);
  const rows=(slot:MealSlot)=>s.meals.filter(m=>belongsToSlot(m,slot));
- function savePlate() {if(!options||!saveName.trim())return;const meals=rows(options);j.setPlates([...j.plates,{id:crypto.randomUUID(),name:saveName.trim(),detail:meals.map(m=>m.detail).join(' + '),calories:meals.reduce((n,m)=>n+m.calories,0),protein:meals.reduce((n,m)=>n+(m.protein??0),0),carbs:meals.reduce((n,m)=>n+(m.carbs??0),0),fat:meals.reduce((n,m)=>n+(m.fat??0),0),fiber:meals.reduce((n,m)=>n+(m.fiber??0),0),portion:1,unit:'porção',category:'Refeições'}]);setOptions(null);setSaving(false);s.setNotice('Refeição pronta salva.');}
+ function savePlate() {if(!options||!saveName.trim())return;const meals=rows(options);j.setPlates([...j.plates,{id:crypto.randomUUID(),name:saveName.trim(),detail:meals.map(m=>m.detail).join(' + '),calories:meals.reduce((n,m)=>n+m.calories,0),protein:meals.reduce((n,m)=>n+(m.protein??0),0),carbs:meals.reduce((n,m)=>n+(m.carbs??0),0),fat:meals.reduce((n,m)=>n+(m.fat??0),0),fiber:meals.reduce((n,m)=>n+(m.fiber??0),0),portion:1,unit:'porção',category:'Refeições',...(sumMicros(meals.map(m=>({micros:estimateMicrosForMeal(m)})))?{micros:sumMicros(meals.map(m=>({micros:estimateMicrosForMeal(m)})))}:{})}]);setOptions(null);setSaving(false);s.setNotice('Refeição pronta salva.');}
  const unmatched=s.meals.filter(m=>!slots.some(slot=>belongsToSlot(m,slot)));
  function row(m:Meal,i:number) {return <div className="meal-diary-row" key={`${m.at}-${i}`}><div><p>{m.detail}</p><small>{m.time} · {m.protein===undefined?'Macros não informados':`P ${m.protein} g · C ${m.carbs??0} g · G ${m.fat??0} g`}</small></div><strong>{m.calories} kcal</strong><Button variant="tool" size="touch" aria-label={`Editar registro ${m.detail}`} onClick={()=>{setEditingMeal({...m});setCopyDate(s.selectedDate);}}><Pencil/></Button></div>;}
  return <><div className="meal-diary-heading"><h2>Minhas refeições</h2><Button variant="tool" size="touch" aria-label="Editar refeições" title="Editar refeições" onClick={()=>setEdit(true)}><Pencil/>Editar refeições</Button></div><section className="e-food-summary"><div><span className="e-label">REFEIÇÕES DO DIA</span><strong>{s.meals.length?s.meals.reduce((n,m)=>n+m.calories,0).toLocaleString('pt-BR'):'—'}<small> kcal</small></strong></div><MacroBars/></section>

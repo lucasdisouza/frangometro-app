@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { foods, foodPortion } from '@/components/frangometro/complete-data';
 import { searchFoods, estimateFromFood } from '@/components/frangometro/food-swap-rules';
 import { FoodSwap } from '@/components/frangometro/food-swap';
+import { foodMicros } from '@/components/frangometro/micronutrientes';
 afterEach(cleanup);
 
 describe('food swap rules (real food base)', () => {
@@ -16,7 +17,7 @@ describe('food swap rules (real food base)', () => {
   it('keeps grams and recalculates macros from the base', () => {
     const f = foods[0]!;
     const item = estimateFromFood(f, 150);
-    expect(item).toEqual({ name: f.nome, grams: 150, ...foodPortion(f, 150) });
+    expect(item).toEqual({ name: f.nome, grams: 150, ...foodPortion(f, 150), micros: foodMicros(f, 150) });
     expect(item.calories).toBe(Math.round(f.kcal_100g * 1.5));
   });
 });

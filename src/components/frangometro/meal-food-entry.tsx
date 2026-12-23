@@ -24,6 +24,7 @@ import { BarcodeReader, LabelReader } from './packaged-food';
 import { packagedToPlate, sourceLabel, type PackagedFood } from './packaged-food-rules';
 import type { SavedPlate } from './journal-data';
 import { foodMicros, rescaleSnapshot, scaleMicros, type MicroSnapshot, type Micros100g } from './micronutrientes';
+import { microsLine, sumMicros } from './nutrient-estimate';
 
 type PendingRow = {
  key: string;
@@ -187,9 +188,9 @@ export function MealFoodEntry({ slot, close, initialMode }: { slot: MealSlot; cl
     </div>
     <Button variant="tool" size="touch" className="meal-entry-swap" aria-label={`Trocar ${row.name}`} aria-expanded={swapRow === row.key} onClick={() => setSwapRow(swapRow === row.key ? null : row.key)}><Repeat2 />Trocar alimento</Button>
     {swapRow === row.key && <FoodSwap name={row.name} onPick={food => swapFood(row.key, food)} onCancel={() => setSwapRow(null)} />}
-    {open && <p className="meal-entry-macros">Proteína {v.protein} g · Carboidrato {v.carbs} g · Gordura {v.fat} g · Fibra {v.fiber} g{row.food ? (row.food.fonte === 'TACO' ? ' · TACO, aprox.' : ' · estimativa: confira o rótulo') : row.source ? ` · ${row.source}` : ' · estimativa da IA: confira'}</p>}
+    {open && <p className="meal-entry-macros">Proteína {v.protein} g · Carboidrato {v.carbs} g · Gordura {v.fat} g · Fibra {v.fiber} g{microsLine(rowMicros(row)) ? ` · Micros estimados: ${microsLine(rowMicros(row))}` : ''}{row.food ? (row.food.fonte === 'TACO' ? ' · TACO, aprox.' : ' · estimativa: confira o rótulo') : row.source ? ` · ${row.source}` : ' · estimativa da IA: confira'}</p>}
    </article>; })}
-   <div className="meal-entry-total"><span>Total da refeição</span><strong>{totals.calories} kcal</strong><small>P {totals.protein} g · C {totals.carbs} g · G {totals.fat} g · Fibra {totals.fiber} g</small></div>
+   <div className="meal-entry-total"><span>Total da refeição</span><strong>{totals.calories} kcal</strong><small>P {totals.protein} g · C {totals.carbs} g · G {totals.fat} g · Fibra {totals.fiber} g{microsLine(sumMicros(rows.map(r => ({ micros: rowMicros(r) })))) ? ` · Micros estimados: ${microsLine(sumMicros(rows.map(r => ({ micros: rowMicros(r) }))))}` : ''}</small></div>
   </div>}
   <Button variant="app" size="touch" className="e-wide meal-entry-launch" disabled={!rows.length || saved || !selectedSlot || rows.some(r=>!(r.grams>0))} onClick={launch}>{saved ? <><Check />Lançada</> : `Lançar ${selectedSlot?.name.toLowerCase()??'refeição'}`}</Button>
   <Sheet title="Ligar a IA grátis" open={activate} close={() => setActivate(false)}><GeminiSettings onDone={() => setActivate(false)} /></Sheet>
