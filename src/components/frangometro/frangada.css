@@ -2,9 +2,15 @@
    Arquivo próprio para não mexer no styles.css gigante. Importado no app.tsx
    porque também ajusta a navegação inferior para 6 abas. */
 
-.e-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
-.e-nav .nav-button{font-size:11px!important;padding-left:0!important;padding-right:0!important}
-.e-nav .nav-button span{white-space:nowrap}
+/* 6 abas em ~390px: cada célula tem ~61px. "Frangada"/"Evolução" a 13px
+   estouram a célula e encostam uma na outra (print do Lucas, 23/12).
+   Rótulo a 11px, barra mais larga e sem respiro lateral: cabe inteiro,
+   e nome maior que a célula corta com reticências em vez de engolir a vizinha. */
+.electric-app.electric-app.electric-app[data-page]>.e-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;width:calc(100% - 16px)!important;max-width:600px!important;padding:6px 4px!important;gap:0!important}
+.electric-app>.e-nav .nav-button{min-width:0!important;padding-left:0!important;padding-right:0!important;gap:3px!important}
+.electric-app>.e-nav .nav-button svg{width:20px;height:20px}
+.electric-app.electric-app[data-page]>.e-nav a.nav-button{font-size:11px!important;letter-spacing:-.2px}
+.electric-app>.e-nav .nav-button span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .frangada{display:grid;gap:14px;min-width:0;padding-bottom:8px}
 .frangada-hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 16px;

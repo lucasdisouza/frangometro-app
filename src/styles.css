@@ -2906,3 +2906,14 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 .today-nutrient strong{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .today-nutrient small{font-size:11px;font-weight:400;color:var(--muted-foreground)}
 @media(max-width:380px){.today-nutrients-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Novidades: desenho exemplificando a tela em todo slide (23/12). Sem caixa vazia:
+   a miniatura acompanha o desenho, e a barra de abas do desenho usa as 6 abas reais. */
+.nv-screen{min-height:0}
+.nv-tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:#14130e;border-radius:999px;padding:5px 4px}
+.nv-tabbar span{display:grid;justify-items:center;gap:2px;color:#F6E58D;opacity:.8;font-size:9.5px;font-weight:700;white-space:nowrap;overflow:hidden;border-radius:999px;padding:5px 0}
+.nv-tabbar span[data-on]{background:#F6E58D;color:#14130e;opacity:1}
+.nv-tabbar svg{width:16px;height:16px}
+.nv-hold{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:999px;padding:10px;text-align:center;background:var(--card)}
+.nv-hold>span{position:absolute;inset:0;width:55%;background:var(--primary);opacity:.55}
+.nv-hold b{position:relative;display:flex;gap:6px;align-items:center;justify-content:center}
