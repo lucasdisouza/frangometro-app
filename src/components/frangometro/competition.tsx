@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Ban, Bell, Check, Copy, Flag, LogOut, Plus, Share2, Trophy, Users } from 'lucide-react';
+import { Ban, Bell, Camera, Check, Copy, Flag, LogOut, Plus, Share2, Trophy, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CheckinMeme } from './checkin-meme';
 import { CHALLENGE_DURATIONS, CHALLENGE_MODE_LABELS, type ChallengeMode } from '@/lib/competition-rules';
@@ -9,18 +9,22 @@ import {
   checkinChallenge, createChallenge, createGroupInvite, createSocialGroup,
   deleteChallengeCheckin, deleteSocialGroup, getCompetitionState,
   invalidateChallengeCheckin, joinChallenge, leaveChallenge,
-  leaveSocialGroup, redeemGroupInvite,
+  leaveSocialGroup, redeemGroupInvite, reportCheckinPhoto,
+  restoreCheckinPhoto, setCheckinPhoto,
 } from '@/lib/competition.functions';
+import { supabase } from '@/integrations/supabase/client';
 
 type Person = { userId: string; username: string; displayName: string };
 type Standing = {
   userId: string; person: Person; teamName: string | null; weeklyGoal: number;
   workouts: number; expected: number; percent: number; points: number; restDays: number;
+  photos: number; photoBonus: number;
   lastCheckin: string | null; streak: number; achievements: Achievement[];
 };
 type RecentCheckin = {
   id: string; userId: string; person: Person; localDate: string;
   kind: string; source: string; invalidated: boolean; invalidatedReason: string | null;
+  hasPhoto: boolean; photoHidden: boolean; photoUrl: string | null;
 };
 type ChallengeView = {
   id: string; title: string; mode: ChallengeMode; startsOn: string; endsOn: string;
@@ -37,6 +41,30 @@ type GroupView = {
 };
 
 const fmtDay = (s: string) => new Date(`${s}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+
+// Foto de prova: recria a imagem no aparelho (canvas, máx. 1280px, JPEG).
+// Recriar apaga EXIF/GPS e qualquer metadado — só os pixels sobem, para o
+// bucket privado, na pasta da própria pessoa.
+async function uploadCheckinPhoto(meId: string, file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) throw new Error('Isso não parece uma foto.');
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    .catch(() => createImageBitmap(file));
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Não consegui preparar a foto neste aparelho.');
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/jpeg', 0.82));
+  if (!blob) throw new Error('Não consegui preparar a foto neste aparelho.');
+  const path = `${meId}/checkins/${crypto.randomUUID()}.jpg`;
+  const { error } = await supabase.storage.from('social-media')
+    .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+  if (error) throw new Error('Não consegui subir a foto. Confere a internet e tenta de novo.');
+  return path;
+}
 
 export function CompetitionPanel({ meId, today, trainedToday }: {
   meId: string; today: string; trainedToday: boolean;
@@ -83,7 +111,7 @@ export function CompetitionPanel({ meId, today, trainedToday }: {
         <li><b>Admin cria o desafio</b> (7, 21 ou 30 dias) e cada um entra escolhendo sua meta: quantos treinos por semana.</li>
         <li><b>Check-in 1x por dia:</b> treinou ou descansou de propósito, marca aqui.</li>
       </ol>
-      <p>O ranking é a <b>% da meta de cada um</b>: quem tem meta 2x e faz 2 empata com quem tem meta 6x e faz 6. Descanso planejado conta ponto, treinar além da meta não vira vantagem. Peso e carga nunca aparecem.</p>
+      <p>O ranking é a <b>% da meta de cada um</b>: quem tem meta 2x e faz 2 empata com quem tem meta 6x e faz 6. Descanso planejado conta ponto, treinar além da meta não vira vantagem. Foto de prova no treino é opcional e dá +2 pts. Peso e carga nunca aparecem.</p>
     </div>
     {error && <p role="alert" className="e-auth-error">{error}</p>}
     <div className="social-explain" aria-label="Provocação do Rael">
@@ -233,9 +261,27 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
 }) {
   const [goal, setGoal] = useState(c.myParticipation?.weeklyGoal ?? 3);
   const [team, setTeam] = useState(c.myParticipation?.teamName ?? '');
-  const myCheckinToday = c.recentCheckins.find(k => k.userId === meId && k.localDate === today && !k.invalidated);
-  const checkedToday = !!myCheckinToday;
+  const [photo, setPhoto] = useState<{ path: string; preview: string } | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const myToday = c.recentCheckins.find(k => k.userId === meId && k.localDate === today && !k.invalidated);
+  const myCheckinToday = myToday;
+  const checkedToday = !!myToday;
   const myStanding = c.standings.find(r => r.userId === meId);
+  const pickPhoto = async (file: File | undefined, attachTo?: string) => {
+    if (!file) return;
+    setPhotoBusy(true); setPhotoError('');
+    try {
+      const path = await uploadCheckinPhoto(meId, file);
+      if (attachTo) {
+        await run(() => setCheckinPhoto({ data: { checkinId: attachTo, photoPath: path } }));
+      } else {
+        setPhoto({ path, preview: URL.createObjectURL(file) });
+      }
+    } catch (e) {
+      setPhotoError(e instanceof Error ? e.message : 'Não consegui usar essa foto.');
+    } finally { setPhotoBusy(false); }
+  };
   const mine = myStanding;
   const pace = mine ? challengePace({
     startsOn: c.startsOn, endsOn: c.endsOn, today,
@@ -276,7 +322,7 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
       : <ol className="competition-ranking" aria-label="Ranking do desafio">
           {c.standings.map((r, i) => <li key={r.userId} data-me={r.userId === meId || undefined}>
             <span>{i + 1}º {r.person.displayName}{r.teamName ? ` · ${r.teamName}` : ''}
-              <small> {r.workouts}/{r.expected} treinos · meta {r.weeklyGoal}x/semana{r.restDays ? ` · ${r.restDays} descanso` : ''}{r.streak >= 2 ? ` · ${r.streak} dias seguidos` : ''}</small>
+              <small> {r.workouts}/{r.expected} treinos · meta {r.weeklyGoal}x/semana{r.restDays ? ` · ${r.restDays} descanso` : ''}{r.photos ? ` · ${r.photos} foto${r.photos > 1 ? 's' : ''} de prova (+${r.photoBonus})` : ''}{r.streak >= 2 ? ` · ${r.streak} dias seguidos` : ''}</small>
               {r.achievements.length > 0 && <small className="competition-badges">{r.achievements.slice(-3).map(a =>
                 <span key={a.id} title={a.hint}>{a.label}</span>)}</small>}</span>
             <strong>{r.percent}%</strong>
@@ -302,12 +348,39 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
 
     {c.myParticipation && c.status === 'rolando' && <div className="social-actions">
       {checkedToday
-        ? <span className="e-muted">Check-in de hoje feito. É um por dia: constância ganha, excesso não.</span>
+        ? <span className="e-muted">Check-in de hoje feito. É um por dia: constância ganha, excesso não.
+            {myToday?.kind === 'treino' && !myToday.hasPhoto && <>
+              {' '}<label className="competition-photo-label">
+                <Camera />{photoBusy ? 'Preparando foto…' : 'Adicionar foto de prova (+2 pts)'}
+                <input type="file" accept="image/*" capture="environment" hidden
+                  disabled={busy || photoBusy}
+                  onChange={e => { void pickPhoto(e.target.files?.[0], myToday.id); e.target.value = ''; }} />
+              </label>
+              {photoError && <span role="alert" className="e-auth-error">{photoError}</span>}
+            </>}
+          </span>
         : <>
-            <Button variant="app" size="touch" disabled={busy}
+            <div className="competition-photo-pick">
+              {photo
+                ? <span className="competition-photo-preview">
+                    <img src={photo.preview} alt="Prévia da foto de prova" />
+                    <span>Foto de prova pronta (+2 pts), só o grupo vê.</span>
+                    <Button variant="tool" size="touch" aria-label="Tirar a foto de prova"
+                      disabled={busy || photoBusy} onClick={() => setPhoto(null)}><X /></Button>
+                  </span>
+                : <label className="competition-photo-label">
+                    <Camera />{photoBusy ? 'Preparando foto…' : 'Foto de prova (opcional, +2 pts)'}
+                    <input type="file" accept="image/*" capture="environment" hidden
+                      disabled={busy || photoBusy}
+                      onChange={e => { void pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+                  </label>}
+              <small>Sem localização: a foto é recriada no aparelho e perde GPS e metadados antes de subir.</small>
+              {photoError && <p role="alert" className="e-auth-error">{photoError}</p>}
+            </div>
+            <Button variant="app" size="touch" disabled={busy || photoBusy}
               onClick={() => void run(() => checkinChallenge({
-                data: { challengeId: c.id, localDate: today, kind: 'treino', source: trainedToday ? 'app' : 'manual' },
-              }))}>
+                data: { challengeId: c.id, localDate: today, kind: 'treino', source: trainedToday ? 'app' : 'manual', photoPath: photo?.path },
+              }), () => setPhoto(null))}>
               <Check />{trainedToday ? 'Check-in do treino de hoje' : 'Treinei hoje (manual)'}
             </Button>
             <Button variant="tool" size="touch" disabled={busy}
@@ -330,8 +403,23 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
         <div><strong>{k.person.displayName}</strong>
           <span>{fmtDay(k.localDate)} · {k.kind === 'treino' ? 'treino' : 'descanso'}
             {k.source !== 'manual' ? ` · ${k.source}` : ''}
-            {k.invalidated ? ` · invalidado${k.invalidatedReason ? `: ${k.invalidatedReason}` : ''}` : ''}</span></div>
+            {k.hasPhoto && !k.photoHidden ? ' · foto de prova (+2)' : ''}
+            {k.photoHidden ? ' · foto oculta por denúncia' : ''}
+            {k.invalidated ? ` · invalidado${k.invalidatedReason ? `: ${k.invalidatedReason}` : ''}` : ''}</span>
+          {k.photoUrl && <img className="competition-checkin-photo" src={k.photoUrl}
+            alt={`Foto de prova do treino de ${k.person.displayName}`} loading="lazy" />}
+        </div>
         <div className="social-actions">
+          {k.userId === meId && k.hasPhoto && <Button variant="tool" size="touch" disabled={busy}
+            onClick={() => { if (window.confirm('Remover a foto de prova? O bônus de +2 pts sai junto.')) void run(() => setCheckinPhoto({ data: { checkinId: k.id, photoPath: null } })); }}>
+            Remover foto</Button>}
+          {k.userId !== meId && k.hasPhoto && !k.photoHidden && <Button variant="tool" size="touch" disabled={busy}
+            aria-label={`Denunciar foto de ${k.person.displayName}`}
+            onClick={() => { if (window.confirm('Denunciar esta foto? Ela some do grupo na hora, até o admin revisar.')) void run(() => reportCheckinPhoto({ data: { checkinId: k.id } })); }}>
+            <Flag />Denunciar foto</Button>}
+          {isAdmin && k.photoHidden && <Button variant="tool" size="touch" disabled={busy}
+            onClick={() => void run(() => restoreCheckinPhoto({ data: { checkinId: k.id } }))}>
+            Restaurar foto</Button>}
           {k.userId === meId && !k.invalidated && <Button variant="tool" size="touch" disabled={busy}
             onClick={() => void run(() => deleteChallengeCheckin({ data: { checkinId: k.id } }))}>Desfazer</Button>}
           {isAdmin && k.userId !== meId && !k.invalidated && <Button variant="tool" size="touch" disabled={busy}
