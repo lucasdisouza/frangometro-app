@@ -2841,3 +2841,16 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 .liquid-heart .liquid-heart-wave{fill:var(--primary);animation:frango-wave 1.6s linear infinite}
 @keyframes frango-wave{from{transform:translateX(0)}to{transform:translateX(-12px)}}
 .c-mood-levels button[aria-pressed=true] .liquid-heart .liquid-heart-outline{stroke:var(--ink)}
+
+/* Social fase 1: amigos mútuos, feed privado */
+.social-panel section{display:grid;gap:10px;margin-top:18px}
+.social-me{display:grid;gap:2px}
+.social-me span,.social-person span,.social-post header span{color:var(--muted-foreground);font-size:.85rem}
+.social-person{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.social-person>div:first-child{display:grid;gap:2px;min-width:0}
+.social-person small{color:var(--muted-foreground)}
+.social-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.social-post{display:grid;gap:8px;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.social-post header{display:grid;gap:2px}
+.social-post p{margin:0;overflow-wrap:anywhere}
+.social-actions button[data-active=true]{outline:2px solid var(--primary);outline-offset:1px}

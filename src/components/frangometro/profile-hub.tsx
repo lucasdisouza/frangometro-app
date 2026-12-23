@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Bell, ChevronRight, CircleHelp, Cloud, Database, Info, LogOut, MessageCircle, Palette, PlugZap, RefreshCw, ShieldCheck, Target, User, Utensils, Scale } from 'lucide-react';
+import { Bell, ChevronRight, Users, CircleHelp, Cloud, Database, Info, LogOut, MessageCircle, Palette, PlugZap, RefreshCw, ShieldCheck, Target, User, Utensils, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet } from './electric-parts';
 import { ProgressButton } from './animacoes';
@@ -24,6 +24,7 @@ import { exportLocalData, restoreLocalData } from './local-state';
 import { PainelLink } from './painel-link';
 import { usePrivateAccess } from './use-private-access';
 import { RecadoForm, RecadosRecebidos } from './recado-form';
+import { SocialPanel } from './social';
 import { UsoContador } from './uso-contador';
 import { motivoOptions, registroOptions } from './onboarding-draft-rules';
 
@@ -36,8 +37,8 @@ export function Row({ icon, title, value, onClick, to, href }: { icon: ReactNode
 }
 export function Group({ title, children }: { title: string; children: ReactNode }) { return <section className="ph-group" aria-label={title}><h2 className="ph-group-title">{title}</h2><div className="ph-card">{children}</div></section>; }
 
-type Screen = '' | 'conta' | 'dados-pessoais' | 'copia' | 'rael' | 'aparencia' | 'ajuda' | 'sobre';
-const TITLES: Record<Exclude<Screen, ''>, string> = { conta: 'Conta e salvamento', 'dados-pessoais': 'Meus dados', copia: 'Cópia e importação', rael: 'Rael e inteligência artificial', aparencia: 'Aparência', ajuda: 'Ajuda', sobre: 'Sobre e termos' };
+type Screen = '' | 'social' | 'conta' | 'dados-pessoais' | 'copia' | 'rael' | 'aparencia' | 'ajuda' | 'sobre';
+const TITLES: Record<Exclude<Screen, ''>, string> = { social: 'Amigos', conta: 'Conta e salvamento', 'dados-pessoais': 'Meus dados', copia: 'Cópia e importação', rael: 'Rael e inteligência artificial', aparencia: 'Aparência', ajuda: 'Ajuda', sobre: 'Sobre e termos' };
 const FAQ = [['Meus dados estão seguros?', 'Com a conta ativa, seus registros também ficam guardados na nuvem, e cada pessoa enxerga apenas os próprios. Neste aparelho eles continuam salvos para funcionar sem internet. Sem conta, ficam só neste navegador: faça uma cópia antes de limpar os dados do site.'], ['Preciso registrar tudo?', 'Não. Refeições, medidas, fotos e objetivos são opcionais.'], ['Posso continuar o treino depois?', 'Sim. O treino em andamento fica guardado neste aparelho até você finalizar ou descartar.']] as const;
 
 export function ProfileHub({ open, themePref, setThemePref, fallbackImg, testMode }: { testMode: boolean; open: (name: string) => void; themePref: ThemePref; setThemePref: (v: ThemePref) => void; fallbackImg: string }) {
@@ -60,6 +61,9 @@ export function ProfileHub({ open, themePref, setThemePref, fallbackImg, testMod
     <Group title="Conta">
       <Row icon={<User />} title="Meus dados" value={name || 'Seu nome'} onClick={() => setScreen('dados-pessoais')} />
       <Row icon={<Cloud />} title={cloud.session ? 'Conta e salvamento' : 'Entrar na conta'} value={cloud.session ? sync : 'Não entrou'} onClick={() => setScreen('conta')} />
+    </Group>
+    <Group title="Amigos">
+      <Row icon={<Users />} title="Amigos e feed" value="Só amigos" onClick={() => setScreen('social')} />
     </Group>
     <Group title="Metas e objetivos">
       <Row icon={<Target />} title="Metas diárias" value={`${Number(c.profile.calories).toLocaleString('pt-BR')} kcal`} onClick={() => open('Metas diárias')} />
@@ -86,6 +90,7 @@ export function ProfileHub({ open, themePref, setThemePref, fallbackImg, testMod
     </Group>
 
     <Sheet title={screen ? TITLES[screen] : ''} open={screen !== ''} close={close}>
+      {screen === 'social' && <SocialPanel />}
       {screen === 'conta' && <div className="ph-screen">{cloud.session
         ? <><div className="ph-field"><span className="e-label">E-MAIL</span><strong className="ph-mail">{cloud.email}</strong></div><p className="ph-status" data-state={cloud.syncState}><i aria-hidden="true" />{sync}</p>
           <ProgressButton onAction={() => cloud.syncNow()}><RefreshCw />Salvar agora</ProgressButton>
