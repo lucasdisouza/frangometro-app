@@ -8,7 +8,7 @@ import { useLocalState } from './local-state';
 import { getRaelImage } from './rael-images';
 import { NOVIDADES_VERSAO, novidadesNovas, novidadesState, novidadesUltimas, type Novidade } from './novidades-data';
 import { TelaNovidade } from './novidades-tela';
-import { carregarPrintsNovidades } from './novidades-prints';
+import { printNovidadeUrl } from './novidades-prints';
 
 // Print da tela de exemplo no tema atual do aparelho (claro/escuro, conforme o
 // data-mode que o app aplica); se a imagem falhar, mostra a tela viva no lugar.
@@ -23,17 +23,17 @@ function useTemaAtual(): 'light' | 'dark' {
   }, []);
   return tema;
 }
-function PrintNovidade({ item }: { item: Novidade }) {
+function PrintNovidade({ item, proxima }: { item: Novidade; proxima?: Novidade | undefined }) {
   const tema = useTemaAtual();
-  const [src, setSrc] = useState<string | null>(null);
   const [falhou, setFalhou] = useState(false);
+  useEffect(() => { setFalhou(false); }, [item.id, tema]);
+  // Pré-carrega o print do próximo slide no ocioso: avançar não espera rede.
   useEffect(() => {
-    let vivo = true; setFalhou(false);
-    carregarPrintsNovidades(tema).then(prints => { if (vivo) setSrc(prints[item.id] ?? null); }).catch(() => { if (vivo) setFalhou(true); });
-    return () => { vivo = false; };
-  }, [item.id, tema]);
-  if (falhou || !src) return <div className="nv-screen" aria-hidden><TelaNovidade id={item.id} /></div>;
-  return <div className="nv-screen nv-print-wrap"><img key={tema} className="nv-print" src={src} alt={`Tela de exemplo: ${item.titulo}`} onError={() => setFalhou(true)} /></div>;
+    if (!proxima) return;
+    const img = new Image(); img.src = printNovidadeUrl(tema, proxima.id);
+  }, [proxima, tema]);
+  if (falhou) return <div className="nv-screen" aria-hidden><TelaNovidade id={item.id} /></div>;
+  return <div className="nv-screen nv-print-wrap"><img key={tema} className="nv-print" src={printNovidadeUrl(tema, item.id)} alt={`Tela de exemplo: ${item.titulo}`} decoding="async" onError={() => setFalhou(true)} /></div>;
 }
 
 export function Novidades() {
@@ -70,7 +70,7 @@ export function Novidades() {
           <Button variant="app" size="touch" className="e-wide" onClick={() => setStep(0)}>Bora ver</Button>
           <Button variant="tool" size="touch" className="e-wide" onClick={close}>Agora não</Button>
         </div> : <div className="nv-slide" key={item.id}>
-          <PrintNovidade item={item} />
+          <PrintNovidade item={item} proxima={novidades[step + 1]} />
           <Dialog.Title>{item.titulo}</Dialog.Title>
           <p id="novidades-texto">{item.texto}</p>
           <p className="nv-where">Onde: {item.onde}</p>

@@ -68,6 +68,7 @@ import { useCloud } from './cloud-provider';
 import { InAppReminderBanner } from './in-app-reminders';
 import { FriendRequestBanner, FriendRequestNoticeProvider, GranjaNavBadge } from './friend-request-notice';
 import { LojaAvisoBanner } from './loja-aviso';
+import { registrarCacheLocal } from './push-client';
 import { suppliedRaelImages } from './rael-images';
 import { useRaelAssistant } from './rael-assistant';
 import { formatSleep, sleepFor } from './water-sleep-rules';
@@ -84,6 +85,7 @@ export function FrangoApp({ page }: { page: Page }) {
  const syncLabel={'sem-conta':'salvando aqui','buscando':'buscando…','em-dia':'tudo salvo','enviando':'salvando…','erro':'não salvou'}[cloud.syncState];
  const [hojeSub,setHojeSub]=useState<string>(HOJE_SUBS[0]);useEffect(()=>setHojeSub(HOJE_SUBS[Math.floor(Math.random()*HOJE_SUBS.length)]??HOJE_SUBS[0]),[]);const [testMode,setTestMode]=useState(false);useEffect(()=>setTestMode(isTestMode()),[]); const ai=useRaelAssistant();const [raelSay,setRaelSay]=useState(''); const [modal,setModal]=useState<string|null>(null); const [muscle,setMuscle]=useState(''); const sleepValue=sleepFor(j.records,s.selectedDate);const sleep=sleepValue!==null?formatSleep(sleepValue):'—'; const [weightInput,setWeightInput]=useState(s.weight?String(s.weight):''); const [reminders,setReminders]=useState(true); const [duration,setDuration]=useState('20');
  const warmPage=(target:Page)=>{ if(target==='frangada'&&cloud.session) void import('./frangada').then(m=>m.prefetchGranja(cloud.session!.user.id,c.today)).catch(()=>undefined); if(target==='ofertas') void import('./ofertas-fitness').then(m=>m.prefetchLoja()).catch(()=>undefined); };
+ useEffect(()=>{ registrarCacheLocal(); },[]);
  useEffect(()=>{ prefetchWhenIdle(()=>{ if(page!=='frangada') warmPage('frangada'); if(page!=='ofertas') warmPage('ofertas'); }); },[page,cloud.session,c.today]);
  useEffect(()=>{document.documentElement.dataset['concept']='electric';document.documentElement.dataset['identity']=s.concept;document.documentElement.dataset['mode']=theme.mode;},[theme.mode,s.concept]);
  // Toast fica 6s e renderiza acima de sheet/modal (z inline abaixo): o relógio não corre escondido atrás de modal.

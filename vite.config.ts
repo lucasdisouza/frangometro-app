@@ -5,11 +5,28 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { nitro } from "nitro/vite";
+import { readFileSync } from "node:fs";
+
+// Prints das Novidades: a fonte é base64 em novidades-prints-{claro,escuro}.ts,
+// mas o slide baixa só o WebP dele. Este plugin emite cada print como arquivo
+// estático no build, sem importar o conjunto no JS (chunk era ~900 KB).
+const printsNovidades = () => ({
+  name: "prints-novidades",
+  generateBundle(this: { emitFile: (f: { type: 'asset'; fileName: string; source: Buffer }) => void }) {
+    for (const tema of ["claro", "escuro"] as const) {
+      const src = readFileSync(`src/components/frangometro/novidades-prints-${tema}.ts`, "utf8");
+      for (const m of src.matchAll(/'([a-z0-9-]+)': 'data:image\/webp;base64,([^']+)'/g)) {
+        this.emitFile({ type: "asset", fileName: `novidades/${tema}/${m[1]}.webp`, source: Buffer.from(m[2]!, "base64") });
+      }
+    }
+  },
+});
 
 export default defineConfig({
   resolve: { dedupe: ["react", "react-dom", "@tanstack/react-router", "@tanstack/react-start"] },
   build: { sourcemap: false },
   plugins: [
+    printsNovidades(),
     tsconfigPaths(),
     tailwindcss(),
     tanstackStart({ server: { entry: "server" } }),

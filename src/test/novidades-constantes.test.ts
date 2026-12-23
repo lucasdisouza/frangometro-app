@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import { comparaVersaoNovidades, novidades, novidadesNovas, novidadesState, NOVIDADES_VERSAO } from '@/components/frangometro/novidades-data';
 import { printsNovidades as printsClaro } from '@/components/frangometro/novidades-prints-claro';
 import { printsNovidades as printsEscuro } from '@/components/frangometro/novidades-prints-escuro';
+import { describe, expect, it } from 'vitest';
+import { comparaVersaoNovidades, novidades, novidadesNovas, novidadesState, NOVIDADES_VERSAO } from '@/components/frangometro/novidades-data';
 
 // Regra CONSTANTE do Lucas (23/12/2026: "essas novidades tem q ser constantes"):
 // toda feature que muda o uso é anunciada nas Novidades do Rael, no mesmo lote em
@@ -49,6 +49,10 @@ describe('novidades constantes: toda feature anunciada, sempre com print', () =>
       expect(printsEscuro[n.id] ?? '', `sem print escuro de ${n.id}: sem print, não anuncia`).toMatch(/^data:image\/webp;base64,/);
       expect(printsEscuro[n.id], `print escuro igual ao claro em ${n.id}`).not.toBe(printsClaro[n.id]);
     }
+    // No app o print vira arquivo individual no build, nunca chunk JS com todos.
+    const vite = readFileSync('vite.config.ts', 'utf8');
+    expect(vite).toContain('prints-novidades');
+    expect(vite).toContain('novidades/${tema}/${m[1]}.webp');
   });
 
   it('sem print nem case órfão: print/case só existe pra novidade anunciada', () => {

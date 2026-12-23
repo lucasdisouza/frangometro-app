@@ -6,7 +6,7 @@
 // ordem, item sem tela de exemplo e item sem print nos dois temas (ou print/case órfão).
 // Para anunciar: acrescente os itens com uma `versao` nova (maior que a última). A pessoa vê só o que ainda não viu.
 // Regra do Lucas (23/12/2026): TODA novidade aparece com print/tela exemplificando (novidades-prints-claro.ts e
-// novidades-prints-escuro.ts, capturas reais da tela de exemplo em novidades-tela.tsx nos dois temas;
+// novidades-prints-escuro.ts; o build emite um WebP por slide, capturas reais da tela de exemplo em novidades-tela.tsx nos dois temas;
 // o slide mostra o tema atual do aparelho). Sem print nos dois temas, não anuncia.
 export type Novidade = { id: string; titulo: string; texto: string; onde: string; versao: string };
 const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2'; const v12 = '2026-12-23.3'; const v13 = '2026-12-23.4'; const v14 = '2026-12-23.5'; const v15 = '2026-12-23.6'; const v16 = '2026-12-23.7'; const v17 = '2026-12-23.8'; const v18 = '2026-12-23.9'; const v19 = '2026-12-23.9.1'; const v20 = '2026-12-23.9.2'; const v21 = '2026-12-23.9.3'; const v22 = '2026-12-23.9.4'; const v23 = '2026-12-23.9.5'; const v24 = '2026-12-23.9.6'; const v25 = '2026-12-23.9.7'; const v26 = '2026-12-23.9.8'; const v27 = '2026-12-23.9.9'; const v28 = '2026-12-23.9.10'; const v29 = '2026-12-23.9.11'; const v30 = '2026-12-23.9.12', v31 = '2026-12-23.9.13';

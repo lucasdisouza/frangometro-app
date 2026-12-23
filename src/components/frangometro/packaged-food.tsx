@@ -53,6 +53,44 @@ async function codeFromPhoto(file: File): Promise<string> {
   return validBarcode(code) ? code : '';
 }
 
+
+// Cache local do Open Food Facts: mesmo código não consulta a rede de novo por 30 dias.
+const OFF_CACHE_KEY = 'frangometro:off-cache-v1';
+const OFF_CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+type OffCache = Record<string, { at: number; food: PackagedFood | null }>;
+const offInflight = new Map<string, Promise<PackagedFood | null>>();
+function offCacheRead(code: string): PackagedFood | null | undefined {
+  try {
+    const all = JSON.parse(localStorage.getItem(OFF_CACHE_KEY) ?? '{}') as OffCache;
+    const hit = all[code];
+    return hit && Date.now() - hit.at < OFF_CACHE_TTL ? hit.food : undefined;
+  } catch { return undefined; }
+}
+function offCacheWrite(code: string, food: PackagedFood | null) {
+  try {
+    const all = JSON.parse(localStorage.getItem(OFF_CACHE_KEY) ?? '{}') as OffCache;
+    all[code] = { at: Date.now(), food };
+    const entries = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 200);
+    localStorage.setItem(OFF_CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
+  } catch { /* sem espaço: segue sem cache */ }
+}
+async function lookupOff(code: string): Promise<PackagedFood | null> {
+  const cached = offCacheRead(code);
+  if (cached !== undefined) return cached;
+  let pending = offInflight.get(code);
+  if (!pending) {
+    pending = (async () => {
+      const res = await fetch(offUrl(code));
+      if (!res.ok && res.status !== 404) throw new Error(String(res.status));
+      const found = offToFood(await res.json().catch(() => null), code);
+      offCacheWrite(code, found);
+      return found;
+    })().finally(() => offInflight.delete(code));
+    offInflight.set(code, pending);
+  }
+  return pending;
+}
+
 export function BarcodeReader({ onAdd, onLabel }: { onAdd: (food: PackagedFood, save: boolean) => void; onLabel: () => void }) {
   const [code, setCode] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [missing, setMissing] = useState(false); const [food, setFood] = useState<PackagedFood | null>(null);
   async function lookup(value = code) {
@@ -60,9 +98,8 @@ export function BarcodeReader({ onAdd, onLabel }: { onAdd: (food: PackagedFood, 
     if (!validBarcode(c)) { setError('Confira o número: são 8 ou 13 dígitos, embaixo das barras.'); return; }
     setBusy(true); setError('');
     try {
-      const res = await fetch(offUrl(c));
-      const found = res.ok || res.status === 404 ? offToFood(await res.json().catch(() => null), c) : null;
-      if (found) setFood(found); else if (res.ok || res.status === 404) setMissing(true); else setError('A base de produtos não respondeu. Tente de novo em instantes.');
+      const found = await lookupOff(c);
+      if (found) setFood(found); else setMissing(true);
     } catch { setError('Sem conexão com a base de produtos. Tente de novo ou leia o rótulo.'); }
     setBusy(false);
   }

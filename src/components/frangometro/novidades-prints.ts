@@ -1,6 +1,7 @@
-// Carrega os prints das Novidades só do tema atual do aparelho (claro ou escuro),
-// para o slide acompanhar o tema sem baixar os dois conjuntos.
-export async function carregarPrintsNovidades(tema: 'light' | 'dark'): Promise<Record<string, string>> {
-  const m = tema === 'dark' ? await import('./novidades-prints-escuro') : await import('./novidades-prints-claro');
-  return m.printsNovidades;
-}
+// Prints das Novidades como WebP individual por slide (emitidos no build
+// pelo plugin prints-novidades a partir da fonte base64):
+// o slide baixa só a própria imagem (~15 KB) no tema atual, nunca o conjunto
+// inteiro embutido em JS (antes: chunk de ~900 KB pra mostrar 1 slide).
+// O service worker guarda no cache local depois da primeira vez.
+export const printNovidadeUrl = (tema: 'light' | 'dark', id: string): string =>
+  `/novidades/${tema === 'dark' ? 'escuro' : 'claro'}/${id}.webp`;
