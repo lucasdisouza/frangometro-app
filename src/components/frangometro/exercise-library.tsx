@@ -5,19 +5,29 @@ import { exercises,estimatedRM,type Exercise } from './complete-data';
 import { useComplete } from './complete-state';
 import { Sheet } from './electric-parts';
 import { ExerciseProgress } from './exercise-progress';
-// Fotos do Free Exercise DB (domínio público) vêm do repositório público; as curadas ficam nos assets do app.
-const imageUrl=(file:string|undefined)=>!file?null:file.includes('.')?`/exercises/${file}`:(file.includes('/')?`https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${file}`:null);
+import { curatedExerciseImages } from './curated-exercise-images';
+// Fotos do Free Exercise DB (domínio público) vêm do repositório público: no
+// catálogo elas aparecem como "Pasta/0.jpg" ou achatadas como "Pasta-0.jpg";
+// as duas formas apontam para exercises/Pasta/0.jpg na fonte. Servir de lá
+// evita depender de public/exercises no deploy (pasta que já subiu vazia e
+// quebrou todas as imagens em produção). As curadas (Gemini) vão embutidas
+// em curated-exercise-images.ts, sem depender de pasta pública.
+const curatedImages=curatedExerciseImages;
+export function exerciseImageUrl(file:string|undefined):string|null{if(!file)return null;if(curatedImages[file])return curatedImages[file];const path=file.includes('/')?file:file.replace(/-(\d+)\.jpg$/,'/$1.jpg');return `https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${path}`;}
+const imageUrl=exerciseImageUrl;
+/** Se a fonte falhar, tenta a cópia local de public/exercises uma única vez. */
+const fallbackLocal=(file:string|undefined)=>(e:{currentTarget:HTMLImageElement})=>{const img=e.currentTarget;const local=file?`/exercises/${file.split('/').pop()}`:null;if(local&&!img.src.endsWith(local)){img.src=local;}else{img.style.visibility='hidden';}};
 const fold=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 /** Todas as palavras da busca precisam aparecer (em qualquer ordem) no nome em português ou inglês, músculos, grupo ou equipamento. */
 /** Um nome aparece uma vez só na lista: o catálogo vem antes dos próprios; os repetidos continuam valendo no histórico pelo id. */
 export function uniqueByName<T extends {nome:string}>(list:T[]):T[]{const seen=new Set<string>();return list.filter(e=>{const k=fold(e.nome).replace(/\s+/g,' ').trim();if(seen.has(k))return false;seen.add(k);return true;});}
 export function matchesExercise(e:Exercise,query:string){const hay=fold(`${e.nome} ${e.nome_en??''} ${e.musculos} ${e.grupo_muscular} ${e.equipamento}`);return fold(query).split(/\s+/).filter(Boolean).every(w=>hay.includes(w));}
-export function ExerciseThumb({exercise}:{exercise:Exercise|undefined}) {const thumb=imageUrl(exercise?.imagens?.[0]);return thumb?<img className="hv-thumb" src={thumb} alt="" loading="lazy" width={48} height={48} draggable={false} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>:<span className="hv-thumb hv-thumb-empty" aria-hidden="true">{(exercise?.nome??'?').slice(0,1)}</span>;}
+export function ExerciseThumb({exercise}:{exercise:Exercise|undefined}) {const thumb=imageUrl(exercise?.imagens?.[0]);return thumb?<img className="hv-thumb" src={thumb} alt="" loading="lazy" width={48} height={48} draggable={false} onError={fallbackLocal(exercise?.imagens?.[0])}/>:<span className="hv-thumb hv-thumb-empty" aria-hidden="true">{(exercise?.nome??'?').slice(0,1)}</span>;}
 export function ExerciseImage({exercise}:{exercise:Exercise|undefined}) {
  const [frame,setFrame]=useState(0);const [play,setPlay]=useState(false);
  useEffect(()=>{if(!play||!exercise?.imagens?.length||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t=setInterval(()=>setFrame(f=>f+1),900);return()=>clearInterval(t);},[play,exercise]);
- const src=imageUrl(exercise?.imagens?.[frame%(exercise?.imagens?.length||1)]);
- return src?<div className="exercise-media"><img src={src} alt={`${exercise?.nome} · posição ${frame% (exercise?.imagens?.length||1)+1}`} loading="lazy" width={320} height={320}/>{(exercise?.imagens?.length??0)>1&&<Button variant="tool" size="touch" onClick={()=>setPlay(v=>!v)}>{play?'Pausar execução':'Ver execução'}</Button>}</div>:<p className="exercise-no-image">Sem ilustração para este exercício.</p>;
+ const file=exercise?.imagens?.[frame%(exercise?.imagens?.length||1)];const src=imageUrl(file);
+ return src?<div className="exercise-media"><img key={src} src={src} alt={`${exercise?.nome} · posição ${frame% (exercise?.imagens?.length||1)+1}`} loading="lazy" width={320} height={320} onError={fallbackLocal(file)}/>{(exercise?.imagens?.length??0)>1&&<Button variant="tool" size="touch" onClick={()=>setPlay(v=>!v)}>{play?'Pausar execução':'Ver execução'}</Button>}</div>:<p className="exercise-no-image">Sem ilustração para este exercício.</p>;
 }
 export function ExerciseLibrary({onSelect}:{onSelect?:(exercise:Exercise)=>void}) {
  const c=useComplete();const [query,setQuery]=useState('');const [group,setGroup]=useState('Todos');const [equipment,setEquipment]=useState('Todos');const [detail,setDetail]=useState<Exercise|null>(null);const [limit,setLimit]=useState(24);
