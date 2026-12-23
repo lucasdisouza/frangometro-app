@@ -5,16 +5,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // "vc deveria ver tipo um perfil tb". Trava: tocar numa pessoa abre o
 // perfil com foto, bio, @, relação e conquistas; sem foto, iniciais.
 
+const mockProfile = vi.hoisted(() => ({ relation: 'grupo', workouts: 7, restDays: 2 }));
 vi.mock('@/lib/social.functions', () => ({
   getSocialProfile: vi.fn(async () => ({
     profile: {
       userId: 'u1', username: 'amiga', displayName: 'Amiga da Granja',
       bio: 'Treinando sem pressa, descanso conta.',
       avatarUrl: 'https://exemplo.test/foto.jpg', paused: false,
-      relation: 'grupo',
+      relation: mockProfile.relation,
       sharedGroups: [{ id: 'g1', name: 'Granja da firma' }],
       achievements: {
-        workouts: 7, restDays: 2, streak: 3,
+        workouts: mockProfile.workouts, restDays: mockProfile.restDays, streak: 3,
         badges: [{ id: 'sete', label: '7 treinos', hint: 'Uma semana de treinos somada no desafio.' }],
       },
       recentPosts: [], friendsCount: null,
@@ -27,7 +28,7 @@ vi.mock('@/lib/social.functions', () => ({
 
 import { PersonAvatar, SocialProfileSheet } from '@/components/frangometro/social-profile';
 
-afterEach(() => cleanup());
+afterEach(() => { cleanup(); mockProfile.relation = 'grupo'; mockProfile.workouts = 7; mockProfile.restDays = 2; });
 
 describe('Perfil social ao tocar numa pessoa (render)', () => {
   it('abre com foto, nome, @, bio, relação, grupo dividido e conquistas', async () => {
@@ -42,6 +43,18 @@ describe('Perfil social ao tocar numa pessoa (render)', () => {
     expect(screen.getByRole('button', { name: /Pedir amizade/ })).toBeTruthy();
     expect(screen.getByText(/Peso, dieta, carga e localização nunca aparecem/)).toBeTruthy();
   });
+
+  // Lucas (23/12): Flávio (amigo) e Yago (pedido enviado), os dois na
+  // mesma granja e sem check-in, mostravam textos de conquista diferentes.
+  // Estado vazio é padrão: depende do grupo dividido, nunca da relação.
+  it.each(['amigo', 'pedido-enviado'])(
+    'sem check-in e com grupo dividido, texto vazio é o mesmo (%s)', async (relation) => {
+      mockProfile.relation = relation; mockProfile.workouts = 0; mockProfile.restDays = 0;
+      render(<SocialProfileSheet userId="u1" today="2026-12-23" onClose={() => {}} />);
+      expect(await screen.findByText(
+        'Ainda sem check-in em desafio. O primeiro é o que o sofá mais teme.')).toBeTruthy();
+      expect(screen.queryByText(/aparecem quando vocês dividem/)).toBeNull();
+    });
 
   it('sem foto, mostra iniciais (nunca espaço vazio)', () => {
     render(<PersonAvatar person={{ userId: 'u2', username: 'amigo', displayName: 'Amigo do Treino', avatarUrl: null }} />);
