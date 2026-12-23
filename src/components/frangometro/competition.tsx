@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Ban, Bell, Camera, Check, Copy, Flag, LogOut, Plus, Share2, Trophy, Users, X } from 'lucide-react';
+import { Ban, Bell, Camera, Check, Copy, Flag, LogOut, MessageCircle, Plus, Send, Share2, Trash2, Trophy, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CheckinMeme } from './checkin-meme';
 import { initialsOf } from './frangada-rules';
-import { CHALLENGE_DURATIONS, CHALLENGE_MODE_LABELS, type ChallengeMode } from '@/lib/competition-rules';
+import { CHALLENGE_DURATIONS, CHALLENGE_MODE_LABELS, CHECKIN_REACTION_KINDS, type ChallengeMode } from '@/lib/competition-rules';
+import { REACTION_LABELS } from '@/lib/social-store';
 import { raelPhrase } from '@/lib/rael-phrases';
 import { inviteMessage, raelWeeklyChallenge } from '@/lib/social-growth';
 import { CHALLENGE_TEMPLATES, challengePace, socialDigest, type Achievement, type DigestItem } from '@/lib/social-retention';
 import {
-  checkinChallenge, createChallenge, createGroupInvite, createSocialGroup,
-  deleteChallengeCheckin, deleteSocialGroup, getCompetitionState,
+  checkinChallenge, commentCheckin, createChallenge, createGroupInvite, createSocialGroup,
+  deleteChallengeCheckin, deleteCheckinComment, deleteSocialGroup, getCompetitionState,
   invalidateChallengeCheckin, joinChallenge, leaveChallenge,
-  leaveSocialGroup, redeemGroupInvite, reportCheckinPhoto,
+  leaveSocialGroup, reactCheckin, redeemGroupInvite, reportCheckinComment, reportCheckinPhoto,
   restoreCheckinPhoto, setCheckinPhoto,
 } from '@/lib/competition.functions';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,10 +24,13 @@ type Standing = {
   photos: number; photoBonus: number;
   lastCheckin: string | null; streak: number; achievements: Achievement[];
 };
+type CheckinComment = { id: string; text: string; createdAt: string; person: Person };
 type RecentCheckin = {
   id: string; userId: string; person: Person; localDate: string;
   kind: string; source: string; invalidated: boolean; invalidatedReason: string | null;
   hasPhoto: boolean; photoHidden: boolean; photoUrl: string | null;
+  comments?: CheckinComment[];
+  reactions?: { counts: Record<string, number>; mine: string | null };
 };
 type ChallengeView = {
   id: string; title: string; mode: ChallengeMode; startsOn: string; endsOn: string;
@@ -431,7 +435,7 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
           </>}
       {myCheckinToday && <CheckinMeme seed={`${today}-${c.id}`}
         context={{ kind: myCheckinToday.kind === 'descanso' ? 'descanso' : 'treino',
-          challengeTitle: c.title, ...(myStanding ? { percent: myStanding.percent } : {}),
+          challengeTitle: c.title, percent: myStanding?.percent,
           dateLabel: new Date(`${today}T12:00:00`).toLocaleDateString('pt-BR') }} />}
       <Button variant="tool" size="touch" disabled={busy}
         onClick={() => { if (window.confirm('Sair do desafio? Seu ranking some.')) void run(() => leaveChallenge({ data: { challengeId: c.id } })); }}>
@@ -439,39 +443,98 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
     </div>}
 
     {c.recentCheckins.length > 0 && <details className="competition-checkins" open={rankingOnly || undefined}>
-      <summary>Check-ins recentes</summary>
-      {c.recentCheckins.map(k => <div className="social-person" key={k.id}>
-        {k.photoUrl
-          ? <img className="frangada-checkin-photo" src={k.photoUrl} alt={`Foto do check-in de ${k.person.displayName}`} loading="lazy" />
-          : <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(k.person.displayName)}</span>}
-        <div style={{ flex: 1, minWidth: 0 }}><strong>{k.person.displayName}</strong>
-          <span>{fmtDay(k.localDate)} · {k.kind === 'treino' ? 'treino' : 'descanso'}
-            {k.source !== 'manual' ? ` · ${k.source}` : ''}
-            {k.hasPhoto && !k.photoHidden ? ' · foto de prova (+2)' : ''}
-            {k.photoHidden ? ' · foto oculta por denúncia' : ''}
-            {k.invalidated ? ` · invalidado${k.invalidatedReason ? `: ${k.invalidatedReason}` : ''}` : ''}</span>
-        </div>
+      <summary>Check-ins recentes · comenta e reage</summary>
+      <p className="e-muted">Quem é do grupo ou amigo de quem fez o check-in pode comentar e reagir. Provocação com carinho: o Rael tá de olho.</p>
+      {c.recentCheckins.map(k => <CheckinThread key={k.id} checkin={k} meId={meId}
+        busy={busy} run={run} isAdmin={isAdmin} />)}
+    </details>}
+  </div>;
+}
+
+function CheckinThread({ checkin: k, meId, busy, run, isAdmin }: {
+  checkin: RecentCheckin; meId: string; busy: boolean; isAdmin: boolean;
+  run: (fn: () => Promise<unknown>, after?: () => void) => Promise<void>;
+}) {
+  const [draft, setDraft] = useState('');
+  const [reported, setReported] = useState<Record<string, boolean>>({});
+  const comments = k.comments ?? [];
+  const reactions = k.reactions ?? { counts: {}, mine: null };
+  const canModerate = (authorId: string) => authorId === meId || k.userId === meId || isAdmin;
+  return <div className="competition-checkin">
+    <div className="social-person">
+      {k.photoUrl
+        ? <img className="frangada-checkin-photo" src={k.photoUrl} alt={`Foto do check-in de ${k.person.displayName}`} loading="lazy" />
+        : <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(k.person.displayName)}</span>}
+      <div style={{ flex: 1, minWidth: 0 }}><strong>{k.person.displayName}</strong>
+        <span>{fmtDay(k.localDate)} · {k.kind === 'treino' ? 'treino' : 'descanso'}
+          {k.source !== 'manual' ? ` · ${k.source}` : ''}
+          {k.hasPhoto && !k.photoHidden ? ' · foto de prova (+2)' : ''}
+          {k.photoHidden ? ' · foto oculta por denúncia' : ''}
+          {k.invalidated ? ` · invalidado${k.invalidatedReason ? `: ${k.invalidatedReason}` : ''}` : ''}</span>
+      </div>
+      <div className="social-actions">
+        {k.userId === meId && k.hasPhoto && <Button variant="tool" size="touch" disabled={busy}
+          onClick={() => { if (window.confirm('Remover a foto de prova? O bônus de +2 pts sai junto.')) void run(() => setCheckinPhoto({ data: { checkinId: k.id, photoPath: null } })); }}>
+          Remover foto</Button>}
+        {k.userId !== meId && k.hasPhoto && !k.photoHidden && <Button variant="tool" size="touch" disabled={busy}
+          aria-label={`Denunciar foto de ${k.person.displayName}`}
+          onClick={() => { if (window.confirm('Denunciar esta foto? Ela some do grupo na hora, até o admin revisar.')) void run(() => reportCheckinPhoto({ data: { checkinId: k.id } })); }}>
+          <Flag />Denunciar foto</Button>}
+        {isAdmin && k.photoHidden && <Button variant="tool" size="touch" disabled={busy}
+          onClick={() => void run(() => restoreCheckinPhoto({ data: { checkinId: k.id } }))}>
+          Restaurar foto</Button>}
+        {k.userId === meId && !k.invalidated && <Button variant="tool" size="touch" disabled={busy}
+          onClick={() => void run(() => deleteChallengeCheckin({ data: { checkinId: k.id } }))}>Desfazer</Button>}
+        {isAdmin && k.userId !== meId && !k.invalidated && <Button variant="tool" size="touch" disabled={busy}
+          aria-label={`Invalidar check-in de ${k.person.displayName}`}
+          onClick={() => {
+            const reason = window.prompt('Motivo da invalidação (fica registrado):');
+            if (reason?.trim()) void run(() => invalidateChallengeCheckin({ data: { checkinId: k.id, reason } }));
+          }}><Flag /></Button>}
+      </div>
+    </div>
+    {!k.invalidated && <>
+      <div className="social-actions" aria-label={`Reagir ao check-in de ${k.person.displayName}`}>
+        {CHECKIN_REACTION_KINDS.map(kind => <Button key={kind} variant="tool" size="touch" disabled={busy}
+          data-active={reactions.mine === kind || undefined}
+          aria-pressed={reactions.mine === kind}
+          onClick={() => void run(() => reactCheckin({ data: { checkinId: k.id, kind } }))}>
+          {REACTION_LABELS[kind]}{reactions.counts[kind] ? ` ${reactions.counts[kind]}` : ''}
+        </Button>)}
+      </div>
+      {comments.map(cm => <div className="social-person competition-comment" key={cm.id}>
+        <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(cm.person.displayName)}</span>
+        <div style={{ flex: 1, minWidth: 0 }}><strong>{cm.person.displayName}</strong><span>{cm.text}</span></div>
         <div className="social-actions">
-          {k.userId === meId && k.hasPhoto && <Button variant="tool" size="touch" disabled={busy}
-            onClick={() => { if (window.confirm('Remover a foto de prova? O bônus de +2 pts sai junto.')) void run(() => setCheckinPhoto({ data: { checkinId: k.id, photoPath: null } })); }}>
-            Remover foto</Button>}
-          {k.userId !== meId && k.hasPhoto && !k.photoHidden && <Button variant="tool" size="touch" disabled={busy}
-            aria-label={`Denunciar foto de ${k.person.displayName}`}
-            onClick={() => { if (window.confirm('Denunciar esta foto? Ela some do grupo na hora, até o admin revisar.')) void run(() => reportCheckinPhoto({ data: { checkinId: k.id } })); }}>
-            <Flag />Denunciar foto</Button>}
-          {isAdmin && k.photoHidden && <Button variant="tool" size="touch" disabled={busy}
-            onClick={() => void run(() => restoreCheckinPhoto({ data: { checkinId: k.id } }))}>
-            Restaurar foto</Button>}
-          {k.userId === meId && !k.invalidated && <Button variant="tool" size="touch" disabled={busy}
-            onClick={() => void run(() => deleteChallengeCheckin({ data: { checkinId: k.id } }))}>Desfazer</Button>}
-          {isAdmin && k.userId !== meId && !k.invalidated && <Button variant="tool" size="touch" disabled={busy}
-            aria-label={`Invalidar check-in de ${k.person.displayName}`}
-            onClick={() => {
-              const reason = window.prompt('Motivo da invalidação (fica registrado):');
-              if (reason?.trim()) void run(() => invalidateChallengeCheckin({ data: { checkinId: k.id, reason } }));
-            }}><Flag /></Button>}
+          {canModerate(cm.person.userId)
+            ? <Button variant="tool" size="touch" disabled={busy}
+                aria-label={`Apagar comentário de ${cm.person.displayName}`}
+                onClick={() => { if (window.confirm('Apagar este comentário?')) void run(() => deleteCheckinComment({ data: { commentId: cm.id } })); }}>
+                <Trash2 /></Button>
+            : reported[cm.id]
+              ? <span className="e-muted">Denunciado</span>
+              : <Button variant="tool" size="touch" disabled={busy}
+                  aria-label={`Denunciar comentário de ${cm.person.displayName}`}
+                  onClick={() => void run(
+                    () => reportCheckinComment({ data: { commentId: cm.id, authorId: cm.person.userId, category: 'conteudo-inadequado' } }),
+                    () => setReported(prev => ({ ...prev, [cm.id]: true })))}>
+                  <Flag /></Button>}
         </div>
       </div>)}
-    </details>}
+      <form className="competition-comment-form" onSubmit={e => {
+        e.preventDefault();
+        if (!draft.trim()) return;
+        void run(() => commentCheckin({ data: { checkinId: k.id, text: draft } }), () => setDraft(''));
+      }}>
+        <label className="e-field">
+          <input aria-label={`Comentar no check-in de ${k.person.displayName}`} value={draft} maxLength={200}
+            placeholder="Comenta aí…"
+            onChange={e => setDraft(e.target.value)} />
+        </label>
+        <Button type="submit" variant="tool" size="touch" disabled={busy || !draft.trim()}>
+          <Send />Comentar</Button>
+      </form>
+      {comments.length === 0 && <p className="e-muted"><MessageCircle aria-hidden /> Ninguém comentou ainda. Seja a primeira provocação do bem.</p>}
+    </>}
   </div>;
 }
