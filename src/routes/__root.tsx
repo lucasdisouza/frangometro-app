@@ -1,4 +1,4 @@
-import { RaelPapoProvider } from '@/components/frangometro/rael-chat';
+import { RaelPapoShell } from '@/components/frangometro/rael-papo-shell';
 import { TestRelease } from '@/components/frangometro/test-release';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -168,7 +168,7 @@ function SyncedApp() {
     return () => clearTimeout(t);
   }, []);
   if (!splashExpired && (!authReady || syncState === 'buscando')) return <SplashScreen />;
-  return <FrangoProvider key={generation}><RaelPapoProvider><Outlet /></RaelPapoProvider></FrangoProvider>;
+  return <FrangoProvider key={generation}><RaelPapoShell><Outlet /></RaelPapoShell></FrangoProvider>;
 }
 
 function RootComponent() {

@@ -1,6 +1,8 @@
 import { excludesStravaFromAI } from '@/lib/sports-rules';
 import { PageDeck } from './page-deck';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { RaelPapoContext as Context, useRaelPapo, openRaelPapo } from "./rael-papo-context";
+export { useRaelPapo, openRaelPapo };
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import {
   Conversation,
@@ -96,27 +98,16 @@ const poseSource: Record<ResponsePose, string> = {
   comendo: suppliedRaelImages.comendo,
   "bebendo-agua": suppliedRaelImages["bebendo-agua"],
 };
-export function openRaelPapo(text = "", reports = false) {
-  window.dispatchEvent(new CustomEvent("frango-open-papo", { detail: { text, reports } }));
-}
-const Context = createContext<{
-  consent: boolean;
-  setConsent: (v: boolean) => void;
-  open: (text?: string, reports?: boolean) => void;
-} | null>(null);
-export function useRaelPapo() {
-  const value = useContext(Context);
-  if (!value) throw new Error("RaelPapoProvider required");
-  return value;
-}
-export function RaelPapoProvider({ children }: { children: ReactNode }) {
+export function RaelPapoProvider({ children, consent: consentProp, setConsent: setConsentProp }: { children: ReactNode; consent?: boolean; setConsent?: (v: boolean) => void }) {
   const s = useFrango();
   const c = useComplete();
   const j = useJournal();
   const keyAvailable = useGeminiKey();
   const [messages, setMessages, ready] = useDeviceState<MessageRecord[]>("messages", []);
   const [reports, setReports] = useDeviceState<Report[]>("reports", []);
-  const [consent, setConsent] = useDeviceState("data-consent", false);
+  const [localConsent, setLocalConsent] = useDeviceState("data-consent", false);
+  const consent = consentProp ?? localConsent;
+  const setConsent = setConsentProp ?? setLocalConsent;
   const [usage, setUsage, usageReady] = useDeviceState<ChatUsage>("usage", {
     day: "",
     count: 0,

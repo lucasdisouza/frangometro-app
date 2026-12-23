@@ -2,59 +2,67 @@ import { Novidades } from './novidades';
 import { SlidingNavPill } from './animacoes';
 import { isTestMode } from '@/lib/test-mode';
 import { shareMeta } from '@/lib/share-meta';
-import { SportsConnections } from './sports-connections';
 import { StravaAutoImport } from './strava-auto-import';
 import { HealthReturn } from './health-send';
-import { BodyGoals } from './body-goals';
-import { DailyTargets } from './daily-targets';
-import { RemindersSettings } from './reminders-settings';
 import { InfoText } from './info-text';
 import { PageDeck } from './page-deck';
 import { CompactToday } from './compact-today';
-import { RaelPageActions } from './rael-chat';
 import { Rael } from './rael-art';
-import { GeminiInvitation,GeminiSettings } from './gemini-settings';
 import { useAvatar } from './avatar';
-import { ProfileHub } from './profile-hub';
 import { GranjaSkeleton, LojaSkeleton } from './page-skeletons';
 import { prefetchWhenIdle } from '@/lib/granja-loja-cache';
-import './frangada.css';
-import { SupportNotice } from './mood-journal';
-import { BaseDataEditor,WeightTargetSuggestion } from './personal-targets';
 import { useTodayRael } from './today-rael';
 import { TodayHistory } from './today-history';
 import { MealFoodEntry } from './meal-food-entry';
 import { activeMealSlots } from './meal-schedule';
 import { storageNotice } from './test-release';
 import { visibleBalance } from './display-rules';
+
+// Performance (23/12/2026): cada aba/modal pesado vira chunk próprio com cache.
+// Abrir em Hoje não baixa mais Granja, Loja, Treino, Perfil nem os editores.
+const lazyNamed=<T extends ComponentType<any>>(load:()=>Promise<Record<string,unknown>>,name:string)=>lazy(()=>load().then(m=>({default:m[name] as T})));
+const Food=lazyNamed(()=>import('./electric-journal'),'Food');
+const Evolution=lazyNamed(()=>import('./electric-journal'),'Evolution');
+const Training=lazyNamed(()=>import('./electric-training'),'Training');
+const FrangadaPage=lazyNamed(()=>import('./frangada'),'FrangadaPage');
+const OfertasFitnessPage=lazyNamed(()=>import('./ofertas-fitness'),'OfertasFitnessPage');
+const ProfileHub=lazyNamed(()=>import('./profile-hub'),'ProfileHub');
+const SportsConnections=lazyNamed(()=>import('./sports-connections'),'SportsConnections');
+const GeminiSettings=lazyNamed(()=>import('./gemini-settings'),'GeminiSettings');
+const BodyGoals=lazyNamed(()=>import('./body-goals'),'BodyGoals');
+const DailyTargets=lazyNamed(()=>import('./daily-targets'),'DailyTargets');
+const RemindersSettings=lazyNamed(()=>import('./reminders-settings'),'RemindersSettings');
+const BaseDataEditor=lazyNamed(()=>import('./personal-targets'),'BaseDataEditor');
+const WeightTargetSuggestion=lazyNamed(()=>import('./personal-targets'),'WeightTargetSuggestion');
+const MealScheduleEditor=lazyNamed(()=>import('./meal-schedule-editor'),'MealScheduleEditor');
+const MealPicker=lazyNamed(()=>import('./personal-meals'),'MealPicker');
+const MoodPicker=lazyNamed(()=>import('./mood-journal'),'MoodPicker');
+const RecordReports=lazyNamed(()=>import('./record-reports'),'RecordReports');
+const PrivacySettings=lazyNamed(()=>import('./privacy-notices'),'PrivacySettings');
+const SleepSheet=lazyNamed(()=>import('./water-sleep-sheets'),'SleepSheet');
+const WaterSheet=lazyNamed(()=>import('./water-sleep-sheets'),'WaterSheet');
+const ActivitySheet=lazyNamed(()=>import('./activity-sheet'),'ActivitySheet');
+function PageLoading(){return <div className="page-loading" role="status" aria-label="Carregando tela"><span/><span/><span/></div>;}
+function ModalLoading(){return <p className="e-muted" role="status">Abrindo…</p>;}
 const OnboardingQuestions=lazy(()=>import('./onboarding').then(m=>({default:m.OnboardingQuestions})));
-// Granja e Loja fora do pacote inicial: chunk próprio, aquecido no ocioso
-// e no toque da aba, com esqueleto no formato da tela enquanto chega.
-const FrangadaPage=lazy(()=>import('./frangada').then(m=>({default:m.FrangadaPage})));
-const OfertasFitnessPage=lazy(()=>import('./ofertas-fitness').then(m=>({default:m.OfertasFitnessPage})));
-import { MealScheduleEditor } from './meal-schedule-editor';
+
 import { TodayMeals } from './today-meals';
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState, type ComponentType } from 'react';
 import { Link,useNavigate } from '@tanstack/react-router';
 import { ArrowRight, Bell, Check, ChevronRight, Droplets, Dumbbell, House, Moon, Plus, Smile, Sun, TrendingUp, User, LogIn, Utensils, X, Ruler, Camera, Footprints, Heart, Frown, Meh, Laugh, Play, Settings, Minus, Target, Users, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useFrango } from './state';
 import { trainingHeadline,dailyPick,COMER_LINES,EVOLUCAO_LINES,PERFIL_LINES } from './treino-sub';
-import { MealPicker } from './personal-meals';
-import { MoodPicker } from './mood-journal';
-import { RecordReports } from './record-reports';
-import { FirstUseConsent, PrivacySettings } from './privacy-notices';
+import { FirstUseConsent } from './privacy-notices';
 import { SilentBoundary } from './silent-boundary';
 import { useJournal } from './journal-state';
 import {TrainingPlanProgress} from './training-plan-progress';
 import { TodayMeter } from './today-meter';
 import { CrestDial } from './today-meter';
 import { DateSwitch, MacroBars, RaelLine, SectionTitle, Sheet, RowAction } from './electric-parts';
-import { Training } from './electric-training';
 import { useComplete } from './complete-state';
 import { TodayExtras, WorkoutPill } from './today-extras';
 import { workingSets } from './complete-data';
-import { Food, Evolution } from './electric-journal';
 import { useThemeMode } from './theme-mode';
 import { useCloud } from './cloud-provider';
 import { InAppReminderBanner } from './in-app-reminders';
@@ -62,8 +70,6 @@ import { FriendRequestBanner, FriendRequestNoticeProvider, GranjaNavBadge } from
 import { LojaAvisoBanner } from './loja-aviso';
 import { suppliedRaelImages } from './rael-images';
 import { useRaelAssistant } from './rael-assistant';
-import { SleepSheet, WaterSheet } from './water-sleep-sheets';
-import { ActivitySheet } from './activity-sheet';
 import { formatSleep, sleepFor } from './water-sleep-rules';
 export type Page = 'hoje' | 'comer' | 'treino' | 'frangada' | 'ofertas' | 'evolucao' | 'perfil';
 export function pageHead(title: string, description: string) { return { meta: [{ title: `${title} · Frangômetro` }, { name: 'description', content: description }, { property: 'og:title', content: `${title} · Frangômetro` }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, ...shareMeta] }; }
@@ -89,12 +95,13 @@ export function FrangoApp({ page }: { page: Page }) {
  return <FriendRequestNoticeProvider><div className="electric-app" data-page={page} data-workout={page==="treino"&&c.session?"active":undefined}><StravaAutoImport/><HealthReturn notify={s.setNotice}/><header className="e-header"><Link to="/" className="e-wordmark" aria-label="Frangômetro, início"><span className="e-logo-avatar"><img src={avatarUrl||suppliedRaelImages['pintinho']} alt="" width={52} height={52} draggable={false} className={avatarUrl?'avatar-photo':undefined}/></span><span className="e-head-text"><b>{headTitle[page]}</b><small>{page==='hoje'?hojeSub:page==='treino'?trainingHeadline(c.todayRoutine,c.plannedFor(c.today),c.today):page==='comer'?dailyPick(COMER_LINES,c.today):page==='evolucao'?dailyPick(EVOLUCAO_LINES,c.today,1):page==='perfil'?dailyPick(PERFIL_LINES,c.today,2):headSub[page]}</small></span></Link><div className="e-header-right"><Button variant="tool" size="touch" aria-label="Lembretes" onClick={()=>open('Lembretes')}><Bell /></Button>{!cloud.session&&<Button asChild variant="tool" size="touch" className="e-account e-account-entrar"><Link to="/auth"><LogIn /><span>Entrar</span></Link></Button>}</div></header>{s.notice&&<div className="e-toast" role="status" style={{zIndex:200}}><Check/><span>{s.notice}</span>{s.noticeAction&&<Button variant="tool" size="touch" style={{width:'auto',paddingInline:10,fontWeight:700,textDecoration:'underline'}} onClick={()=>{const action=s.noticeAction;if(action){s.setNotice('');action.run();}}}>{s.noticeAction.label}</Button>}<Button variant="tool" size="touch" aria-label="Dispensar mensagem" onClick={()=>s.setNotice('')}><X/></Button></div>}<main className="e-main app-paged-main"><PageDeck>{cloud.lastError&&<p className="e-auth-error" role="alert">{cloud.lastError}</p>}<InAppReminderBanner/><FriendRequestBanner page={page}/><LojaAvisoBanner page={page} workoutActive={Boolean(c.session)}/>{s.showExamples&&<div className="example-ribbon">EXEMPLO · dados ilustrativos, não são seus registros</div>}{!focusWorkout&&page!=='perfil'&&page!=='frangada'&&page!=='ofertas'&&<div className={`e-page-heading ${page==='hoje'?'today-day-heading':''}`}><div className={page==='hoje'?'sr-only':undefined}><span className="e-label">{page==='hoje'?'VOCÊ CHEGOU.':'CUIDADO SEM PERSONAGEM PRINCIPAL.'}</span><h1>{{hoje:<>Hoje</>,comer:<>Comer</>,treino:<>MENOS PAPO.<span>MAIS MOVIMENTO.</span></>,evolucao:<>Evolução</>,perfil:<>Perfil</>}[page]}</h1></div>{page==='hoje'||page==='comer'?<DateSwitch />:<span className="e-page-index">0{page==='evolucao'?4:5}<ArrowRight /></span>}</div>}
  {page==='treino'&&!c.session&&<h1 className="hv-page-title">Treino</h1>}
  {page==='hoje'&&<CompactToday open={open} moment={moment}/>}
- {page==='comer'&&<Food addMeal={()=>open('Refeição')}/>}{page==='treino'&&<Training/>}{page==='evolucao'&&<Evolution weight={()=>open('Peso')}/>}
+ {page==='comer'&&<Suspense fallback={<PageLoading/>}><Food addMeal={()=>open('Refeição')}/></Suspense>}{page==='treino'&&<Suspense fallback={<PageLoading/>}><Training/></Suspense>}{page==='evolucao'&&<Suspense fallback={<PageLoading/>}><Evolution weight={()=>open('Peso')}/></Suspense>}
  {page==='frangada'&&<Suspense fallback={<GranjaSkeleton/>}><FrangadaPage/></Suspense>}
  {page==='ofertas'&&<Suspense fallback={<LojaSkeleton/>}><OfertasFitnessPage/></Suspense>}
- {page==='perfil'&&<ProfileHub open={open} themePref={theme.pref} setThemePref={theme.setPref} fallbackImg={suppliedRaelImages['maos-na-cintura']} testMode={testMode}/>}
- <footer className="e-footer"><span>{storageNotice}</span></footer></PageDeck></main>{page!=='treino'&&<WorkoutPill/>}<nav className="e-nav" aria-label="Navegação principal"><SlidingNavPill activeIndex={nav.findIndex(n=>n.page===page)}/>{nav.map(n=><Button asChild variant="nav" size="touch" key={n.page} data-active={page===n.page} data-state={n.page==='perfil'&&cloud.session?cloud.syncState:undefined}><Link to={n.to} onPointerDown={()=>warmPage(n.page)} onFocus={()=>warmPage(n.page)} aria-current={page===n.page?'page':undefined} aria-label={n.page==='perfil'&&cloud.session?`Perfil · ${syncLabel}`:undefined}><n.icon/>{n.page==='perfil'&&cloud.session&&<i className="sync-dot" aria-hidden="true"/>}{n.page==='frangada'&&<GranjaNavBadge/>}<span>{n.name}</span></Link></Button>)}</nav>
+ {page==='perfil'&&<Suspense fallback={<PageLoading/>}><ProfileHub open={open} themePref={theme.pref} setThemePref={theme.setPref} fallbackImg={suppliedRaelImages['maos-na-cintura']} testMode={testMode}/></Suspense>}
+ <footer className="e-footer"><span>{storageNotice}</span></footer></PageDeck></main>{page!=='treino'&&<WorkoutPill/>}<nav className="e-nav" aria-label="Navegação principal"><SlidingNavPill activeIndex={nav.findIndex(n=>n.page===page)}/>{nav.map(n=><Button asChild variant="nav" size="touch" key={n.page} data-active={page===n.page} data-state={n.page==='perfil'&&cloud.session?cloud.syncState:undefined}><Link to={n.to} preload="intent" onPointerDown={()=>warmPage(n.page)} onFocus={()=>warmPage(n.page)} aria-current={page===n.page?'page':undefined} aria-label={n.page==='perfil'&&cloud.session?`Perfil · ${syncLabel}`:undefined}><n.icon/>{n.page==='perfil'&&cloud.session&&<i className="sync-dot" aria-hidden="true"/>}{n.page==='frangada'&&<GranjaNavBadge/>}<span>{n.name}</span></Link></Button>)}</nav>
  <Sheet className={modal==='Dados base'?'base-data-sheet':''} title={modal==='Dados base'?'Dados base (opcional)':modal==='Humor'?'Como tá aí dentro?':modal==='Refeição'?'O prato não depõe. Só registra.':modal||''} open={modal!==null} close={close}>
+ <Suspense fallback={<ModalLoading/>}>
  {modal==='Aplicativos conectados'&&<SportsConnections/>}
  {modal==='IA'&&<GeminiSettings onDone={close}/>}
  {modal==='Dados base'&&<BaseDataEditor onSaved={close}/>}
@@ -112,5 +119,6 @@ export function FrangoApp({ page }: { page: Page }) {
  {modal==='Lembretes'&&<RemindersSettings/>}
  {modal==='Privacidade'&&<PrivacySettings/>}
  {modal==='Meus registros'&&<RecordReports/>}
- </Sheet><SilentBoundary><FirstUseConsent/></SilentBoundary><SilentBoundary><Suspense fallback={null}><OnboardingQuestions/></Suspense></SilentBoundary><SilentBoundary><WeightTargetSuggestion/></SilentBoundary><SilentBoundary><Novidades/></SilentBoundary></div></FriendRequestNoticeProvider>;
+ </Suspense>
+ </Sheet><SilentBoundary><FirstUseConsent/></SilentBoundary><SilentBoundary><Suspense fallback={null}><OnboardingQuestions/></Suspense></SilentBoundary><SilentBoundary><Suspense fallback={null}><WeightTargetSuggestion/></Suspense></SilentBoundary><SilentBoundary><Novidades/></SilentBoundary></div></FriendRequestNoticeProvider>;
 }

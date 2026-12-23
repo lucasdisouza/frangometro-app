@@ -19,7 +19,7 @@ export function Rael({ pose='idle', event=0, playing=true,src }: {
   <span className="rael-ground" aria-hidden="true"/>
   <AnimatePresence initial={false} mode="sync">
    <motion.img key={`${pose}-${event}-${image.src}`} src={image.src} alt={`Rael · ${poseLabel(pose)}`} draggable={false}
-     loading="lazy" width={800} height={800} onError={()=>setFailedSrc(requested.src)}
+     loading="lazy" decoding="async" width={800} height={800} onError={()=>setFailedSrc(requested.src)}
     initial={move?{opacity:0,x:-12,y:6,rotate:-2,scale:.98}:false}
     animate={move?{opacity:1,x:[-12,0,0,0],y:[6,-9,2,0],rotate:[-2,1,0,0],scale:[.98,1.015,1,1]}:{opacity:1,x:0,y:0,rotate:0,scale:1}}
     exit={reduced?{opacity:0}:{opacity:0,x:8,y:3}}

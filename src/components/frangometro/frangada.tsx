@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Camera, Trophy, UserPlus, Users } from 'lucide-react';
 import { SocialPanel, prefetchSocial } from './social';
 import { prefetchCompetition } from './competition';
+import './frangada.css';
 import { FRANGADA_VIEWS, type FrangadaView } from './frangada-rules';
 
 const VIEW_ICONS: Record<FrangadaView, typeof Camera> = {

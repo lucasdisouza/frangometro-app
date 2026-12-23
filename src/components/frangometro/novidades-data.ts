@@ -9,7 +9,7 @@
 // novidades-prints-escuro.ts, capturas reais da tela de exemplo em novidades-tela.tsx nos dois temas;
 // o slide mostra o tema atual do aparelho). Sem print nos dois temas, não anuncia.
 export type Novidade = { id: string; titulo: string; texto: string; onde: string; versao: string };
-const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2'; const v12 = '2026-12-23.3'; const v13 = '2026-12-23.4'; const v14 = '2026-12-23.5'; const v15 = '2026-12-23.6'; const v16 = '2026-12-23.7'; const v17 = '2026-12-23.8'; const v18 = '2026-12-23.9'; const v19 = '2026-12-23.9.1'; const v20 = '2026-12-23.9.2'; const v21 = '2026-12-23.9.3'; const v22 = '2026-12-23.9.4'; const v23 = '2026-12-23.9.5'; const v24 = '2026-12-23.9.6'; const v25 = '2026-12-23.9.7'; const v26 = '2026-12-23.9.8'; const v27 = '2026-12-23.9.9'; const v28 = '2026-12-23.9.10'; const v29 = '2026-12-23.9.11'; const v30 = '2026-12-23.9.12';
+const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2'; const v12 = '2026-12-23.3'; const v13 = '2026-12-23.4'; const v14 = '2026-12-23.5'; const v15 = '2026-12-23.6'; const v16 = '2026-12-23.7'; const v17 = '2026-12-23.8'; const v18 = '2026-12-23.9'; const v19 = '2026-12-23.9.1'; const v20 = '2026-12-23.9.2'; const v21 = '2026-12-23.9.3'; const v22 = '2026-12-23.9.4'; const v23 = '2026-12-23.9.5'; const v24 = '2026-12-23.9.6'; const v25 = '2026-12-23.9.7'; const v26 = '2026-12-23.9.8'; const v27 = '2026-12-23.9.9'; const v28 = '2026-12-23.9.10'; const v29 = '2026-12-23.9.11'; const v30 = '2026-12-23.9.12', v31 = '2026-12-23.9.13';
 const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'falar', titulo: 'Falar a refeição', texto: 'Toca em Falar, diz o que comeu e toca em Parar. A IA separa os itens e você confere antes de lançar.', onde: 'Comer › Adicionar › Descrever ou falar' },
   { id: 'rotulo', titulo: 'Ler rótulo', texto: 'Foto da tabela nutricional da embalagem vira alimento seu, com os valores certos.', onde: 'Comer › Adicionar › Ler rótulo' },
@@ -92,8 +92,10 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'foto-convite', titulo: 'Sua foto na granja', texto: 'Sem foto, amigo e grupo só veem suas iniciais. Agora a Granja convida a pôr a foto num toque, e avisa se a foto do Perfil não subiu.', onde: 'Barra de baixo › Granja' },
 ], [
   { id: 'granja-loja-rapidas', titulo: 'Granja e Loja sem esperar', texto: 'Abriu, já aparece: última lista na hora, esqueleto no formato da tela e busca aquecida antes do toque.', onde: 'Barra de baixo › Granja e Loja' },
+], [
+  { id: 'app-rapido', titulo: 'App mais rápido em todas as telas', texto: 'Cada aba carrega só o que precisa, e o Papo só acorda quando você chama.', onde: 'O app inteiro' },
 ]];
-const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30];
+const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31];
 export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));
 export const NOVIDADES_VERSAO = versoes.at(-1)!;
 /** O que a pessoa ainda não viu: tudo das versões depois da marca dela. */
