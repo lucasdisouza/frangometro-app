@@ -103,17 +103,17 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
   };
 
   if (!groups) return <section aria-label="Grupos e desafios">
-    <span className="e-label">FRANGADA · GRUPOS E DESAFIOS</span>
+    <span className="e-label">GRANJA · GRUPOS E DESAFIOS</span>
     {error
       ? <><p role="alert" className="e-auth-error">{error}</p>
         <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => void load()}>Tentar de novo</Button></>
-      : <p className="e-muted">Abrindo a Frangada…</p>}
+      : <p className="e-muted">Abrindo a Granja…</p>}
   </section>;
 
   if (section === 'ranking') {
     const withChallenges = groups.filter(g => g.challenges.length > 0);
     return <section aria-label="Ranking" className="competition-panel">
-      <span className="e-label">RANKING DA FRANGADA</span>
+      <span className="e-label">RANKING DA GRANJA</span>
       {error && <p role="alert" className="e-auth-error">{error}</p>}
       {withChallenges.length === 0 && <div className="social-explain">
         <p><strong>Nenhum desafio rolando ainda.</strong></p>
@@ -130,9 +130,9 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
   }
 
   return <section aria-label="Grupos e desafios" className="competition-panel">
-    <span className="e-label">FRANGADA · GRUPOS E DESAFIOS</span>
+    <span className="e-label">GRANJA · GRUPOS E DESAFIOS</span>
     <div className="social-explain">
-      <strong>Frangada é competição de constância, não de carga</strong>
+      <strong>A Frangada, competição da Granja, é constância, não carga</strong>
       <ol>
         <li><b>Cria um grupo</b> aqui embaixo ou entra com o código que te mandaram.</li>
         <li><b>Convida a galera:</b> admin gera o código e manda no WhatsApp ou Instagram.</li>
@@ -199,7 +199,7 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
 
     <p className="e-muted">Começando do zero? Cria o grupo e gera o convite. Já te mandaram um código? Cola ele em “Entrar com código”.</p>
     <label className="e-field">Criar grupo<input value={groupName} maxLength={60}
-      placeholder="ex.: Frangada da firma" onChange={e => setGroupName(e.target.value)} /></label>
+      placeholder="ex.: Granja da firma" onChange={e => setGroupName(e.target.value)} /></label>
     <Button variant="app" size="touch" className="e-wide" disabled={busy || !groupName.trim()}
       onClick={() => void run(() => createSocialGroup({ data: { name: groupName } }), () => setGroupName(''))}>
       <Plus />Criar grupo privado
@@ -240,7 +240,7 @@ function DigestCard({ groups, meId, today, on, toggle }: {
   const digest = socialDigest(items);
   return <div className="competition-digest">
     <div className="social-actions">
-      <strong><Bell /> Resumo da Frangada</strong>
+      <strong><Bell /> Resumo da Granja</strong>
       <Button variant="tool" size="touch" aria-pressed={on} onClick={toggle}>{on ? 'Ligado' : 'Desligado'}</Button>
     </div>
     {on
@@ -324,7 +324,7 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
     lastCheckin: mine.lastCheckin,
   }) : null;
   const recap = c.status === 'encerrado' && c.standings.length
-    ? `Frangada · ${c.title}: ${c.standings.slice(0, 3).map((r, i) => `${i + 1}º ${r.person.displayName} (${r.percent}% da meta)`).join(' · ')}. Constância venceu, o sofá perdeu.`
+    ? `Granja · Frangada ${c.title}: ${c.standings.slice(0, 3).map((r, i) => `${i + 1}º ${r.person.displayName} (${r.percent}% da meta)`).join(' · ')}. Constância venceu, o sofá perdeu.`
     : '';
   return <div className="competition-challenge">
     <header><strong>{c.title}</strong>

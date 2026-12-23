@@ -62,7 +62,7 @@ export function ProfileHub({ open, themePref, setThemePref, fallbackImg, testMod
       <Row icon={<Cloud />} title={cloud.session ? 'Conta e salvamento' : 'Entrar na conta'} value={cloud.session ? sync : 'Não entrou'} onClick={() => setScreen('conta')} />
     </Group>
     <Group title="Amigos">
-      <Row icon={<Users />} title="Granja" value="Feed, grupos e Frangada" to="/frangada" />
+      <Row icon={<Users />} title="Granja" value="Feed, grupos e desafios" to="/frangada" />
     </Group>
     <Group title="Metas e objetivos">
       <Row icon={<Target />} title="Metas diárias" value={`${Number(c.profile.calories).toLocaleString('pt-BR')} kcal`} onClick={() => open('Metas diárias')} />

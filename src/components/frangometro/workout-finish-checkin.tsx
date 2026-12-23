@@ -49,7 +49,7 @@ export function WorkoutFinishCheckin({ workout, onDone }: {
         setTargets(found);
         setSelected(found.map(t => t.challengeId));
       })
-      .catch(() => { if (alive) { setTargets([]); setError('Não consegui conferir seus desafios agora. O treino já está guardado; o check-in pode ser feito na aba Frangada.'); } });
+      .catch(() => { if (alive) { setTargets([]); setError('Não consegui conferir seus desafios agora. O treino já está guardado; o check-in pode ser feito na aba Granja.'); } });
     return () => { alive = false; };
     // done é estável pelo finished ref; rodar uma vez por treino finalizado.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -88,7 +88,7 @@ export function WorkoutFinishCheckin({ workout, onDone }: {
     } finally { setBusy(false); }
   };
 
-  return <PopDialog title="Check-in na Frangada?" open close={() => { if (!busy) done(); }}>
+  return <PopDialog title="Check-in na Granja?" open close={() => { if (!busy) done(); }}>
     {error && targets.length === 0
       ? <>
           <p className="e-pop-text" role="alert">{error}</p>

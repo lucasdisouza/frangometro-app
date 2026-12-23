@@ -53,13 +53,13 @@ describe('social renderiza sem crash', () => {
     render(<CompetitionPanel meId="u1" today="2026-12-23" trainedToday={false} />);
     await act(async () => { await new Promise(r => setTimeout(r, 50)); });
     expect(screen.getByText(/Começa criando um grupo/)).toBeTruthy();
-    expect(screen.getByText(/Frangada é competição de constância/)).toBeTruthy();
+    expect(screen.getByText(/A Frangada, competição da Granja, é constância/)).toBeTruthy();
   }, 30000);
 
-  it('SocialPanel com perfil ativo abre feed + Frangada', async () => {
+  it('SocialPanel com perfil ativo abre feed + Granja', async () => {
     render(<SocialPanel view="grupos" />);
     await act(async () => { await new Promise(r => setTimeout(r, 50)); });
     expect(screen.queryByText(/A parte de amigos travou/)).toBeNull();
-    expect(screen.getByText(/FRANGADA · GRUPOS E DESAFIOS/)).toBeTruthy();
+    expect(screen.getByText(/GRANJA · GRUPOS E DESAFIOS/)).toBeTruthy();
   }, 30000);
 });

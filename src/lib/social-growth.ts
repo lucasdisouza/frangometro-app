@@ -8,12 +8,12 @@ export const FRANGOMETRO_URL = 'https://frangometro.frangometro.workers.dev';
 
 /** Mensagem pronta para WhatsApp/Instagram: o loop viral principal (grupo -> convite -> grupo). */
 export function inviteMessage(groupName: string, code: string): string {
-  const group = groupName.trim() || 'minha Frangada';
+  const group = groupName.trim() || 'minha Granja';
   return [
     `🐔 Entrei pra "${group}" no Frangômetro e quero você no desafio.`,
     'Aqui não ganha quem levanta mais peso: ganha quem aparece. O ranking é a % da meta de cada um, e descanso planejado também conta.',
     `Código do grupo: ${code.trim().toUpperCase()} (vale 7 dias)`,
-    `Entra aqui: ${FRANGOMETRO_URL} › barra de baixo › Frangada`,
+    `Entra aqui: ${FRANGOMETRO_URL} › barra de baixo › Granja`,
     'O sofá já tá preocupado. 🛋️',
   ].join('\n');
 }
@@ -26,7 +26,7 @@ export function resultShareMessage(input: {
   const rank = input.position && input.position > 0 ? ` · ${input.position}º no ranking` : '';
   const mode = input.cooperative ? 'todo mundo junto, ninguém ficou pra trás' : 'constância, não carga';
   return `🐔 ${percent}% da minha meta no desafio "${input.challengeTitle.trim()}"${rank} — ${mode}. `
-    + `Vem pra Frangada: ${FRANGOMETRO_URL}`;
+    + `Vem pra Granja: ${FRANGOMETRO_URL}`;
 }
 
 export type RaelWeeklyChallenge = {
@@ -41,7 +41,7 @@ export const RAEL_WEEKLY_CHALLENGES: RaelWeeklyChallenge[] = [
   { id: 'frangos-vs-sofa', title: 'Frangos x Sofá', hook: 'Duas equipes, média da meta de cada um. Time grande não ganha por volume.', mode: 'equipes', durationDays: 7, suggestedWeeklyGoal: 3 },
   { id: 'descanso-conta', title: 'Descansar também é treino', hook: 'Check-in de descanso planejado vale ponto. Excesso não ganha nada aqui.', mode: 'constancia', durationDays: 7, suggestedWeeklyGoal: 4 },
   { id: 'primeira-semana', title: 'Primeira semana do frango', hook: 'Meta baixinha, vitória de verdade. Quem treina 2x compete de igual.', mode: 'constancia', durationDays: 7, suggestedWeeklyGoal: 2 },
-  { id: 'grupo-fechado', title: 'Frangada fechada', hook: 'O grupo inteiro batendo 80% da meta. Print do ranking no fim, se quiser.', mode: 'cooperativo', durationDays: 7, suggestedWeeklyGoal: 3 },
+  { id: 'grupo-fechado', title: 'Granja fechada', hook: 'O grupo inteiro batendo 80% da meta. Print do ranking no fim, se quiser.', mode: 'cooperativo', durationDays: 7, suggestedWeeklyGoal: 3 },
   { id: 'revanche', title: 'Revanche da semana passada', hook: 'Mesma meta, nova chance. Ranking zera, a rivalidade não.', mode: 'constancia', durationDays: 7, suggestedWeeklyGoal: 3 },
   { id: 'firma-fitness', title: 'Firma fitness', hook: 'Equipes da firma/academia: ganha quem aparece, não quem é atleta.', mode: 'equipes', durationDays: 7, suggestedWeeklyGoal: 2 },
 ];
@@ -66,7 +66,7 @@ export type ActivationState = {
 /** Próximo passo de ativação: uma ação por vez, na ordem que cria hábito + loop. */
 export function nextActivationStep(s: ActivationState): { id: string; label: string } | null {
   if (!s.hasProfile) return { id: 'perfil', label: 'Cria seu @ pra entrar no social' };
-  if (s.groups === 0 && s.friends === 0) return { id: 'grupo', label: 'Cria uma Frangada ou entra com código de convite' };
+  if (s.groups === 0 && s.friends === 0) return { id: 'grupo', label: 'Cria um grupo na Granja ou entra com código de convite' };
   if (!s.inChallenge) return { id: 'desafio', label: 'Entra num desafio e escolhe sua meta semanal' };
   if (s.checkins === 0) return { id: 'checkin', label: 'Faz o primeiro check-in: treino ou descanso planejado' };
   if (!s.invitedSomeone) return { id: 'convite', label: 'Convida uma pessoa: desafio bom é desafio com rival' };
@@ -117,7 +117,7 @@ export const PREMIUM_CANDIDATES = [
   'grupos maiores e vários desafios simultâneos (admin)',
   'relatório do grupo para academia/personal (B2B, sem dado de saúde)',
   'desafio patrocinado por marca local, sempre rotulado',
-  'histórico longo de temporadas e troféus da Frangada',
+  'histórico longo de temporadas e troféus da Granja',
 ] as const;
 
 export const NEVER_SELL = [

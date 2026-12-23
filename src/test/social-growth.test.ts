@@ -6,7 +6,7 @@ import {
 
 describe('social-growth', () => {
   it('convite leva código, regra justa e caminho de entrada', () => {
-    const msg = inviteMessage('Frangada da firma', 'abc234xyz');
+    const msg = inviteMessage('Granja da firma', 'abc234xyz');
     expect(msg).toContain('ABC234XYZ');
     expect(msg).toContain('% da meta');
     expect(msg).toContain('descanso planejado também conta');

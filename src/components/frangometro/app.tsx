@@ -65,7 +65,7 @@ const moods = [{name:'Péssimo',Icon:Frown},{name:'Meio bleh',Icon:Meh},{name:'D
 const headTitle={hoje:'FRANGÔMETRO',comer:'COMER',treino:'TREINO',frangada:'GRANJA',evolucao:'EVOLUÇÃO',perfil:'PERFIL'} as const;
 // Subtítulo da Hoje sorteia a cada abertura (nunca a mesma frase fixa). Curtas: o cabeçalho não quebra linha.
 const HOJE_SUBS=['Bom te ver por aqui, frango.','Guardei um cantinho no ninho.','Entra, a granja é sua.','Pode entrar, não bico ninguém.','Meu boné virou. Vem comigo?','Chocando seu dia. Vem junto?','Hoje a crista tá firme. Vem!','Abre o dia comigo?'] as const;
-const headSub={hoje:HOJE_SUBS[0],comer:COMER_LINES[0],treino:'',frangada:'Feed, grupos e a Frangada.',evolucao:EVOLUCAO_LINES[0],perfil:PERFIL_LINES[0]} as const;
+const headSub={hoje:HOJE_SUBS[0],comer:COMER_LINES[0],treino:'',frangada:'Feed, grupos e desafios.',evolucao:EVOLUCAO_LINES[0],perfil:PERFIL_LINES[0]} as const;
 export function FrangoApp({ page }: { page: Page }) {
  const navigate=useNavigate();const c=useComplete();const j=useJournal(); const s=useFrango(); const cloud=useCloud();const avatarUrl=useAvatar();const theme=useThemeMode();
  const syncLabel={'sem-conta':'salvando aqui','buscando':'buscando…','em-dia':'tudo salvo','enviando':'salvando…','erro':'não salvou'}[cloud.syncState];

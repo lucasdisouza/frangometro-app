@@ -16,7 +16,7 @@ export function FrangadaPage() {
     <section className="frangada-hero" aria-label="Granja">
       <span className="frangada-hero-tag">SÓ AMIGOS · SEM PLATEIA</span>
       <h2>Granja</h2>
-      <p>Feed da galera, grupos e a Frangada: a competição de constância da granja. O sofá que lute.</p>
+      <p>Feed da galera, grupos e desafios. Dentro da Granja mora a Frangada, a competição de constância. O sofá que lute.</p>
     </section>
     <div className="frangada-tabs" role="tablist" aria-label="Granja">
       {FRANGADA_VIEWS.map(({ view: v, label }) => {

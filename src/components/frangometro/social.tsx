@@ -68,7 +68,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
       <ol>
         <li>Você entra na conta e cria seu @.</li>
         <li>Amigo pede, você aceita. Sem aceite, ninguém vê nada seu.</li>
-        <li>Vocês veem o feed um do outro e podem entrar na Frangada: grupos com desafios de constância.</li>
+        <li>Vocês veem o feed um do outro e podem entrar na Granja: grupos com desafios de constância, a Frangada.</li>
       </ol>
       <p>Precisa de conta pra isso. Sem conta, treino e dieta continuam iguais. Peso, dieta, carga e localização nunca aparecem pros amigos.</p>
     </div>
