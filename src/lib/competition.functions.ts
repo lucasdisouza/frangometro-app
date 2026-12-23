@@ -10,6 +10,7 @@ import {
   dateKey, standings, teamStandings, validWeeklyGoal,
   type Challenge, type Checkin, type Participant,
 } from './competition-rules';
+import { achievementsFor, checkinStreak } from './social-retention';
 
 // Competição (fase 2): grupos privados por convite + desafios de constância,
 // cooperativo e equipes. RLS da migration 20261223000200 é a fronteira;
@@ -63,7 +64,7 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
           s.from('challenge_participants')
             .select('challenge_id, user_id, weekly_goal, team_name').in('challenge_id', challengeIds),
           s.from('challenge_checkins')
-            .select('id, challenge_id, user_id, local_date, kind, source, invalidated_at, invalidated_reason, photo_path, photo_hidden_at')
+            .select('id, challenge_id, user_id, local_date, kind, source, invalidated_at, invalidated_reason')
             .in('challenge_id', challengeIds).order('local_date', { ascending: false }),
         ])
       : [{ data: [] }, { data: [] }];
@@ -87,25 +88,9 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
       ? await s.from('social_profiles').select(PROFILE_COLS).in('user_id', userIds)
       : { data: [] };
     // Perfil invisível ao RLS = bloqueado ou identidade apagada: some do meu ranking.
-    const byId = new Map((profiles ?? []).map((p: Db) => [p.user_id, pub(p)]));
+    const byId = new Map<string, Db>((profiles ?? []).map((p: Db) => [p.user_id, pub(p)]));
     const today = dateKey(new Date());
     const roleOf = new Map(myMemberships.map((m: Db) => [m.group_id, m.role]));
-    // Foto de prova: URL assinada de 1h só para quem pode ver. Denunciada
-    // (oculta) só dono e admin do grupo enxergam, para revisar.
-    const groupOfChallenge = new Map((challenges ?? []).map((c: Db) => [c.id, c.group_id]));
-    const photoVisibleToMe = (k: Db) => !!k.photo_path
-      && (!k.photo_hidden_at || k.user_id === me
-        || roleOf.get(groupOfChallenge.get(k.challenge_id)) === 'admin');
-    const photoPaths = [...new Set((checkins ?? []).filter(photoVisibleToMe)
-      .map((k: Db) => k.photo_path as string))];
-    const photoUrlOf = new Map<string, string>();
-    if (photoPaths.length) {
-      const { data: signed } = await s.storage.from('social-media')
-        .createSignedUrls(photoPaths, 3600);
-      for (const item of signed ?? []) {
-        if (item.signedUrl && item.path) photoUrlOf.set(item.path, item.signedUrl);
-      }
-    }
 
     return {
       groups: (groups ?? []).map((g: Db) => ({
@@ -134,10 +119,15 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
               id: k.id, challengeId: k.challenge_id, userId: k.user_id,
               localDate: k.local_date, kind: k.kind, source: k.source,
               invalidated: !!k.invalidated_at,
-              hasPhoto: !!k.photo_path && !k.photo_hidden_at,
             }));
           const rows = standings(challenge, parts, checks)
-            .map(r => ({ ...r, person: byId.get(r.userId) ?? null }))
+            .map(r => ({
+              ...r, person: byId.get(r.userId) ?? null,
+              achievements: achievementsFor(r),
+              streak: checkinStreak(
+                checks.filter(k => k.userId === r.userId && !k.invalidated).map(k => k.localDate),
+                today),
+            }))
             .filter(r => r.person);
           const mine = parts.find(p => p.userId === me) ?? null;
           return {
@@ -151,8 +141,6 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
                 id: k.id, userId: k.user_id, localDate: k.local_date, kind: k.kind,
                 source: k.source, invalidated: !!k.invalidated_at,
                 invalidatedReason: k.invalidated_reason,
-                hasPhoto: !!k.photo_path, photoHidden: !!k.photo_hidden_at,
-                photoUrl: photoVisibleToMe(k) ? photoUrlOf.get(k.photo_path) ?? null : null,
                 person: byId.get(k.user_id) ?? null,
                 comments: (checkinComments ?? [])
                   .filter((cm: Db) => cm.checkin_id === k.id)
@@ -320,21 +308,12 @@ export const checkinChallenge = createServerFn({ method: 'POST' })
     localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     kind: z.enum(['treino', 'descanso']),
     source: z.enum(['app', 'manual', 'hevy', 'strava']).optional(),
-    photoPath: z.string().max(120).optional(),
   }).parse(d))
   .handler(async ({ data, context }) => {
     const s = db(context); await requireActiveProfile(s, context.userId);
-    if (data.photoPath && data.kind !== 'treino') {
-      throw new Error('Foto de prova é só no check-in de treino.');
-    }
-    if (data.photoPath
-        && !data.photoPath.startsWith(`${context.userId}/checkins/`)) {
-      throw new Error('Foto inválida. Tenta de novo.');
-    }
     const { error } = await s.from('challenge_checkins').insert({
       challenge_id: data.challengeId, user_id: context.userId,
       local_date: data.localDate, kind: data.kind, source: data.source ?? 'manual',
-      photo_path: data.photoPath ?? null,
     });
     if (error) throw new Error(error.code === '23505'
       ? 'Check-in de hoje já feito nesse desafio. Um por dia, sem excesso.'
@@ -346,63 +325,9 @@ export const deleteChallengeCheckin = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ checkinId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const s = db(context);
-    const { data: rows } = await s.from('challenge_checkins')
-      .delete().eq('id', data.checkinId).eq('user_id', context.userId)
-      .select('id, photo_path');
+    const { data: rows } = await db(context).from('challenge_checkins')
+      .delete().eq('id', data.checkinId).eq('user_id', context.userId).select('id');
     if (!rows?.length) throw new Error('Check-in não encontrado.');
-    if (rows[0].photo_path) {
-      await s.storage.from('social-media').remove([rows[0].photo_path]);
-    }
-    return { ok: true };
-  });
-
-// Foto de prova: anexar/trocar/remover a do próprio check-in, denunciar a de
-// outra pessoa (oculta na hora) e admin restaurar depois de revisar.
-export const setCheckinPhoto = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
-    checkinId: z.string().uuid(), photoPath: z.string().max(120).nullable(),
-  }).parse(d))
-  .handler(async ({ data, context }) => {
-    const s = db(context); await requireActiveProfile(s, context.userId);
-    if (data.photoPath
-        && !data.photoPath.startsWith(`${context.userId}/checkins/`)) {
-      throw new Error('Foto inválida. Tenta de novo.');
-    }
-    const { data: oldPath, error } = await s.rpc('set_checkin_photo', {
-      p_checkin: data.checkinId, p_path: data.photoPath,
-    });
-    if (error) throw new Error(error.message?.includes('photo_only_workout')
-      ? 'Foto de prova é só no check-in de treino.' : 'Check-in não encontrado.');
-    if (oldPath && oldPath !== data.photoPath) {
-      await s.storage.from('social-media').remove([oldPath]);
-    }
-    return { ok: true };
-  });
-
-export const reportCheckinPhoto = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
-    checkinId: z.string().uuid(),
-    category: z.enum(['conteudo-inadequado', 'spam', 'outro']).optional(),
-  }).parse(d))
-  .handler(async ({ data, context }) => {
-    const { error } = await db(context).rpc('report_checkin_photo', {
-      p_checkin: data.checkinId, p_category: data.category ?? 'conteudo-inadequado',
-    });
-    if (error) throw new Error('Não consegui registrar a denúncia.');
-    return { ok: true };
-  });
-
-export const restoreCheckinPhoto = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ checkinId: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }) => {
-    const { error } = await db(context).rpc('restore_checkin_photo', {
-      p_checkin: data.checkinId,
-    });
-    if (error) throw new Error('Só admin do grupo restaura foto denunciada.');
     return { ok: true };
   });
 

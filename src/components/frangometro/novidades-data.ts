@@ -32,7 +32,7 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'taf-plano', titulo: 'Plano complementar / TAF', texto: 'Corrida, barra, abdominal: um segundo plano com semana e indicadores próprios, sem mexer no principal. Liga com um toque.', onde: 'Treino › Plano' },
   { id: 'onboarding-retoma', titulo: 'Parou no meio? Continua', texto: 'As perguntas iniciais guardam cada resposta: fechou, recarregou ou trocou de aparelho, volta de onde parou. Nada se perde.', onde: 'Perfil › Ajuda › Refazer as perguntas' },
 ], [
-  { id: 'micronutrientes', titulo: 'Micronutrientes do dia', texto: 'Ferro, cálcio, potássio e mais 5, com o selo de quantos itens trouxeram dado. Sem dado, sem número inventado — e fora da pontuação.', onde: 'Comer › tocar no card de calorias' },
+  { id: 'micronutrientes', titulo: 'Micronutrientes do dia', texto: 'Ferro, cálcio, potássio e mais 5, com selo de quantos itens trouxeram dado. Sem dado, sem número inventado.', onde: 'Comer › tocar no card de calorias' },
 ], [
   { id: 'animacoes', titulo: 'O app ganhou molas', texto: 'Botão elástico, aba que desliza, aviso que cai com peso e coração que enche de amarelo no dia bom. Aprovei no espelho.', onde: 'O app inteiro' },
   { id: 'segurar-confirmar', titulo: 'Descartar agora é segurar', texto: 'Pra descartar ou apagar treino, segura o botão até encher. Toque sem querer não apaga mais nada. Soltou antes, cancelou.', onde: 'Treino › descartar ou apagar' },
@@ -41,15 +41,15 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
 ], [
   { id: 'catalogo-completo', titulo: 'Biblioteca de exercícios completa', texto: 'Mais de 980 exercícios, todos com foto, passo a passo e dica. A busca entende voador, pec deck, pulley, serrote e hip thrust.', onde: 'Treino › Biblioteca' },
 ], [
-  { id: 'amigos', titulo: 'Amigos no Frangômetro', texto: 'Cria seu @, amigo pede e você aceita: só então veem o feed um do outro. Nada posta automático. Peso e dieta nunca aparecem.', onde: 'Perfil › Amigos e feed' },
+  { id: 'amigos', titulo: 'Amigos no Frangômetro', texto: 'Cria seu @, amigo pede e você aceita: só então veem o feed um do outro. Peso e dieta nunca aparecem.', onde: 'Perfil › Amigos e feed' },
 ], [
-  { id: 'frangada', titulo: 'Frangada: competição com amigos', texto: 'Cria grupo, convida por código e disputa desafio de 7, 21 ou 30 dias com a sua meta semanal. Ranking pela % da meta.', onde: 'Perfil › Amigos e feed' },
+  { id: 'frangada', titulo: 'Frangada: competição com amigos', texto: 'Grupo por código, desafio de 7, 21 ou 30 dias, meta semanal de cada um. Descanso conta, ranking pela % da meta.', onde: 'Perfil › Amigos e feed' },
 ], [
-  { id: 'frases-rael', titulo: 'Rael ganhou repertório', texto: 'Mais de 90 frases de meme, incentivo e provocação leve, e reações novas: virou galo, constância, orgulho da granja e mais.', onde: 'Foto do treino e Perfil › Amigos e feed' },
+  { id: 'frases-rael', titulo: 'Rael ganhou repertório', texto: 'Mais de 90 frases de meme, incentivo e provocação leve na foto, no post e na Frangada. Reações cresceram também.', onde: 'Foto do treino e Perfil › Amigos e feed' },
 ], [
-  { id: 'meme-checkin', titulo: 'Meme do check-in', texto: 'Fez check-in? Monta o meme com o Rael: template, frase, selo e sua foto se quiser. A imagem nasce no seu aparelho.', onde: 'Perfil › Amigos e feed › desafio' },
+  { id: 'meme-checkin', titulo: 'Meme do check-in', texto: 'Check-in vira meme do Rael: template, frase, selo e sua foto se quiser. A imagem nasce no seu aparelho.', onde: 'Perfil › Amigos e feed › desafio' },
 ], [
-  { id: 'foto-prova', titulo: 'Foto de prova no check-in', texto: 'Check-in de treino no desafio aceita foto opcional e dá +2 pts. Só o grupo vê, sem GPS nem metadados.', onde: 'Perfil › Amigos e feed › Frangada' },
+  { id: 'frangada-ritmo', titulo: 'Frangada com ritmo e conquistas', texto: 'Desafio pronto em um toque, ritmo sem vergonha, conquistas e resumo com no máximo 3 avisos.', onde: 'Perfil › Amigos e feed › Frangada' },
 ]];
 const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15];
 export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));

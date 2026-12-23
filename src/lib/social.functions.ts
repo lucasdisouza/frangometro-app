@@ -6,6 +6,7 @@ import {
   cleanSocialText, normalizeUsername, sensitiveWarnings, validUsername,
 } from '@/components/frangometro/social-rules';
 import { REACTION_KINDS, REPORT_CATEGORIES, reactionSummary } from './social-store';
+import { isDuplicatePost, spamWarnings } from './social-retention';
 
 // Social fase 1 (amigos mútuos, feed privado opt-in) — Supabase direto, sem
 // Lovable. Tabelas + RLS na migration supabase/migrations/20261223000100:
@@ -201,6 +202,16 @@ export const createSocialPost = createServerFn({ method: 'POST' }).middleware([r
     if (!text) throw new Error('Escreva algo antes de postar.');
     const warnings = sensitiveWarnings(text);
     if (warnings.length && !data.confirmSensitive) throw new Error(`Isso parece conter ${warnings.join(', ')}. Confirme se quer postar mesmo assim.`);
+    const spam = spamWarnings(text);
+    if (spam.length) throw new Error(`Isso parece spam (${spam.join(', ')}). Escreva como gente que o Rael libera.`);
+    // Anti-spam: mesmo texto nas últimas 24h não entra de novo (rate limit do
+    // banco continua sendo a trava de volume).
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { data: recent } = await s.from('social_posts').select('text')
+      .eq('author_id', me).gte('created_at', since).order('created_at', { ascending: false }).limit(10);
+    if (isDuplicatePost(text, (recent ?? []).map((r: Db) => r.text))) {
+      throw new Error('Você já postou isso nas últimas 24h. Conta a novidade de hoje.');
+    }
     const { data: row, error } = await s.from('social_posts')
       .insert({ author_id: me, kind: data.kind, text })
       .select('id, author_id, kind, text, created_at').single();
