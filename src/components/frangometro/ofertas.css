@@ -29,6 +29,10 @@
 .oferta-card{background:var(--card);border:1px solid var(--border);border-radius:20px;
   overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 14px rgba(20,19,14,.08)}
 .oferta-img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;padding:10px}
+.oferta-img-fallback{display:grid;place-items:center;align-content:center;gap:8px;
+  background:linear-gradient(135deg,#F6E58D 0%,#e9c93f 100%);color:#14130e;
+  font-size:13px;font-weight:800;letter-spacing:.4px}
+.oferta-img-fallback svg{width:44px;height:44px}
 .oferta-body{display:grid;gap:4px;padding:12px;flex:1;align-content:start}
 .oferta-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .oferta-store{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;

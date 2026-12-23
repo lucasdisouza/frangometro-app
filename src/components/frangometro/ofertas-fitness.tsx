@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BadgePercent, Copy, ExternalLink, TicketPercent } from 'lucide-react';
+import { BadgePercent, Copy, Dumbbell, ExternalLink, TicketPercent } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import {
   OFFER_CATEGORIES, checkedLabel, discountPercent, formatPrice, freshOffers,
@@ -26,6 +26,31 @@ const toOffer = (r: any): FitnessOffer => ({
   imageUrl: r.image_url ?? null, checkedAt: r.checked_at,
   expiresAt: r.expires_at ?? null, sort: r.sort ?? 0,
 });
+
+// Foto da oferta com reserva: sem image_url (Magalu/KaBuM entraram assim em
+// 23/12) ou com URL quebrada/hotlink bloqueado, o card mostra um bloco do
+// mesmo tamanho em vez de buraco — grade alinhada e nada de imagem quebrada.
+export function OfertaImagem({ offer }: { offer: FitnessOffer }) {
+  const [failed, setFailed] = useState(false);
+  if (!offer.imageUrl || failed) {
+    return (
+      <div className="oferta-img oferta-img-fallback" aria-hidden="true">
+        <Dumbbell />
+        <span>Foto na loja</span>
+      </div>
+    );
+  }
+  return (
+    <img
+      className="oferta-img"
+      src={offer.imageUrl}
+      alt=""
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 export function OfertasFitnessPage() {
   const [offers, setOffers] = useState<FitnessOffer[] | null>(null);
@@ -104,16 +129,7 @@ export function OfertasFitnessPage() {
           const off = discountPercent(offer);
           return (
             <article className="oferta-card" key={offer.id}>
-              {offer.imageUrl && (
-                <img
-                  className="oferta-img"
-                  src={offer.imageUrl}
-                  alt=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  onError={e => { e.currentTarget.style.display = 'none'; }}
-                />
-              )}
+              <OfertaImagem offer={offer} />
               <div className="oferta-body">
                 <div className="oferta-meta">
                   <span className="oferta-store">{offer.store}</span>
