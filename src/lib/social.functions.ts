@@ -9,7 +9,9 @@ import { REACTION_KINDS, REPORT_CATEGORIES, reactionSummary } from './social-sto
 import { isDuplicatePost, spamWarnings } from './social-retention';
 import { validCheckinPhotoPath } from '@/components/frangometro/frangada-rules';
 import {
-  canViewSocialProfile, profileAchievements, profileRelation, validSocialAvatarPath,
+  canSeeProfileExtra, canViewSocialProfile, profileAchievements, profileRelation,
+  seasonAchievements, statusOfDay, validSocialAvatarPath,
+  type ProfileVisibility, type StatusKind,
 } from './social-profile-rules';
 
 // Social fase 1 (amigos mútuos, feed privado opt-in) — Supabase direto, sem
@@ -97,7 +99,12 @@ export const getIncomingFriendRequestNotice = createServerFn({ method: 'GET' })
     return { count: data?.length ?? 0, latestAt: data?.[0]?.created_at ?? null };
   });
 
-export const getSocialState = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+export const getSocialState = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  }).parse(d ?? {}))
+  .handler(async ({ data, context }) => {
+  const clientToday = data.today ?? new Date().toISOString().slice(0, 10);
   const me = context.userId; const s = db(context);
   const profile = await myProfile(s, me);
   if (!profile) return { profile: null, friends: [], incoming: [], outgoing: [], blocked: [], feed: [], nudgesSentToday: [], nudgesReceived: [] };
@@ -185,8 +192,33 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
       (reactions ?? []).map((r: Db) => ({ postId: r.post_id, userId: r.user_id, kind: r.kind, createdAt: '' })),
       p.id, me),
   })).filter((p: Db) => p.author);
+  // Status do dia: o meu (pra editar) e o dos amigos aceitos que deixaram
+  // amigos verem. Tabela própria com RLS do dono; leitura dos outros só
+  // via service role e só de quem já é meu amigo aceito.
+  const { data: myExtras } = await s.from('social_profile_extras')
+    .select('status_kind, status_date, status_visibility, achievements_visibility')
+    .eq('user_id', me).maybeSingle();
+  const friendIds = friends.map((f: Db) => f.userId);
+  if (friendIds.length) {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { data: extrasRows } = await (supabaseAdmin as Db).from('social_profile_extras')
+      .select('user_id, status_kind, status_date, status_visibility').in('user_id', friendIds);
+    const today = clientToday;
+    const statusById = new Map((extrasRows ?? [])
+      .filter((r: Db) => canSeeProfileExtra(r.status_visibility, 'amigo'))
+      .map((r: Db) => [r.user_id, statusOfDay(r.status_kind, r.status_date, today)]));
+    for (const f of friends as Db[]) f.status = statusById.get(f.userId) ?? null;
+  }
+  const { data: myLink } = await s.from('social_profile_links')
+    .select('created_at').eq('owner_id', me).maybeSingle();
   return {
-    profile: { ...pub(profile, avatarUrls.get(me) ?? null), shareWorkouts: profile.share_workouts },
+    profile: {
+      ...pub(profile, avatarUrls.get(me) ?? null), shareWorkouts: profile.share_workouts,
+      status: statusOfDay(myExtras?.status_kind, myExtras?.status_date, clientToday),
+      statusVisibility: (myExtras?.status_visibility ?? 'amigos') as ProfileVisibility,
+      achievementsVisibility: (myExtras?.achievements_visibility ?? 'granja') as ProfileVisibility,
+      hasProfileLink: !!myLink,
+    },
     friends, incoming, outgoing, blocked, feed,
     nudgesSentToday: (nudges ?? []).filter((n: Db) => n.sender_id === me).map((n: Db) => n.target_id),
     nudgesReceived: (nudges ?? []).filter((n: Db) => n.target_id === me)
@@ -500,7 +532,7 @@ export const getSocialProfile = createServerFn({ method: 'POST' }).middleware([r
     let checkins: Db[] = [];
     if (target === me) {
       const { data: rows } = await admin.from('challenge_checkins')
-        .select('local_date, kind, invalidated_at').eq('user_id', target).limit(1000);
+        .select('local_date, kind, invalidated_at, challenge_id').eq('user_id', target).limit(1000);
       checkins = rows ?? [];
     } else if (sharedGroupIds.length) {
       const { data: challenges } = await admin.from('challenges')
@@ -508,7 +540,7 @@ export const getSocialProfile = createServerFn({ method: 'POST' }).middleware([r
       const challengeIds = (challenges ?? []).map((c: Db) => c.id);
       if (challengeIds.length) {
         const { data: rows } = await admin.from('challenge_checkins')
-          .select('local_date, kind, invalidated_at').eq('user_id', target)
+          .select('local_date, kind, invalidated_at, challenge_id').eq('user_id', target)
           .in('challenge_id', challengeIds).limit(1000);
         checkins = rows ?? [];
       }
@@ -543,12 +575,75 @@ export const getSocialProfile = createServerFn({ method: 'POST' }).middleware([r
         .eq('status', 'amigos').or(`user_a.eq.${target},user_b.eq.${target}`);
       friendsCount = count ?? null;
     }
+    // Pacote perfil: status do dia e conquistas respeitam a visibilidade
+    // escolhida pela pessoa; temporadas idem. Amigos em comum só nome/@ de
+    // quem já é meu amigo também. Convite pra grupo: meus grupos onde sou
+    // admin e a pessoa ainda não está (código gerado na hora, com aceite).
+    const { data: extras } = await admin.from('social_profile_extras')
+      .select('status_kind, status_date, status_visibility, achievements_visibility')
+      .eq('user_id', target).maybeSingle();
+    const statusVisibility = (extras?.status_visibility ?? 'amigos') as ProfileVisibility;
+    const achievementsVisibility = (extras?.achievements_visibility ?? 'granja') as ProfileVisibility;
+    const status = canSeeProfileExtra(statusVisibility, relation)
+      ? statusOfDay(extras?.status_kind, extras?.status_date, data.today) : null;
+    const seeAchievements = canSeeProfileExtra(achievementsVisibility, relation);
+    let seasons = null;
+    if (seeAchievements) {
+      const { data: parts } = await admin.from('challenge_participants')
+        .select('challenge_id').eq('user_id', target).limit(200);
+      const partIds = (parts ?? []).map((x: Db) => x.challenge_id);
+      if (partIds.length) {
+        const { data: chs } = await admin.from('challenges')
+          .select('id, group_id, ends_on').in('id', partIds);
+        const visibleChs = target === me ? (chs ?? [])
+          : (chs ?? []).filter((c: Db) => sharedGroupIds.includes(c.group_id));
+        const counts = new Map<string, number>();
+        for (const k of checkins) counts.set(k.challenge_id, (counts.get(k.challenge_id) ?? 0) + 1);
+        seasons = seasonAchievements(
+          visibleChs.map((c: Db) => ({ endsOn: c.ends_on, checkins: counts.get(c.id) ?? 0 })),
+          data.today);
+      } else seasons = seasonAchievements([], data.today);
+    }
+    let mutualFriends: { userId: string; username: string; displayName: string }[] = [];
+    if (relation === 'amigo') {
+      const [{ data: mine }, { data: theirs }] = await Promise.all([
+        admin.from('friendships').select('user_a, user_b').eq('status', 'amigos')
+          .or(`user_a.eq.${me},user_b.eq.${me}`),
+        admin.from('friendships').select('user_a, user_b').eq('status', 'amigos')
+          .or(`user_a.eq.${target},user_b.eq.${target}`),
+      ]);
+      const myIds = new Set((mine ?? []).map((f: Db) => (f.user_a === me ? f.user_b : f.user_a)));
+      const mutualIds = (theirs ?? [])
+        .map((f: Db) => (f.user_a === target ? f.user_b : f.user_a))
+        .filter((id: string) => myIds.has(id) && id !== me && id !== target);
+      if (mutualIds.length) {
+        const { data: rows } = await admin.from('social_profiles')
+          .select('user_id, username, display_name').in('user_id', mutualIds).eq('paused', false);
+        mutualFriends = (rows ?? []).map((r: Db) => ({
+          userId: r.user_id, username: r.username, displayName: r.display_name,
+        }));
+      }
+    }
+    let inviteGroups: { id: string; name: string }[] = [];
+    if (relation === 'amigo' || relation === 'grupo') {
+      const { data: myAdmin } = await admin.from('social_group_members')
+        .select('group_id, role').eq('user_id', me).eq('role', 'admin');
+      const candidateIds = (myAdmin ?? []).map((g: Db) => g.group_id)
+        .filter((id: string) => !theirGroupIds.has(id));
+      if (candidateIds.length) {
+        const { data: rows } = await admin.from('social_groups')
+          .select('id, name').in('id', candidateIds);
+        inviteGroups = (rows ?? []).map((g: Db) => ({ id: g.id, name: g.name }));
+      }
+    }
     return {
       profile: {
         ...pub(targetProf, avatarUrls.get(target) ?? null),
-        relation,
+        relation, status,
         sharedGroups: (sharedGroupRows ?? []).map((g: Db) => ({ id: g.id, name: g.name })),
-        achievements, recentPosts, friendsCount,
+        achievements: seeAchievements ? achievements : null,
+        seasons, mutualFriends, inviteGroups,
+        recentPosts, friendsCount,
         memberSince: targetProf.created_at,
       },
     };
@@ -638,4 +733,106 @@ export const redeemInviteCode = createServerFn({ method: 'POST' }).middleware([r
     if (error && error.code !== '23505') throw new Error('Não consegui usar o convite.');
     if (!error) await notifyFriendPush(invite.owner_id, myProf, 'amizade-aceita');
     return { ok: true };
+  });
+
+/** Status do dia: manual, expira sozinho (só vale na data marcada). */
+export const setSocialStatus = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    kind: z.enum(['treinei', 'descanso', 'mais-tarde']).nullable(),
+    today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = context.userId; const s = db(context);
+    const prof = await requireProfile(s, me);
+    if (prof.paused) throw new Error('Seu social está pausado. Despause para marcar status.');
+    const { error } = await s.from('social_profile_extras').upsert({
+      user_id: me,
+      status_kind: data.kind, status_date: data.kind ? data.today : null,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+    if (error) throw new Error('Não consegui salvar o status agora.');
+    return { ok: true };
+  });
+
+/** Privacidade granular: quem vê meu status e minhas conquistas. */
+export const updateProfilePrivacy = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    statusVisibility: z.enum(['amigos', 'granja', 'ninguem']),
+    achievementsVisibility: z.enum(['amigos', 'granja', 'ninguem']),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = context.userId; const s = db(context);
+    await requireProfile(s, me);
+    const { error } = await s.from('social_profile_extras').upsert({
+      user_id: me,
+      status_visibility: data.statusVisibility,
+      achievements_visibility: data.achievementsVisibility,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+    if (error) throw new Error('Não consegui salvar a privacidade agora.');
+    return { ok: true };
+  });
+
+/** Link/QR do perfil: token revogável, só o hash fica no banco. Gerar de
+ *  novo troca o token e invalida o link antigo na hora. */
+export const createProfileLink = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const me = context.userId; const s = db(context);
+    const prof = await requireProfile(s, me);
+    if (prof.paused) throw new Error('Seu social está pausado. Despause para gerar o link.');
+    const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const token = [...crypto.getRandomValues(new Uint8Array(24))]
+      .map(b => alphabet[b % alphabet.length]).join('');
+    const { error } = await s.from('social_profile_links').upsert({
+      owner_id: me, token_hash: await sha256Hex(token), created_at: new Date().toISOString(),
+    }, { onConflict: 'owner_id' });
+    if (error) throw new Error('Não consegui gerar o link agora.');
+    return { token };
+  });
+
+export const revokeProfileLink = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const s = db(context); await requireProfile(s, context.userId);
+    await s.from('social_profile_links').delete().eq('owner_id', context.userId);
+    return { ok: true };
+  });
+
+/** Abrir o link/QR de alguém: vira pedido de amizade (quem gerou consentiu
+ *  em ser achado; quem abre consente em pedir). Aceite continua manual.
+ *  Bloqueio/pausa/sem perfil: mesma resposta vaga, sem vazar quem é. */
+export const redeemProfileLink = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ token: z.string().min(24).max(24) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = context.userId;
+    const myProf = await requireProfile(db(context), me);
+    if (myProf.paused) throw new Error('Seu social está pausado. Despause para usar o link.');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const admin = supabaseAdmin as Db;
+    const { data: link } = await admin.from('social_profile_links')
+      .select('owner_id').eq('token_hash', await sha256Hex(data.token.trim().toUpperCase())).maybeSingle();
+    if (!link) throw new Error('Link inválido ou revogado.');
+    if (link.owner_id === me) throw new Error('Esse link é seu. Manda pra quem você quer na granja.');
+    const owner = link.owner_id as string;
+    const [{ data: blocked }, { data: ownerProf }, { data: existing }] = await Promise.all([
+      admin.from('blocks').select('blocker_id')
+        .or(`and(blocker_id.eq.${me},blocked_id.eq.${owner}),and(blocker_id.eq.${owner},blocked_id.eq.${me})`)
+        .limit(1),
+      admin.from('social_profiles').select('user_id, username, display_name, paused')
+        .eq('user_id', owner).maybeSingle(),
+      admin.from('friendships').select('status, requested_by, expires_at').match(pair(me, owner)).maybeSingle(),
+    ]);
+    if (blocked?.length || !ownerProf || ownerProf.paused) throw new Error('Link inválido ou revogado.');
+    const person = { userId: owner, username: ownerProf.username, displayName: ownerProf.display_name };
+    if (existing?.status === 'amigos') return { person, state: 'amigos' as const };
+    if (existing?.status === 'pendente' && Date.parse(existing.expires_at) > Date.now()) {
+      return { person, state: existing.requested_by === me ? 'pedido-enviado' as const : 'pedido-recebido' as const };
+    }
+    if (existing) await admin.from('friendships').delete().match(pair(me, owner));
+    const { error } = await admin.from('friendships').insert({
+      ...pair(me, owner), requested_by: me,
+      expires_at: new Date(Date.now() + FRIEND_REQUEST_EXPIRY_MS).toISOString(),
+    });
+    if (error) throw new Error(rateMsg(error, 'Não consegui enviar o pedido agora.'));
+    await notifyFriendPush(owner, myProf, 'pedido-amizade');
+    return { person, state: 'pedido-enviado' as const };
   });

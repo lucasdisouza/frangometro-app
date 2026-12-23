@@ -240,3 +240,16 @@
 .social-profile-actions{display:flex;flex-wrap:wrap;gap:8px}
 .social-profile-actions>*{flex:1 1 140px;min-height:52px;
   display:inline-flex;align-items:center;justify-content:center;gap:6px}
+
+/* Pacote perfil social: status do dia, privacidade, QR/link, temporadas. */
+.social-profile-status{justify-self:start;background:var(--card);border:1px solid var(--border);
+  border-radius:999px;padding:3px 10px;font-size:13px!important;font-weight:700}
+.social-profile-seasons{display:grid;gap:8px}
+.social-profile-extra{display:grid;gap:8px;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:12px}
+.social-profile-extra .e-muted{margin:0}
+.social-profile-extra .social-actions{display:flex;flex-wrap:wrap;gap:8px}
+.social-profile-extra .social-actions>*{flex:1 1 130px;min-height:48px}
+.social-profile-extra select{min-height:48px;width:100%}
+.social-qr{width:180px;height:180px;justify-self:center;background:#fff;border-radius:12px;padding:0}
+.social-qr rect{fill:#14130e}

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Award, Ban, Check, Flag, Trophy, UserPlus, Users, X } from 'lucide-react';
+import { Award, Ban, Check, Flag, Share2, Trophy, UserPlus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet } from './electric-parts';
 import { initialsOf } from './frangada-rules';
-import { PROFILE_RELATION_LABELS, type ProfileRelation } from '@/lib/social-profile-rules';
+import { PROFILE_RELATION_LABELS, STATUS_LABELS, type ProfileRelation, type StatusKind } from '@/lib/social-profile-rules';
 import { getSocialProfile, reportSocial, socialFriendAction } from '@/lib/social.functions';
+import { createGroupInvite } from '@/lib/competition.functions';
+import { inviteMessage } from '@/lib/social-growth';
 
 // Perfil social ao tocar numa pessoa (amigo, membro da granja, pedido,
 // ranking, feed): foto, nome, @, bio, relação, conquistas e últimos
@@ -42,11 +44,15 @@ export function PersonTap({ person, onOpen, children }: {
 
 type ProfileView = SocialPerson & {
   bio: string; relation: ProfileRelation;
+  status: StatusKind | null;
   sharedGroups: { id: string; name: string }[];
   achievements: {
     workouts: number; restDays: number; streak: number;
     badges: { id: string; label: string; hint: string }[];
-  };
+  } | null;
+  seasons: { challengesJoined: number; challengesFinished: number; titles: string[] } | null;
+  mutualFriends: { userId: string; username: string; displayName: string }[];
+  inviteGroups: { id: string; name: string }[];
   recentPosts: { id: string; kind: string; text: string; createdAt: string; photoUrl: string | null }[];
   friendsCount: number | null;
   memberSince: string;
@@ -91,6 +97,19 @@ export function SocialProfileSheet({ userId, today, onClose, onChanged }: {
     } finally { setBusy(false); }
   };
 
+  const [inviteNotice, setInviteNotice] = useState('');
+  const inviteToGroup = async (group: { id: string; name: string }) => {
+    if (!profile) return;
+    setBusy(true); setInviteNotice('');
+    try {
+      const r = await createGroupInvite({ data: { groupId: group.id } });
+      const text = inviteMessage(group.name, r.code);
+      if (navigator.share) { await navigator.share({ text }).catch(() => undefined); setInviteNotice(`Convite de "${group.name}" pronto pra mandar (código ${r.code}, vale 7 dias).`); }
+      else { await navigator.clipboard?.writeText(text); setInviteNotice(`Convite de "${group.name}" copiado (código ${r.code}, vale 7 dias). Cola onde quiser mandar.`); }
+    } catch { setInviteNotice('Não consegui gerar o convite agora.'); }
+    finally { setBusy(false); }
+  };
+
   const report = async () => {
     if (!profile) return;
     setBusy(true);
@@ -113,13 +132,14 @@ export function SocialProfileSheet({ userId, today, onClose, onChanged }: {
       {userId && <Button variant="tool" size="touch" className="e-wide e-outline"
         onClick={() => void load(userId)}>Tentar de novo</Button>}
     </div>}
-    {state === 'ok' && profile && a && <div className="social-profile">
+    {state === 'ok' && profile && <div className="social-profile">
       <div className="social-profile-head">
         <PersonAvatar person={profile} size="lg" />
         <div className="social-profile-who">
           <strong>{profile.displayName}</strong>
           <span>@{profile.username}</span>
           <span className="social-profile-relation">{PROFILE_RELATION_LABELS[profile.relation]}</span>
+          {profile.status && <span className="social-profile-status">{STATUS_LABELS[profile.status]}</span>}
         </div>
       </div>
       {profile.bio
@@ -132,13 +152,18 @@ export function SocialProfileSheet({ userId, today, onClose, onChanged }: {
       {profile.sharedGroups.length > 0 && <p className="social-profile-groups">
         <Users aria-hidden /> Vocês dividem: {profile.sharedGroups.map(g => g.name).join(' · ')}
       </p>}
+      {profile.mutualFriends.length > 0 && <p className="e-muted">
+        Amigos em comum: {profile.mutualFriends.map(f => `${f.displayName} (@${f.username})`).join(' · ')}
+      </p>}
 
       <section aria-label="Conquistas">
         <span className="e-label"><Trophy aria-hidden /> CONQUISTAS NA GRANJA</span>
-        {a.workouts + a.restDays === 0
-          ? <p className="e-muted">{profile.sharedGroups.length > 0
-              ? 'Ainda sem check-in em desafio. O primeiro é o que o sofá mais teme.'
-              : 'Conquistas de desafio aparecem quando vocês dividirem um grupo. Constância primeiro, troféu depois.'}</p>
+        {!a
+          ? <p className="e-muted">Conquistas escondidas pela privacidade da pessoa. Cada um mostra o que quer.</p>
+          : a.workouts + a.restDays === 0
+          ? <p className="e-muted">{profile.relation === 'amigo' || profile.relation === 'buscavel'
+              ? 'Conquistas de desafio aparecem quando vocês dividem um grupo. Constância primeiro, troféu depois.'
+              : 'Ainda sem check-in em desafio. O primeiro é o que o sofá mais teme.'}</p>
           : <>
             <div className="social-profile-stats">
               <div><strong>{a.workouts}</strong><span>treinos</span></div>
@@ -149,6 +174,15 @@ export function SocialProfileSheet({ userId, today, onClose, onChanged }: {
               {a.badges.map(b => <li key={b.id}><Award aria-hidden /><span><strong>{b.label}</strong><small>{b.hint}</small></span></li>)}
             </ul>}
           </>}
+        {profile.seasons && profile.seasons.challengesJoined > 0 && <div className="social-profile-seasons">
+          <p className="e-muted" style={{ margin: 0 }}>
+            Temporadas: {profile.seasons.challengesJoined} {profile.seasons.challengesJoined === 1 ? 'desafio' : 'desafios'}
+            {' · '}{profile.seasons.challengesFinished} {profile.seasons.challengesFinished === 1 ? 'terminado' : 'terminados'}
+          </p>
+          {profile.seasons.titles.length > 0 && <ul className="social-profile-badges">
+            {profile.seasons.titles.map(t => <li key={t}><Trophy aria-hidden /><span><strong>{t}</strong></span></li>)}
+          </ul>}
+        </div>}
       </section>
 
       {profile.recentPosts.length > 0 && <section aria-label="Últimos check-ins">
@@ -160,6 +194,15 @@ export function SocialProfileSheet({ userId, today, onClose, onChanged }: {
           <small className="e-muted">{new Date(post.createdAt).toLocaleDateString('pt-BR')}
             {post.kind === 'treino' ? ' · check-in de treino' : ''}</small>
         </article>)}
+      </section>}
+
+      {profile.inviteGroups.length > 0 && <section aria-label="Convidar para grupo">
+        <span className="e-label"><Users aria-hidden /> CONVIDAR PRA SUA GRANJA</span>
+        <div className="social-actions social-profile-actions">
+          {profile.inviteGroups.map(g => <Button key={g.id} variant="tool" size="touch" disabled={busy}
+            onClick={() => void inviteToGroup(g)}><Share2 />Convidar pra {g.name}</Button>)}
+        </div>
+        {inviteNotice && <p role="status" className="social-warn">{inviteNotice}</p>}
       </section>}
 
       <p className="e-muted">Peso, dieta, carga e localização nunca aparecem no perfil. Só o que a pessoa posta e os check-ins dos grupos que vocês dividem.</p>

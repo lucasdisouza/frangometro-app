@@ -1,6 +1,6 @@
 import { Component, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Ban, BellRing, Camera, Check, Flag, Search, Trash2, UserPlus, Users, X } from 'lucide-react';
+import { Ban, BellRing, Camera, Check, Flag, Link2, QrCode, Search, Share2, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCloud } from './cloud-provider';
 import { useComplete } from './complete-state';
@@ -14,19 +14,27 @@ import { PersonAvatar, PersonTap, SocialProfileSheet } from './social-profile';
 import { REACTION_KINDS, REACTION_LABELS } from '@/lib/social-store';
 import { raelPostPhrase } from '@/lib/rael-phrases';
 import {
-  activateSocial, createSocialPost, deleteSocialIdentity, deleteSocialPost,
-  getSocialState, reactSocial, reportSocial, searchSocialUser, sendSocialNudge,
-  socialFriendAction, updateSocialAvatar, updateSocialProfile,
+  activateSocial, createProfileLink, createSocialPost, deleteSocialIdentity, deleteSocialPost,
+  getSocialState, reactSocial, redeemProfileLink, reportSocial, revokeProfileLink, searchSocialUser,
+  sendSocialNudge, setSocialStatus, socialFriendAction, updateProfilePrivacy, updateSocialAvatar,
+  updateSocialProfile,
 } from '@/lib/social.functions';
+import {
+  PROFILE_LINK_TOKEN_RE, STATUS_KINDS, STATUS_LABELS, VISIBILITY_LABELS,
+  profileLinkTokenFromSearch, profileLinkUrl,
+  type ProfileVisibility, type StatusKind,
+} from '@/lib/social-profile-rules';
+import { FRANGOMETRO_URL } from '@/lib/social-growth';
+import qrcode from 'qrcode-generator';
 
-type Person = { userId: string; username: string; displayName: string; bio: string; discoverable: boolean; paused: boolean; avatarUrl?: string | null; nudgesEnabled?: boolean };
+type Person = { userId: string; username: string; displayName: string; bio: string; discoverable: boolean; paused: boolean; avatarUrl?: string | null; status?: StatusKind | null; nudgesEnabled?: boolean };
 type FeedPost = {
   id: string; authorId: string; kind: string; text: string; createdAt: string;
   photoUrl?: string | null;
   author: Person; reactions: { counts: Record<string, number>; mine: string | null };
 };
 type SocialState = {
-  profile: (Person & { shareWorkouts: boolean }) | null;
+  profile: (Person & { shareWorkouts: boolean; status: StatusKind | null; statusVisibility: ProfileVisibility; achievementsVisibility: ProfileVisibility; hasProfileLink: boolean }) | null;
   friends: Person[]; incoming: Person[]; outgoing: Person[]; blocked: Person[]; feed: FeedPost[];
   nudgesSentToday: string[]; nudgesReceived: Person[];
 };
@@ -34,6 +42,18 @@ type SocialState = {
 const REPORT_LABELS: Record<string, string> = {
   assedio: 'Assédio', spam: 'Spam', 'conteudo-inadequado': 'Conteúdo inadequado', outro: 'Outro',
 };
+
+/** QR do link do perfil, desenhado no aparelho (nada sai pra serviço externo). */
+function ProfileQr({ url }: { url: string }) {
+  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  const n = qr.getModuleCount(); const quiet = 2; const size = n + quiet * 2;
+  const rects = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (qr.isDark(y, x)) rects.push(<rect key={`${x}-${y}`} x={x + quiet} y={y + quiet} width={1.02} height={1.02} />);
+  }
+  return <svg className="social-qr" viewBox={`0 0 ${size} ${size}`} role="img"
+    aria-label="QR code do link do seu perfil">{rects}</svg>;
+}
 
 function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const cloud = useCloud(); const c = useComplete();
@@ -50,9 +70,11 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const [raelPhraseIndex, setRaelPhraseIndex] = useState(0);
   const [reporting, setReporting] = useState<string | null>(null);
   const [viewingId, setViewingId] = useState<string | null>(null);
+  const [linkToken, setLinkToken] = useState('');
+  const [linkNotice, setLinkNotice] = useState('');
 
   const load = useCallback(async () => {
-    try { const r = await getSocialState() as Partial<SocialState>;
+    try { const r = await getSocialState({ data: { today: c.today } }) as Partial<SocialState>;
       // Foto que já existia só neste aparelho sobe sozinha uma vez, pra
       // amigo e granja verem sem a pessoa precisar escolher de novo.
       const local = readAvatar();
@@ -60,7 +82,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
         try {
           const path = await uploadAvatarPhoto(local);
           await updateSocialAvatar({ data: { avatarPath: path } });
-          const r2 = await getSocialState() as Partial<SocialState>;
+          const r2 = await getSocialState({ data: { today: c.today } }) as Partial<SocialState>;
           if (r2.profile) r.profile = r2.profile;
         } catch { /* tenta de novo na próxima abertura */ }
       }
@@ -68,9 +90,29 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
       window.dispatchEvent(new Event(FRIEND_REQUEST_REFRESH_EVENT));
       setError(''); }
     catch (e) { setError(e instanceof Error ? e.message : 'Não consegui abrir o social agora.'); }
-  }, []);
+  }, [c.today]);
   useEffect(() => { if (cloud.session) void load(); }, [cloud.session, load]);
   useEffect(() => { if (cloud.accountName && !displayName) setDisplayName(cloud.accountName); }, [cloud.accountName, displayName]);
+  // Link/QR do perfil (?perfil=TOKEN): vira pedido de amizade uma vez e
+  // limpa a URL, pra recarregar não repetir.
+  useEffect(() => {
+    if (!cloud.session || !state?.profile) return;
+    const token = profileLinkTokenFromSearch(window.location.search);
+    if (!token) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    void (async () => {
+      try {
+        const r = await redeemProfileLink({ data: { token } });
+        setLinkNotice(r.state === 'amigos'
+          ? `Você e @${r.person.username} já são amigos.`
+          : r.state === 'pedido-recebido'
+            ? `@${r.person.username} já te pediu amizade: aceita ali em Pedidos pra você.`
+            : `Pedido enviado pra @${r.person.username}. Quando aceitar, vocês veem o feed um do outro.`);
+        await load();
+      } catch (e) { setLinkNotice(e instanceof Error ? e.message : 'Link inválido ou revogado.'); }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cloud.session, !!state?.profile]);
 
   const run = async (fn: () => Promise<unknown>, after?: () => void) => {
     setBusy(true); setError(''); setNotice('');
@@ -113,6 +155,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
     <label className="c-checkbox"><input type="checkbox" checked={discoverable} onChange={e => setDiscoverable(e.target.checked)} />Amigos podem me achar buscando meu @ exato</label>
     <label className="c-checkbox"><input type="checkbox" checked={adult} onChange={e => setAdult(e.target.checked)} />Tenho 18 anos ou mais e aceito participar do social</label>
     {error && <p role="alert" className="e-auth-error">{error}</p>}
+    {linkNotice && <p role="status" className="social-warn">{linkNotice}</p>}
     <Button variant="app" size="touch" className="e-wide" disabled={busy || !adult || username.trim().length < 3 || !displayName.trim()}
       onClick={() => void run(() => activateSocial({ data: { username, displayName, bio, discoverable, adult: true } }))}>
       <Users />Ativar meu perfil de amigos
@@ -134,7 +177,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
         <PersonAvatar person={p} />
         <span className="social-person-who">
           <strong>{p.displayName}</strong>
-          <span>@{p.username}{pedido ? ' quer ser seu amigo' : ''}</span>
+          <span>@{p.username}{pedido ? ' quer ser seu amigo' : ''}{p.status ? ` · ${STATUS_LABELS[p.status]}` : ''}</span>
           {p.bio && <small>{p.bio}</small>}
         </span>
       </PersonTap>
@@ -296,6 +339,54 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
         onClick={() => void run(() => updateSocialProfile({ data: { displayName: displayName || me.displayName, bio: bio || me.bio, discoverable: me.discoverable, shareWorkouts: me.shareWorkouts, paused: me.paused, nudgesEnabled: me.nudgesEnabled !== false } }))}>
         Salvar nome e bio
       </Button>
+      <div className="social-profile-extra">
+        <strong>Status de hoje</strong>
+        <p className="e-muted">Manual e só de hoje: amanhã some sozinho. Quem vê: {VISIBILITY_LABELS[me.statusVisibility].toLowerCase()}.</p>
+        <div className="social-actions" role="group" aria-label="Status de hoje">
+          {STATUS_KINDS.map(kind => <Button key={kind} variant="tool" size="touch" disabled={busy || me.paused}
+            aria-pressed={me.status === kind} data-active={me.status === kind}
+            onClick={() => void run(() => setSocialStatus({ data: { kind: me.status === kind ? null : kind, today: c.today } }))}>
+            {STATUS_LABELS[kind]}</Button>)}
+        </div>
+      </div>
+      <div className="social-profile-extra">
+        <strong>Privacidade do perfil</strong>
+        <label className="e-field">Quem vê meu status
+          <select value={me.statusVisibility} disabled={busy}
+            onChange={e => void run(() => updateProfilePrivacy({ data: { statusVisibility: e.target.value as ProfileVisibility, achievementsVisibility: me.achievementsVisibility } }))}>
+            {(Object.keys(VISIBILITY_LABELS) as ProfileVisibility[]).map(v =>
+              <option key={v} value={v}>{VISIBILITY_LABELS[v]}</option>)}
+          </select></label>
+        <label className="e-field">Quem vê minhas conquistas
+          <select value={me.achievementsVisibility} disabled={busy}
+            onChange={e => void run(() => updateProfilePrivacy({ data: { statusVisibility: me.statusVisibility, achievementsVisibility: e.target.value as ProfileVisibility } }))}>
+            {(Object.keys(VISIBILITY_LABELS) as ProfileVisibility[]).map(v =>
+              <option key={v} value={v}>{VISIBILITY_LABELS[v]}</option>)}
+          </select></label>
+        <p className="e-muted">Peso, dieta, carga e localização nunca aparecem, em nenhum nível.</p>
+      </div>
+      <div className="social-profile-extra">
+        <strong><QrCode aria-hidden /> Meu link e QR</strong>
+        <p className="e-muted">Quem abrir vira pedido de amizade pra você aceitar. Revogar mata o link na hora; gerar outro troca o código.</p>
+        {linkToken && PROFILE_LINK_TOKEN_RE.test(linkToken) && <>
+          <ProfileQr url={profileLinkUrl(FRANGOMETRO_URL, linkToken)} />
+          <p className="e-muted" style={{ overflowWrap: 'anywhere' }}>{profileLinkUrl(FRANGOMETRO_URL, linkToken)}</p>
+        </>}
+        <div className="social-actions">
+          <Button variant="tool" size="touch" disabled={busy || me.paused}
+            onClick={() => void run(async () => { const r = await createProfileLink(); setLinkToken(r.token); })}>
+            <Link2 />{me.hasProfileLink ? 'Gerar link novo' : 'Gerar meu link'}</Button>
+          {linkToken && <Button variant="tool" size="touch" disabled={busy}
+            onClick={() => { const url = profileLinkUrl(FRANGOMETRO_URL, linkToken);
+              const text = `Me adiciona no Frangômetro (@${me.username}): ${url}`;
+              if (navigator.share) void navigator.share({ text }).catch(() => undefined);
+              else void navigator.clipboard?.writeText(text); }}>
+            <Share2 />Compartilhar</Button>}
+          {me.hasProfileLink && <Button variant="tool" size="touch" disabled={busy}
+            onClick={() => void run(() => revokeProfileLink(), () => setLinkToken(''))}>
+            Revogar link</Button>}
+        </div>
+      </div>
       <Button variant="tool" size="touch" className="e-wide e-outline" disabled={busy}
         onClick={() => { if (window.confirm('Apagar seu perfil social inteiro? Posts, amizades, grupos que você criou, desafios, check-ins e fotos somem. Treino e dieta ficam.')) void run(() => deleteSocialIdentity()); }}>
         <Trash2 />Apagar meu social

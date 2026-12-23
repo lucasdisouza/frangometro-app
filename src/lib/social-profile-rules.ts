@@ -81,3 +81,76 @@ export function profileAchievements(checkins: ProfileCheckin[], today: string): 
   if (streak >= 3) badges.push({ id: 'sequencia', label: `${streak} dias seguidos`, hint: 'Check-in atrás de check-in, sem falhar com o sofá.' });
   return { workouts, restDays, streak, badges };
 }
+
+// --- Pacote perfil social: status do dia, privacidade, link/QR, temporadas ---
+
+export type StatusKind = 'treinei' | 'descanso' | 'mais-tarde';
+export const STATUS_KINDS: StatusKind[] = ['treinei', 'descanso', 'mais-tarde'];
+export const STATUS_LABELS: Record<StatusKind, string> = {
+  treinei: 'Treinei hoje',
+  descanso: 'Descanso hoje',
+  'mais-tarde': 'Vou mais tarde',
+};
+
+export type ProfileVisibility = 'amigos' | 'granja' | 'ninguem';
+export const VISIBILITY_LABELS: Record<ProfileVisibility, string> = {
+  amigos: 'Só amigos',
+  granja: 'Amigos e minha granja',
+  ninguem: 'Ninguém',
+};
+
+/**
+ * Quem vê status/conquistas conforme a escolha da pessoa. 'amigos' = só
+ * amizade aceita; 'granja' = amigo ou quem divide grupo; 'ninguem' = só a
+ * própria pessoa. Pedido pendente e buscável nunca veem, em nenhum nível:
+ * status é do dia e conquista é histórico, não vitrine pra estranho.
+ */
+export function canSeeProfileExtra(visibility: ProfileVisibility, relation: ProfileRelation): boolean {
+  if (relation === 'eu') return true;
+  if (visibility === 'ninguem') return false;
+  if (relation === 'amigo') return true;
+  return visibility === 'granja' && relation === 'grupo';
+}
+
+/** Status é manual e do dia: vale só na data em que a pessoa marcou. */
+export function statusOfDay(
+  kind: string | null | undefined,
+  date: string | null | undefined,
+  today: string,
+): StatusKind | null {
+  if (!kind || date !== today) return null;
+  return (STATUS_KINDS as string[]).includes(kind) ? kind as StatusKind : null;
+}
+
+/** Token do link/QR do perfil: 24 chars do alfabeto sem ambiguidade. */
+export const PROFILE_LINK_TOKEN_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{24}$/;
+export function profileLinkUrl(origin: string, token: string): string {
+  return `${origin.replace(/\/$/, '')}/frangada?perfil=${token}`;
+}
+export function profileLinkTokenFromSearch(search: string): string | null {
+  const token = new URLSearchParams(search).get('perfil')?.trim().toUpperCase() ?? '';
+  return PROFILE_LINK_TOKEN_RE.test(token) ? token : null;
+}
+
+export type SeasonAchievement = {
+  challengesJoined: number;
+  challengesFinished: number;
+  titles: string[];
+};
+
+/**
+ * Temporadas no perfil: desafios que a pessoa entrou e os que já fecharam
+ * (ends_on < hoje) com check-in dela. Título é de constância, nunca de
+ * carga: terminou temporada = apareceu até o fim.
+ */
+export function seasonAchievements(
+  seasons: { endsOn: string; checkins: number }[],
+  today: string,
+): SeasonAchievement {
+  const finished = seasons.filter(s => s.endsOn < today && s.checkins > 0);
+  const titles: string[] = [];
+  if (finished.length >= 1) titles.push('Terminou uma temporada');
+  if (finished.length >= 3) titles.push('Veterano da granja');
+  if (seasons.length >= 5) titles.push('Colecionador de desafios');
+  return { challengesJoined: seasons.length, challengesFinished: finished.length, titles };
+}

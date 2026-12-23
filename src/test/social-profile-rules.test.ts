@@ -55,3 +55,42 @@ describe('perfil social: privacidade ao tocar numa pessoa', () => {
     expect(r.badges.map(b => b.id)).toContain('sequencia');
   });
 });
+
+import {
+  canSeeProfileExtra, profileLinkTokenFromSearch, profileLinkUrl,
+  seasonAchievements, statusOfDay,
+} from '@/lib/social-profile-rules';
+
+describe('pacote perfil: status, privacidade, link e temporadas', () => {
+  it('visibilidade: amigos só amigo, granja amigo+grupo, ninguem só eu', () => {
+    expect(canSeeProfileExtra('amigos', 'amigo')).toBe(true);
+    expect(canSeeProfileExtra('amigos', 'grupo')).toBe(false);
+    expect(canSeeProfileExtra('granja', 'grupo')).toBe(true);
+    expect(canSeeProfileExtra('granja', 'buscavel')).toBe(false);
+    expect(canSeeProfileExtra('granja', 'pedido-recebido')).toBe(false);
+    expect(canSeeProfileExtra('ninguem', 'amigo')).toBe(false);
+    expect(canSeeProfileExtra('ninguem', 'eu')).toBe(true);
+  });
+  it('status só vale no dia marcado e só kind conhecido', () => {
+    expect(statusOfDay('treinei', '2026-12-23', '2026-12-23')).toBe('treinei');
+    expect(statusOfDay('treinei', '2026-12-22', '2026-12-23')).toBeNull();
+    expect(statusOfDay('correndo', '2026-12-23', '2026-12-23')).toBeNull();
+    expect(statusOfDay(null, null, '2026-12-23')).toBeNull();
+  });
+  it('link do perfil monta e lê o token, lixo não passa', () => {
+    const token = 'ABCDEFGHJKMNPQRSTUVWXYZ2';
+    expect(profileLinkUrl('https://frangometro.frangometro.workers.dev/', token))
+      .toBe(`https://frangometro.frangometro.workers.dev/frangada?perfil=${token}`);
+    expect(profileLinkTokenFromSearch(`?perfil=${token.toLowerCase()}`)).toBe(token);
+    expect(profileLinkTokenFromSearch('?perfil=curto')).toBeNull();
+    expect(profileLinkTokenFromSearch('')).toBeNull();
+  });
+  it('temporadas: terminado só com check-in e prazo fechado', () => {
+    const r = seasonAchievements([
+      { endsOn: '2026-12-01', checkins: 5 },
+      { endsOn: '2026-12-10', checkins: 0 },
+      { endsOn: '2027-01-10', checkins: 3 },
+    ], '2026-12-23');
+    expect(r).toEqual({ challengesJoined: 3, challengesFinished: 1, titles: ['Terminou uma temporada'] });
+  });
+});
