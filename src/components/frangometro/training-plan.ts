@@ -7,7 +7,7 @@ export function plannedRoutine(plan:TrainingPlan,date:string) {if(Object.hasOwn(
 /** active: dias com atividade registrada (caminhada, Strava). Num dia sem plano, atividade conta como treino. */
 export function workoutDay(plan:TrainingPlan,history:Workout[],routines:Routine[],date:string,today:string,active?:Set<string>) {
  const done=uniqueWorkouts(history).filter(w=>dateKey(w.start)===date);const id=plannedRoutine(plan,date);const routine=routines.find(r=>r.id===id);
- const status=done.length?'trained':id==='rest'?'rest':routine?(date<today?'missed':'planned'):active?.has(date)&&date<=today?'trained':'none';
+ const status=done.length?'trained':id==='rest'||(id&&!routine)?'rest':routine?(date<today?'missed':'planned'):active?.has(date)&&date<=today?'trained':'none';
  return {date,done,routine,status} as const;
 }
 export function monthDates(month:string) {const [year=2026,m=1]=month.split('-').map(Number);return Array.from({length:new Date(year,m,0).getDate()},(_,i)=>`${month}-${String(i+1).padStart(2,'0')}`);}

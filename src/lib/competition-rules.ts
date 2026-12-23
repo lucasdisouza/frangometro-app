@@ -56,8 +56,12 @@ export function challengeStatus(c: Pick<Challenge, 'startsOn' | 'endsOn'>, today
   return 'rolando';
 }
 /** Meta pessoal do período inteiro: meta semanal × semanas do desafio. */
+export function challengeDays(c: Pick<Challenge, 'startsOn' | 'endsOn'>): number {
+  return Math.max(1, Math.round((parseDay(c.endsOn) - parseDay(c.startsOn)) / DAY_MS) + 1);
+}
+/** Meta proporcional aos dias: 30 dias não é 5 semanas (meta 7 = 30, não 35). */
 export function expectedWorkouts(weeklyGoal: number, c: Pick<Challenge, 'startsOn' | 'endsOn'>): number {
-  return weeklyGoal * challengeWeeks(c);
+  return Math.max(1, Math.round((weeklyGoal * challengeDays(c)) / 7));
 }
 export function validWeeklyGoal(n: number): boolean {
   return Number.isInteger(n) && n >= WEEKLY_GOAL_MIN && n <= WEEKLY_GOAL_MAX;
@@ -101,7 +105,8 @@ export function standings(challenge: Challenge, participants: Participant[], che
         const from = dateKey(new Date(parseDay(challenge.startsOn) + w * 7 * DAY_MS));
         const to = dateKey(new Date(parseDay(challenge.startsOn) + (w * 7 + 6) * DAY_MS));
         const inWeek = days.filter(k => k.kind === 'treino' && k.localDate >= from && k.localDate <= to).length;
-        if (inWeek >= p.weeklyGoal) weekBonuses++;
+        const blockDays = Math.max(1, Math.min(7, challengeDays(challenge) - w * 7));
+        if (inWeek >= Math.ceil((p.weeklyGoal * blockDays) / 7)) weekBonuses++;
       }
       // Bônus da foto de prova: +2 por treino contado com foto visível.
       // Treino além da meta não soma (anti-excesso vale pra foto também).
@@ -109,8 +114,11 @@ export function standings(challenge: Challenge, participants: Participant[], che
         .sort((a, b) => a.localDate.localeCompare(b.localDate)).slice(0, expected);
       const photos = countedDays.filter(k => k.hasPhoto).length;
       const photoBonus = photos * POINTS.foto;
+      // Descanso conta sem farm: teto = dias de folga da própria meta.
+      const restCap = Math.max(0, challengeDays(challenge) - expected);
       const points = Math.min(workouts, expected) * POINTS.treino
-        + restDays * POINTS.descanso + weekBonuses * POINTS.metaSemana + photoBonus;
+        + Math.min(restDays, restCap) * POINTS.descanso
+        + weekBonuses * POINTS.metaSemana + photoBonus;
       return {
         userId: p.userId, teamName: p.teamName, weeklyGoal: p.weeklyGoal,
         workouts, countedWorkouts, expected,
@@ -140,10 +148,12 @@ export function teamStandings(rows: Standing[]): TeamStanding[] {
   const byTeam = new Map<string, Standing[]>();
   for (const r of rows) {
     if (!r.teamName) continue;
-    byTeam.set(r.teamName, [...(byTeam.get(r.teamName) ?? []), r]);
+    // "Frangos", "frangos" e "Frangôs" são a mesma equipe.
+    const key = r.teamName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    byTeam.set(key, [...(byTeam.get(key) ?? []), r]);
   }
-  return [...byTeam.entries()].map(([teamName, members]) => ({
-    teamName,
+  return [...byTeam.values()].map(members => ({
+    teamName: members[0].teamName!,
     members: members.length,
     percent: Math.round(members.reduce((s, r) => s + r.percent, 0) / members.length),
     points: members.reduce((s, r) => s + r.points, 0),

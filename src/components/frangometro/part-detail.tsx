@@ -56,7 +56,7 @@ export function PartDetail({ part, onAdd }: { part: PartName; onAdd: (open: stri
   } else {
     const list = activitiesOn(j.records, c.history, date);
     const minutes = list.reduce((n, e) => n + e.minutes, 0);
-    const st = activityStatus(minutes, c.plannedFor(date) === 'rest');
+    const st = activityStatus(minutes, !c.plannedFor(date) || c.plannedFor(date) === 'rest');
     summary = st.reason === 'rest' && minutes < ACTIVITY_GOAL_MIN ? `Dia de descanso · conta cheio (${scorePartGoals.Atividade}/${scorePartGoals.Atividade}) · ${fmt(minutes)} min` : `${fmt(minutes)} min · meta ${ACTIVITY_GOAL_MIN} min`;
     rows = list.map(e => ({ key: e.id, title: e.name, meta: `${exerciseLine(e, c.baseData.weight)}`, side: e.source, tools: e.kind === 'activity' ? e.id : undefined }));
     empty = st.reason === 'rest' ? 'Hoje é descanso no seu plano: a atividade conta cheio mesmo sem registro. Se você se mexer, aparece aqui.' : 'Nenhuma atividade ou treino neste dia ainda.';

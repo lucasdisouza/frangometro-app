@@ -120,3 +120,32 @@ describe('comentários e reações no check-in', () => {
     expect(checkinReactionSummary([], 'k1', 'me')).toEqual({ counts: {}, mine: null });
   });
 });
+
+describe('furos de borda', () => {
+  const c30 = { id: 'c', groupId: 'g', title: 'T', mode: 'constancia' as const, startsOn: '2026-12-01', endsOn: '2026-12-30', cooperativeTargetPercent: 80 };
+  it('30 dias: meta 7 espera 30 (não 35), meta 3 espera 13', () => {
+    expect(expectedWorkouts(7, c30)).toBe(30);
+    expect(expectedWorkouts(3, c30)).toBe(13);
+  });
+  it('descanso não vira farm de pontos além da folga da meta', () => {
+    const p = [{ challengeId: 'c', userId: 'u', weeklyGoal: 1, teamName: null }];
+    const ks = Array.from({ length: 7 }, (_, i) => ({
+      id: String(i), challengeId: 'c', userId: 'u',
+      localDate: `2026-12-0${i + 1}`, kind: i === 0 ? 'treino' as const : 'descanso' as const,
+      source: 'manual' as const, invalidated: false,
+    }));
+    const c7 = { ...c30, endsOn: '2026-12-07' };
+    // 1 treino (10) + bônus meta (15) + descanso teto 6×5=30
+    expect(standings(c7, p, ks)[0].points).toBe(55);
+    const p7 = [{ challengeId: 'c', userId: 'u', weeklyGoal: 7, teamName: null }];
+    expect(standings(c7, p7, ks)[0].points).toBe(10);
+  });
+  it('equipe fragmentada por caixa/acento junta', () => {
+    const rows = [
+      { userId: 'a', teamName: 'Frangos', weeklyGoal: 3, workouts: 1, countedWorkouts: 1, expected: 3, percent: 33, points: 10, restDays: 0, lastCheckin: null, photos: 0, photoBonus: 0 },
+      { userId: 'b', teamName: 'frangôs', weeklyGoal: 3, workouts: 1, countedWorkouts: 1, expected: 3, percent: 33, points: 10, restDays: 0, lastCheckin: null, photos: 0, photoBonus: 0 },
+    ];
+    expect(teamStandings(rows)).toHaveLength(1);
+    expect(teamStandings(rows)[0].members).toBe(2);
+  });
+});

@@ -15,12 +15,12 @@ const hasTraining = (ids: string[]) => ids.some(id => id && id !== REST);
 /** Dias da semana: 7 posições começando na segunda; vazio vira descanso. */
 export function weeklyPlan(plan: TrainingPlan, today: string, byDay: string[]): TrainingPlan | null {
   const days = Array.from({ length: 7 }, (_, i) => byDay[i] || REST);
-  if (!hasTraining(days)) return null;
+  // Semana toda de descanso (férias, lesão) é plano válido, sem penalidade.
   return { ...plan, start: mondayOnOrBefore(today), days };
 }
 /** Sequência rotativa que recomeça hoje. */
 export function sequencePlan(plan: TrainingPlan, today: string, sequence: string[]): TrainingPlan | null {
-  return hasTraining(sequence) ? { ...plan, start: today, days: sequence } : null;
+  return sequence.length ? { ...plan, start: today, days: sequence.map(id => id || REST) } : null;
 }
 /** Datas avulsas: troca as exceções de hoje em diante, sem mexer na rotação nem nas datas passadas. */
 export function datePlan(plan: TrainingPlan, entries: { date: string; routineId: string }[], today: string): TrainingPlan | null {
