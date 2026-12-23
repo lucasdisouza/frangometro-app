@@ -7,17 +7,18 @@ import { useComplete } from './complete-state';
 import { shareableWorkoutPost, sensitiveWarnings } from './social-rules';
 import { CompetitionPanel } from './competition';
 import { FRIEND_REQUEST_REFRESH_EVENT } from './friend-request-notice';
-import { initialsOf, type FrangadaView } from './frangada-rules';
-import { uploadCheckinPhoto } from './frangada-photo';
+import type { FrangadaView } from './frangada-rules';
+import { uploadCheckinPhoto, uploadSocialAvatar } from './frangada-photo';
+import { PersonAvatar, PersonTap, SocialProfileSheet } from './social-profile';
 import { REACTION_KINDS, REACTION_LABELS } from '@/lib/social-store';
 import { raelPostPhrase } from '@/lib/rael-phrases';
 import {
   activateSocial, createSocialPost, deleteSocialIdentity, deleteSocialPost,
   getSocialState, reactSocial, reportSocial, searchSocialUser,
-  socialFriendAction, updateSocialProfile,
+  socialFriendAction, updateSocialAvatar, updateSocialProfile,
 } from '@/lib/social.functions';
 
-type Person = { userId: string; username: string; displayName: string; bio: string; discoverable: boolean; paused: boolean };
+type Person = { userId: string; username: string; displayName: string; bio: string; discoverable: boolean; paused: boolean; avatarUrl?: string | null };
 type FeedPost = {
   id: string; authorId: string; kind: string; text: string; createdAt: string;
   photoUrl?: string | null;
@@ -46,6 +47,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const [photoPreview, setPhotoPreview] = useState('');
   const [raelPhraseIndex, setRaelPhraseIndex] = useState(0);
   const [reporting, setReporting] = useState<string | null>(null);
+  const [viewingId, setViewingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try { const r = await getSocialState() as Partial<SocialState>;
@@ -115,20 +117,24 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
 
   const personRow = (p: Person, actions: React.ReactNode, pedido = false) =>
     <div className={pedido ? 'social-person social-person-pedido' : 'social-person'} key={p.userId}>
-      <span className="frangada-avatar" aria-hidden="true">{initialsOf(p.displayName)}</span>
-      <div className="social-person-who">
-        <strong>{p.displayName}</strong>
-        <span>@{p.username}{pedido ? ' quer ser seu amigo' : ''}</span>
-        {p.bio && <small>{p.bio}</small>}
-      </div>
+      <PersonTap person={p} onOpen={setViewingId}>
+        <PersonAvatar person={p} />
+        <span className="social-person-who">
+          <strong>{p.displayName}</strong>
+          <span>@{p.username}{pedido ? ' quer ser seu amigo' : ''}</span>
+          {p.bio && <small>{p.bio}</small>}
+        </span>
+      </PersonTap>
       <div className="social-actions">{actions}</div>
     </div>;
 
   return <div className="ph-screen social-panel">
     <div className="social-me">
-      <span className="frangada-avatar" aria-hidden="true">{initialsOf(me.displayName)}</span>
-      <div style={{ display: 'grid' }}><strong>{me.displayName}</strong><span>@{me.username} · {state.friends.length} {state.friends.length === 1 ? 'amigo' : 'amigos'}</span>
-      {me.paused && <small>Social pausado: ninguém vê seu feed.</small>}</div></div>
+      <PersonTap person={me} onOpen={setViewingId}>
+        <PersonAvatar person={me} />
+        <span style={{ display: 'grid' }}><strong>{me.displayName}</strong><span>@{me.username} · {state.friends.length} {state.friends.length === 1 ? 'amigo' : 'amigos'}</span>
+        {me.paused && <small>Social pausado: ninguém vê seu feed.</small>}</span>
+      </PersonTap></div>
     {error && <p role="alert" className="e-auth-error">{error}</p>}
 
     {(view === 'feed' || view === 'amigos') && state.incoming.length > 0 && <section aria-label="Pedidos recebidos"><span className="e-label">PEDIDOS PRA VOCÊ</span>
@@ -170,9 +176,11 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
         ? 'Ainda sem amigos por aqui. Vai na aba Amigos, acha o @ da pessoa e manda o pedido. Quando ela aceitar, os check-ins dela aparecem aqui e os seus aparecem pra ela.'
         : 'Nenhum check-in ainda. O primeiro pode ser o seu, ali em cima: o sofá já está nervoso.'}</p></div>}
       {state.feed.map(post => <article className="social-post" key={post.id}>
-        <header><span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(post.author.displayName)}</span>
+        <header><PersonTap person={post.author} onOpen={setViewingId}>
+          <PersonAvatar person={post.author} size="sm" />
           <span className="frangada-who"><strong>{post.author.displayName}</strong>
-          <span>@{post.author.username} · {new Date(post.createdAt).toLocaleDateString('pt-BR')}{post.kind === 'treino' ? ' · check-in de treino' : ''}</span></span></header>
+          <span>@{post.author.username} · {new Date(post.createdAt).toLocaleDateString('pt-BR')}{post.kind === 'treino' ? ' · check-in de treino' : ''}</span></span>
+        </PersonTap></header>
         {post.photoUrl && <img className="frangada-post-photo" src={post.photoUrl} alt={`Foto do check-in de ${post.author.displayName}`} loading="lazy" />}
         <p>{post.text}</p>
         <div className="social-actions" role="group" aria-label="Reações">
@@ -229,6 +237,25 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
 
     <section aria-label="Meu perfil social">
       <span className="e-label">MEU PERFIL SOCIAL</span>
+      <div className="social-avatar-edit">
+        <PersonAvatar person={me} size="lg" />
+        <div>
+          <strong>Foto do perfil social</strong>
+          <p className="e-muted">Aparece pra amigo, quem divide grupo com você e quem te achar pelo @. Sem foto, vão suas iniciais. A foto é recriada no aparelho, sem localização.</p>
+          <div className="social-actions">
+            <label className="frangada-photo-pick"><Camera aria-hidden="true" />{me.avatarUrl ? 'Trocar foto' : 'Pôr foto'}
+              <input type="file" accept="image/*" aria-label="Foto do perfil social" disabled={busy}
+                onChange={e => { const f = e.target.files?.[0]; e.target.value = '';
+                  if (f) void run(async () => {
+                    const path = await uploadSocialAvatar(f);
+                    await updateSocialAvatar({ data: { avatarPath: path } });
+                  }); }} /></label>
+            {me.avatarUrl && <Button variant="tool" size="touch" disabled={busy}
+              onClick={() => void run(() => updateSocialAvatar({ data: { avatarPath: null } }))}>
+              Tirar foto</Button>}
+          </div>
+        </div>
+      </div>
       <label className="e-field">Nome que aparece<input value={displayName || me.displayName} maxLength={40} onChange={e => setDisplayName(e.target.value)} /></label>
       <label className="e-field">Bio curta<input value={bio || me.bio} maxLength={120} onChange={e => setBio(e.target.value)} /></label>
       <label className="c-checkbox"><input type="checkbox" checked={me.discoverable} disabled={busy}
@@ -247,6 +274,8 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
       </Button>
     </section>
     </>}
+    <SocialProfileSheet userId={viewingId} today={c.today}
+      onClose={() => setViewingId(null)} onChanged={() => void load()} />
   </div>;
 }
 

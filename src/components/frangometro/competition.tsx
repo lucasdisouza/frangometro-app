@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { CheckinMeme } from './checkin-meme';
 import { GranjaCalendar } from './granja-calendar';
 import type { CalendarCheckin } from './granja-calendar-rules';
-import { initialsOf } from './frangada-rules';
+import { PersonAvatar, PersonTap, SocialProfileSheet } from './social-profile';
 import { CHALLENGE_DURATIONS, CHALLENGE_MODE_LABELS, CHECKIN_REACTION_KINDS, type ChallengeMode } from '@/lib/competition-rules';
 import { REACTION_LABELS } from '@/lib/social-store';
 import { raelPhrase } from '@/lib/rael-phrases';
@@ -19,7 +19,7 @@ import {
 } from '@/lib/competition.functions';
 import { supabase } from '@/integrations/supabase/client';
 
-type Person = { userId: string; username: string; displayName: string; paused?: boolean };
+type Person = { userId: string; username: string; displayName: string; paused?: boolean; avatarUrl?: string | null; bio?: string };
 type Standing = {
   userId: string; person: Person; teamName: string | null; weeklyGoal: number;
   workouts: number; expected: number; percent: number; points: number; restDays: number;
@@ -83,6 +83,7 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
   const [groupName, setGroupName] = useState(''); const [inviteCode, setInviteCode] = useState('');
   const [generated, setGenerated] = useState<Record<string, string>>({});
   const [provocationIndex, setProvocationIndex] = useState(0);
+  const [viewingId, setViewingId] = useState<string | null>(null);
   const [digestOn, setDigestOn] = useState(() => {
     try { return localStorage.getItem('frangada-resumo') !== 'off'; } catch { return true; }
   });
@@ -124,7 +125,7 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
           <span>{g.members.length} {g.members.length === 1 ? 'pessoa' : 'pessoas'} · grupo privado</span></span></header>
         {g.challenges.map(c => <ChallengeCard key={c.id} challenge={c} meId={meId}
           today={today} trainedToday={trainedToday} busy={busy} run={run}
-          isAdmin={g.myRole === 'admin'} rankingOnly />)}
+          isAdmin={g.myRole === 'admin'} rankingOnly onOpenProfile={setViewingId} />)}
       </article>)}
     </section>;
   }
@@ -162,7 +163,7 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
         <span>{g.members.length} {g.members.length === 1 ? 'pessoa' : 'pessoas'} · {g.myRole === 'admin' ? 'você é admin' : 'grupo privado'}</span></header>
       {g.description && <p>{g.description}</p>}
       {g.members.length === 1 && <p className="e-muted">Grupo só seu por enquanto: gera o convite e manda pra quem treina com você. Desafio com plateia segura mais que força de vontade.</p>}
-      <GroupMembers group={g} meId={meId} />
+      <GroupMembers group={g} meId={meId} onOpenProfile={setViewingId} />
       <div className="social-actions">
         {g.myRole === 'admin' && <Button variant="tool" size="touch" disabled={busy}
           onClick={() => void run(async () => {
@@ -191,7 +192,7 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
 
       {g.challenges.map(c => <ChallengeCard key={c.id} challenge={c} meId={meId}
         today={today} trainedToday={trainedToday} busy={busy} run={run}
-        isAdmin={g.myRole === 'admin'} />)}
+        isAdmin={g.myRole === 'admin'} onOpenProfile={setViewingId} />)}
 
       {g.myRole === 'admin'
         ? <NewChallenge groupId={g.id} today={today} busy={busy} run={run} />
@@ -211,13 +212,15 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
       onClick={() => void run(() => redeemGroupInvite({ data: { code: inviteCode } }), () => setInviteCode(''))}>
       <Users />Entrar no grupo
     </Button>
+    <SocialProfileSheet userId={viewingId} today={today}
+      onClose={() => setViewingId(null)} onChanged={() => void load()} />
   </section>;
 }
 
 // Quem faz parte da mesma Granja: todo mundo do grupo, mesmo quem ainda
 // não entrou em desafio nenhum. Só o grupo privado vê; nada de peso, carga,
 // calorias, localização ou horário — nome, @ e selo de admin, só.
-export function GroupMembers({ group: g, meId }: { group: GroupView; meId: string }) {
+export function GroupMembers({ group: g, meId, onOpenProfile }: { group: GroupView; meId: string; onOpenProfile?: (userId: string) => void }) {
   const isAdmin = (m: GroupView['members'][number]) =>
     m.role === 'admin' || m.person.userId === g.ownerId;
   const sorted = [...g.members].sort((a, b) =>
@@ -227,16 +230,18 @@ export function GroupMembers({ group: g, meId }: { group: GroupView; meId: strin
     <strong><Users aria-hidden /> Quem tá na granja · {sorted.length}</strong>
     <ul aria-label={`Membros de ${g.name}`}>
       {sorted.map(m => <li key={m.person.userId} data-me={m.person.userId === meId || undefined}>
-        <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(m.person.displayName)}</span>
-        <span className="granja-member-who">
-          <strong>{m.person.displayName}</strong>
-          <span>@{m.person.username}</span>
-        </span>
+        <PersonTap person={m.person} onOpen={id => onOpenProfile?.(id)}>
+          <PersonAvatar person={m.person} size="sm" />
+          <span className="granja-member-who">
+            <strong>{m.person.displayName}</strong>
+            <span>@{m.person.username}</span>
+          </span>
+        </PersonTap>
         {isAdmin(m) && <span className="granja-member-badge">Admin</span>}
         {m.person.userId === meId && <span className="granja-member-badge" data-you>você</span>}
       </li>)}
     </ul>
-    <p className="e-muted">Só quem é deste grupo privado vê esta lista.</p>
+    <p className="e-muted">Só quem é deste grupo privado vê esta lista. Toca numa pessoa pra ver o perfil dela.</p>
   </div>;
 }
 
@@ -316,9 +321,10 @@ function NewChallenge({ groupId, today, busy, run }: {
   </div>;
 }
 
-function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isAdmin, rankingOnly = false }: {
+function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isAdmin, rankingOnly = false, onOpenProfile }: {
   challenge: ChallengeView; meId: string; today: string; trainedToday: boolean;
   busy: boolean; isAdmin: boolean; rankingOnly?: boolean;
+  onOpenProfile?: ((userId: string) => void) | undefined;
   run: (fn: () => Promise<unknown>, after?: () => void) => Promise<void>;
 }) {
   const [goal, setGoal] = useState(c.myParticipation?.weeklyGoal ?? 3);
@@ -385,8 +391,10 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
         {c.standings.length >= 2 && <div className="frangada-podium" aria-hidden="true">
           {[c.standings[1], c.standings[0], c.standings[2]].map((r, i) => r
             ? <div key={r.userId}>
-                <span className="frangada-avatar">{initialsOf(r.person.displayName)}</span>
-                <b>{r.person.displayName}</b><span>{r.percent}% da meta</span>
+                <PersonTap person={r.person} onOpen={id => onOpenProfile?.(id)}>
+                  <PersonAvatar person={r.person} />
+                  <b>{r.person.displayName}</b>
+                </PersonTap><span>{r.percent}% da meta</span>
                 <span className="frangada-step" style={{ height: i === 1 ? 56 : i === 0 ? 40 : 28 }}>{i === 1 ? 1 : i === 0 ? 2 : 3}º</span>
               </div>
             : <div key={`vazio-${i}`} />)}
@@ -394,7 +402,8 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
         <ol className="competition-ranking" aria-label="Ranking do desafio">
           {c.standings.map((r, i) => <li key={r.userId} data-me={r.userId === meId || undefined}>
             <span className="frangada-pos">{i + 1}º</span>
-            <span><strong>{r.person.displayName}</strong>{r.teamName ? ` · ${r.teamName}` : ''}
+            <PersonAvatar person={r.person} size="sm" />
+            <span><PersonTap person={r.person} onOpen={id => onOpenProfile?.(id)}><strong>{r.person.displayName}</strong></PersonTap>{r.teamName ? ` · ${r.teamName}` : ''}
               <small> {r.workouts}/{r.expected} treinos · meta {r.weeklyGoal}x/semana{r.restDays ? ` · ${r.restDays} descanso` : ''}{r.photos ? ` · ${r.photos} foto${r.photos > 1 ? 's' : ''} de prova (+${r.photoBonus})` : ''}{r.streak >= 2 ? ` · ${r.streak} dias seguidos` : ''}</small>
               {(r.achievements ?? []).length > 0 && <small className="competition-badges">{(r.achievements ?? []).slice(-3).map(a =>
                 <span key={a.id} title={a.hint}>{a.label}</span>)}</small>}</span>
@@ -485,13 +494,14 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
       <summary>Check-ins recentes · comenta e reage</summary>
       <p className="e-muted">Quem é do grupo ou amigo de quem fez o check-in pode comentar e reagir. Provocação com carinho: o Rael tá de olho.</p>
       {c.recentCheckins.map(k => <CheckinThread key={k.id} checkin={k} meId={meId}
-        busy={busy} run={run} isAdmin={isAdmin} />)}
+        busy={busy} run={run} isAdmin={isAdmin} onOpenProfile={onOpenProfile} />)}
     </details>}
   </div>;
 }
 
-function CheckinThread({ checkin: k, meId, busy, run, isAdmin }: {
+function CheckinThread({ checkin: k, meId, busy, run, isAdmin, onOpenProfile }: {
   checkin: RecentCheckin; meId: string; busy: boolean; isAdmin: boolean;
+  onOpenProfile?: ((userId: string) => void) | undefined;
   run: (fn: () => Promise<unknown>, after?: () => void) => Promise<void>;
 }) {
   const [draft, setDraft] = useState('');
@@ -503,8 +513,9 @@ function CheckinThread({ checkin: k, meId, busy, run, isAdmin }: {
     <div className="social-person">
       {k.photoUrl
         ? <img className="frangada-checkin-photo" src={k.photoUrl} alt={`Foto do check-in de ${k.person.displayName}`} loading="lazy" />
-        : <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(k.person.displayName)}</span>}
-      <div style={{ flex: 1, minWidth: 0 }}><strong>{k.person.displayName}</strong>
+        : <PersonAvatar person={k.person} size="sm" />}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <PersonTap person={k.person} onOpen={id => onOpenProfile?.(id)}><strong>{k.person.displayName}</strong></PersonTap>
         <span>{fmtDay(k.localDate)} · {k.kind === 'treino' ? 'treino' : 'descanso'}
           {k.source !== 'manual' ? ` · ${k.source}` : ''}
           {k.hasPhoto && !k.photoHidden ? ' · foto de prova (+2)' : ''}
@@ -542,8 +553,10 @@ function CheckinThread({ checkin: k, meId, busy, run, isAdmin }: {
         </Button>)}
       </div>
       {comments.map(cm => <div className="social-person competition-comment" key={cm.id}>
-        <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(cm.person.displayName)}</span>
-        <div style={{ flex: 1, minWidth: 0 }}><strong>{cm.person.displayName}</strong><span>{cm.text}</span></div>
+        <PersonAvatar person={cm.person} size="sm" />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <PersonTap person={cm.person} onOpen={id => onOpenProfile?.(id)}><strong>{cm.person.displayName}</strong></PersonTap>
+          <span>{cm.text}</span></div>
         <div className="social-actions">
           {canModerate(cm.person.userId)
             ? <Button variant="tool" size="touch" disabled={busy}

@@ -12,6 +12,7 @@ import {
 } from './competition-rules';
 import { validCheckinPhotoPath } from '@/components/frangometro/frangada-rules';
 import { achievementsFor, checkinStreak } from './social-retention';
+import { validSocialAvatarPath } from './social-profile-rules';
 
 // Competição (fase 2): grupos privados por convite + desafios de constância,
 // cooperativo e equipes. RLS da migration 20261223000200 é a fronteira;
@@ -20,11 +21,11 @@ import { achievementsFor, checkinStreak } from './social-retention';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any;
 const db = (ctx: { supabase: unknown }): Db => ctx.supabase as Db;
-const PROFILE_COLS = 'user_id, username, display_name, bio, discoverable, paused';
+const PROFILE_COLS = 'user_id, username, display_name, bio, avatar_path, discoverable, paused';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const pub = (p: any) => p && ({
+const pub = (p: any, avatarUrl: string | null = null) => p && ({
   userId: p.user_id, username: p.username, displayName: p.display_name,
-  bio: p.bio, discoverable: p.discoverable, paused: p.paused,
+  bio: p.bio, discoverable: p.discoverable, paused: p.paused, avatarUrl,
 });
 
 async function requireActiveProfile(s: Db, uid: string) {
@@ -88,11 +89,38 @@ export const getCompetitionState = createServerFn({ method: 'GET' })
       ...(participants ?? []).map((p: Db) => p.user_id),
       ...(checkinComments ?? []).map((c: Db) => c.author_id),
     ])];
-    const { data: profiles } = userIds.length
-      ? await s.from('social_profiles').select(PROFILE_COLS).in('user_id', userIds)
-      : { data: [] };
-    // Perfil invisível ao RLS = bloqueado ou identidade apagada: some do meu ranking.
-    const byId = new Map<string, Db>((profiles ?? []).map((p: Db) => [p.user_id, pub(p)]));
+    // Quem divide grupo comigo aparece (nome, @, foto) mesmo sem amizade:
+    // o RLS de social_profiles só conhece amigo/buscável, então a leitura é
+    // via service role com trava explícita — só gente dos meus grupos,
+    // bloqueado de qualquer lado fora, pausado fora pros outros (filtro
+    // abaixo), foto só com URL assinada de 10 min.
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const admin = supabaseAdmin as Db;
+    const [{ data: profiles }, { data: blockRows }] = userIds.length
+      ? await Promise.all([
+          admin.from('social_profiles').select(PROFILE_COLS).in('user_id', userIds),
+          admin.from('blocks').select('blocker_id, blocked_id')
+            .or(`blocker_id.eq.${me},blocked_id.eq.${me}`),
+        ])
+      : [{ data: [] }, { data: [] }];
+    const blockedIds = new Set((blockRows ?? []).map((b: Db) =>
+      b.blocker_id === me ? b.blocked_id : b.blocker_id));
+    const visibleProfiles = (profiles ?? []).filter((p: Db) => p.user_id === me || !blockedIds.has(p.user_id));
+    const avatarPaths = visibleProfiles
+      .filter((p: Db) => p.avatar_path && validSocialAvatarPath(p.avatar_path, p.user_id)
+        && (p.user_id === me || !p.paused))
+      .map((p: Db) => p.avatar_path as string);
+    const avatarUrlOf = new Map<string, string>();
+    if (avatarPaths.length) {
+      const { data: signed } = await admin.storage.from('social-media')
+        .createSignedUrls(avatarPaths, 600);
+      for (const item of signed ?? []) {
+        if (item.signedUrl && item.path) avatarUrlOf.set(item.path, item.signedUrl);
+      }
+    }
+    const byId = new Map<string, Db>(visibleProfiles.map((p: Db) => [
+      p.user_id, pub(p, p.avatar_path ? avatarUrlOf.get(p.avatar_path) ?? null : null),
+    ]));
     const today = dateKey(new Date());
     const roleOf = new Map(myMemberships.map((m: Db) => [m.group_id, m.role]));
     // Foto de prova: URL assinada de 1h só para quem pode ver. Denunciada

@@ -70,7 +70,7 @@
 .frangada .competition-group{padding:14px!important}
 .frangada .competition-challenge{border-top:1px solid var(--border);padding-top:12px;margin-top:12px;display:grid;gap:10px}
 .frangada .competition-ranking{display:grid;gap:8px}
-.frangada .competition-ranking li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;
+.frangada .competition-ranking li{display:grid;grid-template-columns:34px 36px 1fr auto;align-items:center;gap:10px;
   background:var(--background);border:1px solid var(--border);border-radius:14px;padding:10px 12px;position:relative;overflow:hidden}
 .frangada .competition-ranking li[data-me=true]{border-color:#14130e;box-shadow:inset 0 0 0 1px #14130e}
 .frangada .competition-ranking .frangada-pos{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
@@ -195,3 +195,48 @@
 .granja-people-missing .granja-face{filter:grayscale(1);opacity:.55}
 .granja-people-missing b{color:var(--muted-foreground);font-weight:600}
 .granja-missing-label{font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--muted-foreground)}
+
+/* Perfil social ao tocar numa pessoa: foto de verdade (ou iniciais), toque
+   grande sem espremer, folha com bio/conquistas e ações da relação. */
+.frangada-avatar-photo{object-fit:cover;background:#14130e}
+.frangada-avatar[data-size=lg]{width:84px;height:84px;font-size:30px}
+.social-person-tap{appearance:none;border:0;background:none;color:inherit;font:inherit;
+  display:flex;align-items:center;gap:10px;min-width:0;min-height:48px;
+  padding:2px 4px 2px 0;text-align:left;cursor:pointer;border-radius:14px}
+.social-person-tap:active{opacity:.75}
+.frangada .social-person .social-person-tap{flex:1 1 200px}
+.frangada .social-me .social-person-tap{flex:1 1 auto}
+.granja-members .social-person-tap{flex:1 1 auto}
+.frangada-podium .social-person-tap{flex-direction:column;gap:4px;justify-items:center;padding:0}
+.competition-checkin .social-person-tap{min-height:44px}
+.social-avatar-edit{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.social-avatar-edit>div{flex:1 1 220px;min-width:0;display:grid;gap:6px}
+.social-avatar-edit .social-actions{display:flex;flex-wrap:wrap;gap:8px}
+.social-avatar-edit .frangada-photo-pick{min-height:48px;flex:1 1 140px}
+.social-profile{display:grid;gap:14px}
+.social-profile-head{display:flex;align-items:center;gap:16px}
+.social-profile-who{display:grid;gap:2px;min-width:0}
+.social-profile-who strong{font-size:22px;line-height:1.15;overflow-wrap:anywhere}
+.social-profile-who>span{color:var(--muted-foreground);font-size:15px}
+.social-profile-relation{justify-self:start;background:#F6E58D;color:#14130e;
+  border-radius:999px;padding:3px 10px;font-size:13px!important;font-weight:800;margin-top:4px}
+.social-profile-bio{font-size:16px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.social-profile-groups{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}
+.social-profile-groups svg{width:18px;height:18px;flex:0 0 auto}
+.social-profile section{display:grid;gap:10px}
+.social-profile .e-label{display:flex;align-items:center;gap:6px}
+.social-profile .e-label svg{width:16px;height:16px}
+.social-profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.social-profile-stats>div{background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:12px 8px;display:grid;justify-items:center;gap:2px}
+.social-profile-stats strong{font-size:24px;line-height:1}
+.social-profile-stats span{font-size:12px;color:var(--muted-foreground);text-align:center}
+.social-profile-badges{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.social-profile-badges li{display:flex;gap:10px;align-items:flex-start;
+  background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px}
+.social-profile-badges svg{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+.social-profile-badges span{display:grid;gap:1px;min-width:0}
+.social-profile-badges small{color:var(--muted-foreground);font-size:13px;line-height:1.35}
+.social-profile-actions{display:flex;flex-wrap:wrap;gap:8px}
+.social-profile-actions>*{flex:1 1 140px;min-height:52px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px}

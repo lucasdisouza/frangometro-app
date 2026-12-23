@@ -26,6 +26,20 @@ export function validCheckinPhotoPath(path: unknown, userId: string): boolean {
   return rest.length === 0 && folder === userId && !!file && PHOTO_FILE.test(file);
 }
 
+/** Caminho da foto de perfil social no bucket privado, na pasta do dono. */
+export function avatarPhotoPath(userId: string, unique: string): string {
+  const slug = unique.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 64);
+  return `${userId}/avatar/${slug || 'foto'}.jpg`;
+}
+
+/** Só aceita foto de perfil da própria pasta avatar/. */
+export function validAvatarPhotoPath(path: unknown, userId: string): boolean {
+  if (typeof path !== 'string' || !userId) return false;
+  const [folder, sub, file, ...rest] = path.split('/');
+  return rest.length === 0 && folder === userId && sub === 'avatar'
+    && !!file && PHOTO_FILE.test(file);
+}
+
 export type FrangadaView = 'feed' | 'grupos' | 'ranking' | 'amigos';
 export const FRANGADA_VIEWS: { view: FrangadaView; label: string }[] = [
   { view: 'feed', label: 'Feed' },

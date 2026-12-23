@@ -8,6 +8,9 @@ import {
 import { REACTION_KINDS, REPORT_CATEGORIES, reactionSummary } from './social-store';
 import { isDuplicatePost, spamWarnings } from './social-retention';
 import { validCheckinPhotoPath } from '@/components/frangometro/frangada-rules';
+import {
+  canViewSocialProfile, profileAchievements, profileRelation, validSocialAvatarPath,
+} from './social-profile-rules';
 
 // Social fase 1 (amigos mútuos, feed privado opt-in) — Supabase direto, sem
 // Lovable. Tabelas + RLS na migration supabase/migrations/20261223000100:
@@ -21,12 +24,25 @@ import { validCheckinPhotoPath } from '@/components/frangometro/frangada-rules';
 type Db = any;
 const db = (ctx: { supabase: unknown }): Db => ctx.supabase as Db;
 
-const PROFILE_COLS = 'user_id, username, display_name, bio, discoverable, share_workouts, paused, created_at, updated_at';
+const PROFILE_COLS = 'user_id, username, display_name, bio, avatar_path, discoverable, share_workouts, paused, created_at, updated_at';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const pub = (p: any) => p && ({
+const pub = (p: any, avatarUrl: string | null = null) => p && ({
   userId: p.user_id, username: p.username, displayName: p.display_name,
-  bio: p.bio, discoverable: p.discoverable, paused: p.paused,
+  bio: p.bio, discoverable: p.discoverable, paused: p.paused, avatarUrl,
 });
+// Foto do perfil social vive no bucket privado: URL assinada de 10 min, só
+// para quem a trava de privacidade já deixou ver a pessoa (amigo, pedido,
+// grupo dividido, buscável ou a própria pessoa). Nunca link público.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function signAvatars(rows: any[]): Promise<Map<string, string>> {
+  const withPhoto = rows.filter(r => r?.avatar_path && validSocialAvatarPath(r.avatar_path, r.user_id));
+  if (!withPhoto.length) return new Map();
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { data: signed } = await (supabaseAdmin as Db).storage.from('social-media')
+    .createSignedUrls(withPhoto.map(r => r.avatar_path), 600);
+  const byPath = new Map((signed ?? []).map((x: Db) => [x.path, x.signedUrl]));
+  return new Map(withPhoto.map(r => [r.user_id, byPath.get(r.avatar_path)]).filter(([, u]) => u) as [string, string][]);
+}
 const pair = (a: string, b: string) => (a < b ? { user_a: a, user_b: b } : { user_a: b, user_b: a });
 const rateMsg = (e: Db, fallback: string) =>
   e?.message?.includes('rate_limit') ? 'Muitas ações seguidas. Tente de novo daqui a pouco.' : fallback;
@@ -105,7 +121,8 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
   const { data: people } = otherIds.length
     ? await s.from('social_profiles').select(PROFILE_COLS).in('user_id', otherIds)
     : { data: [] };
-  const byId = new Map((people ?? []).map((p: Db) => [p.user_id, pub(p)]));
+  const avatarUrls = await signAvatars([profile, ...(people ?? [])]);
+  const byId = new Map((people ?? []).map((p: Db) => [p.user_id, pub(p, avatarUrls.get(p.user_id) ?? null)]));
   const friends = []; const incoming = []; const outgoing = [];
   for (const f of alive) {
     const person = byId.get(f.user_a === me ? f.user_b : f.user_a);
@@ -134,7 +151,8 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
       bio: '', discoverable: false, paused: true,
     });
   }
-  const blocked = (blocks ?? []).map((b: Db) => byId.get(b.blocked_id)).filter(Boolean);
+  const blocked = (blocks ?? []).map((b: Db) => byId.get(b.blocked_id)).filter(Boolean)
+    .map((person: Db) => ({ ...person, avatarUrl: null, bio: '' }));
   friends.length = 0; incoming.length = 0; outgoing.length = 0;
   for (const f of alive) {
     const person = byId.get(f.user_a === me ? f.user_b : f.user_a);
@@ -157,13 +175,13 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
   const feed = visible.map((p: Db) => ({
     id: p.id, authorId: p.author_id, kind: p.kind, text: p.text, createdAt: p.created_at,
     photoUrl: p.photo_path ? (photoUrlOf.get(p.photo_path) ?? null) : null,
-    author: p.author_id === me ? pub(profile) : byId.get(p.author_id) ?? null,
+    author: p.author_id === me ? pub(profile, avatarUrls.get(me) ?? null) : byId.get(p.author_id) ?? null,
     reactions: reactionSummary(
       (reactions ?? []).map((r: Db) => ({ postId: r.post_id, userId: r.user_id, kind: r.kind, createdAt: '' })),
       p.id, me),
   })).filter((p: Db) => p.author);
   return {
-    profile: { ...pub(profile), shareWorkouts: profile.share_workouts },
+    profile: { ...pub(profile, avatarUrls.get(me) ?? null), shareWorkouts: profile.share_workouts },
     friends, incoming, outgoing, blocked, feed,
   };
 });
@@ -217,7 +235,8 @@ export const searchSocialUser = createServerFn({ method: 'POST' }).middleware([r
     // RLS: só devolve quem ligou a descoberta (ou amigo), nunca bloqueado/pausado.
     const { data: row } = await s.from('social_profiles').select(PROFILE_COLS)
       .eq('username', username).neq('user_id', context.userId).maybeSingle();
-    return { person: row ? pub(row) : null };
+    const urls = row ? await signAvatars([row]) : new Map();
+    return { person: row ? pub(row, urls.get(row.user_id) ?? null) : null };
   });
 
 export const socialFriendAction = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
@@ -397,6 +416,135 @@ export const deleteSocialIdentity = createServerFn({ method: 'POST' }).middlewar
   await wipe('social_profiles', q => q.eq('user_id', me));
   return { ok: true };
 });
+
+
+/**
+ * Folha de perfil ao tocar num amigo/membro: foto, nome, @, bio, relação,
+ * conquistas e últimos check-ins. A trava é social-profile-rules (amigo,
+ * pedido pendente, grupo dividido, buscável ou a própria pessoa; bloqueio
+ * e pausa fecham). Service role só depois da trava, porque membro do grupo
+ * sem amizade não passa no RLS de social_profiles — mas nunca sem a trava.
+ * Conquistas vêm só de check-ins de grupos divididos (a própria pessoa vê
+ * os dela todos). Peso, dieta, carga e localização nunca entram.
+ */
+export const getSocialProfile = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    userId: z.string().uuid(),
+    today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = context.userId; const target = data.userId; const s = db(context);
+    const myProf = await requireProfile(s, me);
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const admin = supabaseAdmin as Db;
+    const [{ data: targetProf }, { data: blockRows }, { data: friendship }, { data: myGroups }, { data: theirGroups }] =
+      await Promise.all([
+        admin.from('social_profiles').select(PROFILE_COLS).eq('user_id', target).maybeSingle(),
+        admin.from('blocks').select('blocker_id, blocked_id')
+          .or(`and(blocker_id.eq.${me},blocked_id.eq.${target}),and(blocker_id.eq.${target},blocked_id.eq.${me})`),
+        admin.from('friendships').select('status, requested_by, expires_at').match(pair(me, target)).maybeSingle(),
+        admin.from('social_group_members').select('group_id').eq('user_id', me),
+        admin.from('social_group_members').select('group_id').eq('user_id', target),
+      ]);
+    if (!targetProf) return { profile: null };
+    const aliveFriendship = friendship
+      && (friendship.status === 'amigos' || Date.parse(friendship.expires_at) > Date.now())
+      ? friendship : null;
+    const theirGroupIds = new Set((theirGroups ?? []).map((g: Db) => g.group_id));
+    const sharedGroupIds = (myGroups ?? []).map((g: Db) => g.group_id)
+      .filter((id: string) => theirGroupIds.has(id));
+    const gate = {
+      meId: me, targetId: target,
+      targetPaused: !!targetProf.paused, mePaused: !!myProf.paused,
+      blockedEither: (blockRows ?? []).length > 0,
+      friendship: aliveFriendship?.status ?? null,
+      requestedByMe: aliveFriendship?.requested_by === me,
+      sharedGroups: sharedGroupIds.length,
+      discoverable: !!targetProf.discoverable,
+    };
+    if (!canViewSocialProfile(gate)) return { profile: null };
+    const relation = profileRelation(gate);
+    const avatarUrls = await signAvatars([targetProf]);
+    // Conquistas: check-ins de desafios dos grupos divididos (ou todos, se eu).
+    let checkins: Db[] = [];
+    if (target === me) {
+      const { data: rows } = await admin.from('challenge_checkins')
+        .select('local_date, kind, invalidated_at').eq('user_id', target).limit(1000);
+      checkins = rows ?? [];
+    } else if (sharedGroupIds.length) {
+      const { data: challenges } = await admin.from('challenges')
+        .select('id').in('group_id', sharedGroupIds);
+      const challengeIds = (challenges ?? []).map((c: Db) => c.id);
+      if (challengeIds.length) {
+        const { data: rows } = await admin.from('challenge_checkins')
+          .select('local_date, kind, invalidated_at').eq('user_id', target)
+          .in('challenge_id', challengeIds).limit(1000);
+        checkins = rows ?? [];
+      }
+    }
+    const achievements = profileAchievements(
+      checkins.map((k: Db) => ({ localDate: k.local_date, kind: k.kind, invalidated: !!k.invalidated_at })),
+      data.today);
+    const { data: sharedGroupRows } = sharedGroupIds.length
+      ? await admin.from('social_groups').select('id, name').in('id', sharedGroupIds)
+      : { data: [] };
+    // Últimos check-ins do feed: só amigo aceito ou a própria pessoa.
+    let recentPosts: Db[] = [];
+    if (relation === 'eu' || relation === 'amigo') {
+      const { data: posts } = await admin.from('social_posts')
+        .select('id, kind, text, photo_path, created_at')
+        .eq('author_id', target).is('deleted_at', null)
+        .order('created_at', { ascending: false }).limit(5);
+      const photoPaths = (posts ?? []).map((post: Db) => post.photo_path).filter(Boolean);
+      const { data: signed } = photoPaths.length
+        ? await admin.storage.from('social-media').createSignedUrls(photoPaths, 600)
+        : { data: [] };
+      const photoUrlOf = new Map((signed ?? []).map((x: Db) => [x.path, x.signedUrl]));
+      recentPosts = (posts ?? []).map((post: Db) => ({
+        id: post.id, kind: post.kind, text: post.text, createdAt: post.created_at,
+        photoUrl: post.photo_path ? (photoUrlOf.get(post.photo_path) ?? null) : null,
+      }));
+    }
+    let friendsCount: number | null = null;
+    if (relation === 'eu' || relation === 'amigo') {
+      const { count } = await admin.from('friendships')
+        .select('user_a', { count: 'exact', head: true })
+        .eq('status', 'amigos').or(`user_a.eq.${target},user_b.eq.${target}`);
+      friendsCount = count ?? null;
+    }
+    return {
+      profile: {
+        ...pub(targetProf, avatarUrls.get(target) ?? null),
+        relation,
+        sharedGroups: (sharedGroupRows ?? []).map((g: Db) => ({ id: g.id, name: g.name })),
+        achievements, recentPosts, friendsCount,
+        memberSince: targetProf.created_at,
+      },
+    };
+  });
+
+/** Foto do perfil social: sobe no bucket privado, aparece só pra quem a
+ *  trava deixa ver o perfil. Tirar a foto apaga o arquivo antigo. */
+export const updateSocialAvatar = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    avatarPath: z.string().max(200).nullable(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = context.userId; const s = db(context);
+    const prof = await requireProfile(s, me);
+    if (data.avatarPath && !validSocialAvatarPath(data.avatarPath, me)) {
+      throw new Error('Foto inválida. Escolha a foto de novo.');
+    }
+    const { error } = await s.from('social_profiles')
+      .update({ avatar_path: data.avatarPath, updated_at: new Date().toISOString() })
+      .eq('user_id', me);
+    if (error) throw new Error('Não consegui salvar a foto agora.');
+    if (prof.avatar_path && prof.avatar_path !== data.avatarPath) {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      await (supabaseAdmin as Db).storage.from('social-media').remove([prof.avatar_path]);
+    }
+    return { ok: true };
+  });
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
