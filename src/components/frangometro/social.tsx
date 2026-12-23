@@ -1,6 +1,6 @@
 import { Component, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Ban, Camera, Check, Flag, Search, Trash2, UserPlus, Users, X } from 'lucide-react';
+import { Ban, BellRing, Camera, Check, Flag, Search, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCloud } from './cloud-provider';
 import { useComplete } from './complete-state';
@@ -15,11 +15,11 @@ import { REACTION_KINDS, REACTION_LABELS } from '@/lib/social-store';
 import { raelPostPhrase } from '@/lib/rael-phrases';
 import {
   activateSocial, createSocialPost, deleteSocialIdentity, deleteSocialPost,
-  getSocialState, reactSocial, reportSocial, searchSocialUser,
+  getSocialState, reactSocial, reportSocial, searchSocialUser, sendSocialNudge,
   socialFriendAction, updateSocialAvatar, updateSocialProfile,
 } from '@/lib/social.functions';
 
-type Person = { userId: string; username: string; displayName: string; bio: string; discoverable: boolean; paused: boolean; avatarUrl?: string | null };
+type Person = { userId: string; username: string; displayName: string; bio: string; discoverable: boolean; paused: boolean; avatarUrl?: string | null; nudgesEnabled?: boolean };
 type FeedPost = {
   id: string; authorId: string; kind: string; text: string; createdAt: string;
   photoUrl?: string | null;
@@ -28,6 +28,7 @@ type FeedPost = {
 type SocialState = {
   profile: (Person & { shareWorkouts: boolean }) | null;
   friends: Person[]; incoming: Person[]; outgoing: Person[]; blocked: Person[]; feed: FeedPost[];
+  nudgesSentToday: string[]; nudgesReceived: Person[];
 };
 
 const REPORT_LABELS: Record<string, string> = {
@@ -37,7 +38,7 @@ const REPORT_LABELS: Record<string, string> = {
 function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const cloud = useCloud(); const c = useComplete();
   const [state, setState] = useState<SocialState | null>(null);
-  const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false);
   const [username, setUsername] = useState(''); const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState(''); const [discoverable, setDiscoverable] = useState(false);
   const [adult, setAdult] = useState(false);
@@ -63,7 +64,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
           if (r2.profile) r.profile = r2.profile;
         } catch { /* tenta de novo na próxima abertura */ }
       }
-      setState({ profile: r.profile ?? null, friends: r.friends ?? [], incoming: r.incoming ?? [], outgoing: r.outgoing ?? [], blocked: r.blocked ?? [], feed: r.feed ?? [] });
+      setState({ profile: r.profile ?? null, friends: r.friends ?? [], incoming: r.incoming ?? [], outgoing: r.outgoing ?? [], blocked: r.blocked ?? [], feed: r.feed ?? [], nudgesSentToday: r.nudgesSentToday ?? [], nudgesReceived: r.nudgesReceived ?? [] });
       window.dispatchEvent(new Event(FRIEND_REQUEST_REFRESH_EVENT));
       setError(''); }
     catch (e) { setError(e instanceof Error ? e.message : 'Não consegui abrir o social agora.'); }
@@ -72,7 +73,7 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   useEffect(() => { if (cloud.accountName && !displayName) setDisplayName(cloud.accountName); }, [cloud.accountName, displayName]);
 
   const run = async (fn: () => Promise<unknown>, after?: () => void) => {
-    setBusy(true); setError('');
+    setBusy(true); setError(''); setNotice('');
     try { await fn(); after?.(); await load(); }
     catch (e) { setError(e instanceof Error ? e.message : 'Não deu agora. Tente de novo.'); }
     finally { setBusy(false); }
@@ -148,6 +149,10 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
         {me.paused && <small>Social pausado: ninguém vê seu feed.</small>}</span>
       </PersonTap></div>
     {error && <p role="alert" className="e-auth-error">{error}</p>}
+    {notice && <div className="social-explain" role="status"><p style={{ margin: 0 }}>{notice}</p></div>}
+
+    {(view === 'feed' || view === 'amigos') && state.nudgesReceived.length > 0 && <section aria-label="Cutucadas de hoje"><span className="e-label">CUTUCADA DO RAEL HOJE</span>
+      {state.nudgesReceived.map(p => <div className="social-explain" key={p.userId}><p style={{ margin: 0 }}><BellRing aria-hidden="true" /> <strong>@{p.username}</strong> cutucou você: bora aparecer hoje? Treino ou descanso planejado, os dois contam.</p></div>)}</section>}
 
     {(view === 'feed' || view === 'amigos') && state.incoming.length > 0 && <section aria-label="Pedidos recebidos"><span className="e-label">PEDIDOS PRA VOCÊ</span>
       {state.incoming.map(p => personRow(p, <>
@@ -220,6 +225,14 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
     <section aria-label="Amigos">
       <span className="e-label">AMIGOS ({state.friends.length})</span>
       {state.friends.map(p => personRow(p, <>
+        {state.nudgesSentToday.includes(p.userId)
+          ? <Button variant="tool" size="touch" disabled><BellRing />Cutucado hoje</Button>
+          : p.nudgesEnabled === false
+            ? <Button variant="tool" size="touch" disabled><BellRing />Cutucadas desligadas</Button>
+            : <Button variant="app" size="touch" disabled={busy || me.paused}
+                onClick={() => void run(() => sendSocialNudge({ data: { targetUserId: p.userId } }),
+                  () => setNotice(`Cutucada do Rael enviada pra @${p.username}. Se o push estiver ativado, chega no aparelho; senão, aparece aqui no app.`))}>
+                <BellRing />Cutucar</Button>}
         <Button variant="tool" size="touch" disabled={busy} onClick={() => friendAction(p.userId, 'desfazer')}>Desfazer</Button>
         <Button variant="tool" size="touch" disabled={busy} aria-label={`Bloquear @${p.username}`} onClick={() => friendAction(p.userId, 'bloquear')}><Ban /></Button>
         <Button variant="tool" size="touch" disabled={busy} aria-label={`Denunciar @${p.username}`}
@@ -271,13 +284,16 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
       <label className="e-field">Nome que aparece<input value={displayName || me.displayName} maxLength={40} onChange={e => setDisplayName(e.target.value)} /></label>
       <label className="e-field">Bio curta<input value={bio || me.bio} maxLength={120} onChange={e => setBio(e.target.value)} /></label>
       <label className="c-checkbox"><input type="checkbox" checked={me.discoverable} disabled={busy}
-        onChange={e => void run(() => updateSocialProfile({ data: { displayName: displayName || me.displayName, bio: bio || me.bio, discoverable: e.target.checked, shareWorkouts: me.shareWorkouts, paused: me.paused } }))} />
+        onChange={e => void run(() => updateSocialProfile({ data: { displayName: displayName || me.displayName, bio: bio || me.bio, discoverable: e.target.checked, shareWorkouts: me.shareWorkouts, paused: me.paused, nudgesEnabled: me.nudgesEnabled !== false } }))} />
         Amigos podem me achar buscando meu @ exato</label>
       <label className="c-checkbox"><input type="checkbox" checked={me.paused} disabled={busy}
-        onChange={e => void run(() => updateSocialProfile({ data: { displayName: displayName || me.displayName, bio: bio || me.bio, discoverable: me.discoverable, shareWorkouts: me.shareWorkouts, paused: e.target.checked } }))} />
+        onChange={e => void run(() => updateSocialProfile({ data: { displayName: displayName || me.displayName, bio: bio || me.bio, discoverable: me.discoverable, shareWorkouts: me.shareWorkouts, paused: e.target.checked, nudgesEnabled: me.nudgesEnabled !== false } }))} />
         Pausar social (some do feed dos amigos)</label>
+      <label className="c-checkbox"><input type="checkbox" checked={me.nudgesEnabled !== false} disabled={busy}
+        onChange={e => void run(() => updateSocialProfile({ data: { displayName: displayName || me.displayName, bio: bio || me.bio, discoverable: me.discoverable, shareWorkouts: me.shareWorkouts, paused: me.paused, nudgesEnabled: e.target.checked } }))} />
+        Receber cutucada do Rael de amigos (no máximo 1 por amigo por dia)</label>
       <Button variant="tool" size="touch" className="e-wide e-outline" disabled={busy}
-        onClick={() => void run(() => updateSocialProfile({ data: { displayName: displayName || me.displayName, bio: bio || me.bio, discoverable: me.discoverable, shareWorkouts: me.shareWorkouts, paused: me.paused } }))}>
+        onClick={() => void run(() => updateSocialProfile({ data: { displayName: displayName || me.displayName, bio: bio || me.bio, discoverable: me.discoverable, shareWorkouts: me.shareWorkouts, paused: me.paused, nudgesEnabled: me.nudgesEnabled !== false } }))}>
         Salvar nome e bio
       </Button>
       <Button variant="tool" size="touch" className="e-wide e-outline" disabled={busy}

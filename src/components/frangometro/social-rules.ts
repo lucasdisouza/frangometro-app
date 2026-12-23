@@ -84,6 +84,14 @@ export function shareableWorkoutPost({ workoutName, durationMin, showDuration }:
   return showDuration && durationMin && durationMin > 0 ? `${name} feito hoje · ${Math.round(durationMin)} min` : `${name} feito hoje`;
 }
 
+/** Dia da cutucada do Rael: 1 por amigo por dia, virada em America/Bahia
+ *  (mesma regra da migration; a chave primária do banco é a trava real). */
+export function nudgeDayKey(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bahia', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(now);
+}
+
 /** Janela deslizante simples para rate limit (servidor é a autoridade). */
 export function withinRateLimit(timestamps: number[], limitPerHour: number, now: number): boolean {
   return timestamps.filter(t => now - t < 60 * 60 * 1000).length < limitPerHour;

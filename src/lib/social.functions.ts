@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import {
   BIO_MAX, POST_TEXT_MAX, FRIEND_REQUEST_EXPIRY_MS,
-  cleanSocialText, normalizeUsername, sensitiveWarnings, validUsername,
+  cleanSocialText, normalizeUsername, nudgeDayKey, sensitiveWarnings, validUsername,
 } from '@/components/frangometro/social-rules';
 import { REACTION_KINDS, REPORT_CATEGORIES, reactionSummary } from './social-store';
 import { isDuplicatePost, spamWarnings } from './social-retention';
@@ -24,11 +24,11 @@ import {
 type Db = any;
 const db = (ctx: { supabase: unknown }): Db => ctx.supabase as Db;
 
-const PROFILE_COLS = 'user_id, username, display_name, bio, avatar_path, discoverable, share_workouts, paused, created_at, updated_at';
+const PROFILE_COLS = 'user_id, username, display_name, bio, avatar_path, discoverable, share_workouts, paused, nudges_enabled, created_at, updated_at';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const pub = (p: any, avatarUrl: string | null = null) => p && ({
   userId: p.user_id, username: p.username, displayName: p.display_name,
-  bio: p.bio, discoverable: p.discoverable, paused: p.paused, avatarUrl,
+  bio: p.bio, discoverable: p.discoverable, paused: p.paused, avatarUrl, nudgesEnabled: p.nudges_enabled !== false,
 });
 // Foto do perfil social vive no bucket privado: URL assinada de 10 min, só
 // para quem a trava de privacidade já deixou ver a pessoa (amigo, pedido,
@@ -62,7 +62,7 @@ async function requireProfile(s: Db, uid: string) {
 async function notifyFriendPush(
   targetUserId: string,
   actorProfile: Db,
-  kind: 'pedido-amizade' | 'amizade-aceita',
+  kind: 'pedido-amizade' | 'amizade-aceita' | 'cutucada-rael',
 ) {
   try {
     const [{ supabaseAdmin }, { sendPush }, { notifySocialPush }] = await Promise.all([
@@ -100,9 +100,9 @@ export const getIncomingFriendRequestNotice = createServerFn({ method: 'GET' })
 export const getSocialState = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const me = context.userId; const s = db(context);
   const profile = await myProfile(s, me);
-  if (!profile) return { profile: null, friends: [], incoming: [], outgoing: [], blocked: [], feed: [] };
+  if (!profile) return { profile: null, friends: [], incoming: [], outgoing: [], blocked: [], feed: [], nudgesSentToday: [], nudgesReceived: [] };
   const now = Date.now();
-  const [{ data: friendships }, { data: blocks }, { data: posts }, { data: myReports }] = await Promise.all([
+  const [{ data: friendships }, { data: blocks }, { data: posts }, { data: myReports }, { data: nudges }] = await Promise.all([
     s.from('friendships').select('user_a, user_b, requested_by, status, expires_at')
       .or(`user_a.eq.${me},user_b.eq.${me}`),
     s.from('blocks').select('blocked_id').eq('blocker_id', me),
@@ -110,6 +110,10 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
     s.from('social_posts').select('id, author_id, kind, text, photo_path, created_at')
       .order('created_at', { ascending: false }).limit(50),
     s.from('social_reports').select('target_id').eq('reporter_id', me).eq('target_kind', 'post'),
+    // Cutucadas de hoje (Bahia): quem eu já cutuquei e quem me cutucou.
+    s.from('social_nudges').select('sender_id, target_id')
+      .eq('nudge_date', nudgeDayKey())
+      .or(`sender_id.eq.${me},target_id.eq.${me}`),
   ]);
   const alive = (friendships ?? []).filter((f: Db) =>
     f.status === 'amigos' || Date.parse(f.expires_at) > now);
@@ -117,6 +121,7 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
     ...alive.map((f: Db) => (f.user_a === me ? f.user_b : f.user_a)),
     ...(blocks ?? []).map((b: Db) => b.blocked_id),
     ...(posts ?? []).map((p: Db) => p.author_id),
+    ...(nudges ?? []).map((n: Db) => n.sender_id),
   ])].filter(id => id !== me);
   const { data: people } = otherIds.length
     ? await s.from('social_profiles').select(PROFILE_COLS).in('user_id', otherIds)
@@ -144,11 +149,11 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
       .select('user_id, username, display_name, paused').in('user_id', relationIds);
     for (const r of rows ?? []) byId.set(r.user_id, {
       userId: r.user_id, username: r.username, displayName: r.display_name,
-      bio: '', discoverable: false, paused: r.paused,
+      bio: '', discoverable: false, paused: r.paused, nudgesEnabled: false,
     });
     for (const id of relationIds) if (!byId.has(id)) byId.set(id, {
       userId: id, username: '', displayName: 'Perfil apagado',
-      bio: '', discoverable: false, paused: true,
+      bio: '', discoverable: false, paused: true, nudgesEnabled: false,
     });
   }
   const blocked = (blocks ?? []).map((b: Db) => byId.get(b.blocked_id)).filter(Boolean)
@@ -183,6 +188,9 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
   return {
     profile: { ...pub(profile, avatarUrls.get(me) ?? null), shareWorkouts: profile.share_workouts },
     friends, incoming, outgoing, blocked, feed,
+    nudgesSentToday: (nudges ?? []).filter((n: Db) => n.sender_id === me).map((n: Db) => n.target_id),
+    nudgesReceived: (nudges ?? []).filter((n: Db) => n.target_id === me)
+      .map((n: Db) => byId.get(n.sender_id)).filter(Boolean),
   };
 });
 
@@ -210,6 +218,7 @@ export const updateSocialProfile = createServerFn({ method: 'POST' }).middleware
   .inputValidator((d: unknown) => z.object({
     displayName: z.string().min(1).max(40), bio: z.string().max(BIO_MAX),
     discoverable: z.boolean(), shareWorkouts: z.boolean(), paused: z.boolean(),
+    nudgesEnabled: z.boolean().optional(),
   }).parse(d))
   .handler(async ({ data, context }) => {
     const s = db(context); await requireProfile(s, context.userId);
@@ -219,6 +228,7 @@ export const updateSocialProfile = createServerFn({ method: 'POST' }).middleware
       display_name: cleanSocialText(data.displayName, 40),
       bio: cleanSocialText(data.bio, BIO_MAX), discoverable: data.discoverable,
       share_workouts: data.shareWorkouts, paused: data.paused,
+      ...(data.nudgesEnabled === undefined ? {} : { nudges_enabled: data.nudgesEnabled }),
       updated_at: new Date().toISOString(),
     }).eq('user_id', context.userId);
     if (error) throw new Error('Não consegui salvar agora.');
@@ -286,6 +296,26 @@ export const socialFriendAction = createServerFn({ method: 'POST' }).middleware(
     }
     // recusar / desfazer: apaga a relação, sem aviso à outra pessoa.
     await s.from('friendships').delete().match(p);
+    return { ok: true };
+  });
+
+/** Cutucada do Rael: 1 por amigo por dia (chave primária do banco), só
+ *  amigo mútuo com social ativo e cutucadas ligadas do lado de quem recebe.
+ *  Push é best effort; o aviso dentro do app vem do getSocialState. */
+export const sendSocialNudge = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ targetUserId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = context.userId; const s = db(context);
+    if (data.targetUserId === me) throw new Error('Cutucar a si mesmo o Rael já faz por você.');
+    const myProf = await requireProfile(s, me);
+    if (myProf.paused) throw new Error('Seu social está pausado. Despause para cutucar.');
+    const { error } = await s.from('social_nudges').insert({
+      sender_id: me, target_id: data.targetUserId, nudge_date: nudgeDayKey(),
+    });
+    if (error) throw new Error(error.code === '23505'
+      ? 'Você já cutucou essa pessoa hoje. Amanhã o Rael libera de novo.'
+      : 'Não deu pra cutucar: precisa ser amigo, com o social ativo e as cutucadas ligadas.');
+    await notifyFriendPush(data.targetUserId, myProf, 'cutucada-rael');
     return { ok: true };
   });
 
@@ -409,6 +439,7 @@ export const deleteSocialIdentity = createServerFn({ method: 'POST' }).middlewar
   await wipe('social_comments', q => q.eq('author_id', me));
   await wipe('social_reactions', q => q.eq('user_id', me));
   await wipe('social_posts', q => q.eq('author_id', me));
+  await wipe('social_nudges', q => q.or(`sender_id.eq.${me},target_id.eq.${me}`));
   await wipe('friendships', q => q.or(`user_a.eq.${me},user_b.eq.${me}`));
   await wipe('blocks', q => q.eq('blocker_id', me));
   await wipe('invite_codes', q => q.eq('owner_id', me));

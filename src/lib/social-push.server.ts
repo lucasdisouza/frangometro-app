@@ -1,4 +1,4 @@
-// Push social: pedido/aceite de amizade avisa nos aparelhos que a pessoa já
+// Push social: pedido/aceite de amizade e cutucada do Rael avisam nos aparelhos que a pessoa já
 // ativou em Perfil › Notificações. Service role só para ler as inscrições do
 // destinatário (RLS não deixa quem pediu ler aparelho de outra pessoa).
 // Falha de push nunca desfaz a amizade: quem chama trata como best effort.
@@ -9,11 +9,18 @@ type Push = (
   message: { title: string; body: string; path: string; tag?: string; ttlSeconds?: number },
 ) => Promise<number>;
 
-export type SocialPushKind = 'pedido-amizade' | 'amizade-aceita';
+export type SocialPushKind = 'pedido-amizade' | 'amizade-aceita' | 'cutucada-rael';
 export type SocialPushActor = { userId: string; username: string; displayName: string };
 
 export function socialPushMessage(kind: SocialPushKind, actor: SocialPushActor) {
   const who = actor.username ? `@${actor.username}` : actor.displayName;
+  if (kind === 'cutucada-rael') return {
+    title: 'Cutucada do Rael',
+    body: `${who} cutucou você: bora aparecer hoje? Treino ou descanso planejado, os dois contam.`,
+    path: '/frangada',
+    tag: `frangometro-cutucada-${actor.userId}`,
+    ttlSeconds: 12 * 60 * 60,
+  };
   return kind === 'pedido-amizade'
     ? {
         title: 'Pedido de amizade na Granja',

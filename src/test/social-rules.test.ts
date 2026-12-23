@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canDiscover, canViewSocial, nextFriendship, sensitiveWarnings, shareableWorkoutPost, validUsername, withinRateLimit } from '@/components/frangometro/social-rules';
+import { canDiscover, canViewSocial, nextFriendship, nudgeDayKey, sensitiveWarnings, shareableWorkoutPost, validUsername, withinRateLimit } from '@/components/frangometro/social-rules';
 
 describe('social: username', () => {
   it('aceita válido e recusa reservado/curto/separador', () => {
@@ -58,5 +58,13 @@ describe('social: conteúdo seguro', () => {
     expect(withinRateLimit([now - 1000, now - 2000], 3, now)).toBe(true);
     expect(withinRateLimit([now - 1000, now - 2000, now - 3000], 3, now)).toBe(false);
     expect(withinRateLimit([now - 2 * 60 * 60 * 1000], 1, now)).toBe(true);
+  });
+});
+
+describe('social: cutucada do Rael', () => {
+  it('dia vira em America/Bahia, não em UTC', () => {
+    // 02:30 UTC ainda é 23:30 do dia anterior na Bahia.
+    expect(nudgeDayKey(new Date('2026-12-24T02:30:00Z'))).toBe('2026-12-23');
+    expect(nudgeDayKey(new Date('2026-12-24T03:30:00Z'))).toBe('2026-12-24');
   });
 });

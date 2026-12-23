@@ -24,6 +24,13 @@ describe('push de amizade', () => {
     expect(socialPushMessage('amizade-aceita', actor).body).toContain('@amiga aceitou seu pedido');
   });
 
+  it('cutucada do Rael lembra sem punir descanso', () => {
+    const m = socialPushMessage('cutucada-rael', actor);
+    expect(m).toMatchObject({ title: 'Cutucada do Rael', path: '/frangada' });
+    expect(m.body).toContain('@amiga cutucou você');
+    expect(m.body).toContain('descanso planejado, os dois contam');
+  });
+
   it('envia para os aparelhos do destinatário e limpa inscrição morta', async () => {
     const admin = adminWith([
       { id: 'a', endpoint: 'https://push.example/a', p256dh: 'p', auth: 'x' },
@@ -57,5 +64,29 @@ describe('push de amizade', () => {
     expect(app).toContain('<GranjaNavBadge/>');
     const sw = readFileSync('public/sw.js', 'utf8');
     expect(sw).toContain('frangometro-pedido-amizade-');
+  });
+});
+
+describe('cutucada do Rael: trava de 1 por dia e desligável', () => {
+  it('migration trava na chave primária e respeita nudges_enabled', () => {
+    const sql = readFileSync('supabase/migrations/20261223001200_cutucada_rael.sql', 'utf8');
+    expect(sql).toContain('primary key (sender_id, target_id, nudge_date)');
+    expect(sql).toContain('nudges_enabled boolean not null default true');
+    expect(sql).toContain('p.nudges_enabled');
+    expect(sql).toContain('social_are_friends(sender_id, target_id)');
+    expect(sql).toContain("nudge_date = (now() at time zone 'America/Bahia')::date");
+  });
+
+  it('servidor envia push, estado traz o dia e identidade apagada leva as cutucadas', () => {
+    const server = readFileSync('src/lib/social.functions.ts', 'utf8');
+    expect(server).toContain('export const sendSocialNudge');
+    expect(server).toContain("notifyFriendPush(data.targetUserId, myProf, 'cutucada-rael')");
+    expect(server).toContain('nudgesSentToday');
+    expect(server).toContain('nudgesReceived');
+    expect(server).toContain("wipe('social_nudges'");
+    const ui = readFileSync('src/components/frangometro/social.tsx', 'utf8');
+    expect(ui).toContain('Cutucar');
+    expect(ui).toContain('Cutucado hoje');
+    expect(ui).toContain('Receber cutucada do Rael de amigos');
   });
 });
