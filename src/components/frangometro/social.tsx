@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Component, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Ban, Camera, Check, Flag, Search, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -31,7 +31,7 @@ const REPORT_LABELS: Record<string, string> = {
   assedio: 'Assédio', spam: 'Spam', 'conteudo-inadequado': 'Conteúdo inadequado', outro: 'Outro',
 };
 
-export function SocialPanel({ view = 'feed' }: { view?: FrangadaView }) {
+function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
   const cloud = useCloud(); const c = useComplete();
   const [state, setState] = useState<SocialState | null>(null);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
@@ -47,7 +47,9 @@ export function SocialPanel({ view = 'feed' }: { view?: FrangadaView }) {
   const [reporting, setReporting] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    try { setState(await getSocialState() as SocialState); setError(''); }
+    try { const r = await getSocialState() as Partial<SocialState>;
+      setState({ profile: r.profile ?? null, friends: r.friends ?? [], incoming: r.incoming ?? [], outgoing: r.outgoing ?? [], blocked: r.blocked ?? [], feed: r.feed ?? [] });
+      setError(''); }
     catch (e) { setError(e instanceof Error ? e.message : 'Não consegui abrir o social agora.'); }
   }, []);
   useEffect(() => { if (cloud.session) void load(); }, [cloud.session, load]);
@@ -239,4 +241,24 @@ export function SocialPanel({ view = 'feed' }: { view?: FrangadaView }) {
     </section>
     </>}
   </div>;
+}
+
+
+// Social que quebra não derruba o app: cai aqui dentro, com saída pra tentar de novo.
+class SocialBoundary extends Component<{ children: ReactNode }, { quebrou: boolean }> {
+  state = { quebrou: false };
+  static getDerivedStateFromError() { return { quebrou: true }; }
+  componentDidCatch(error: unknown) { console.error('social quebrou isolado', error); }
+  render() {
+    if (!this.state.quebrou) return this.props.children;
+    return <div className="ph-screen">
+      <p role="alert" className="e-auth-error">A parte de amigos travou aqui dentro. Treino e dieta seguem normais.</p>
+      <Button variant="tool" size="touch" className="e-wide e-outline"
+        onClick={() => this.setState({ quebrou: false })}>Tentar de novo</Button>
+    </div>;
+  }
+}
+
+export function SocialPanel({ view = 'feed' }: { view?: FrangadaView }) {
+  return <SocialBoundary><SocialPanelInner view={view} /></SocialBoundary>;
 }

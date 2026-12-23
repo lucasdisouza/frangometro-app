@@ -83,7 +83,7 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
   const load = useCallback(async () => {
     try {
       const r = await getCompetitionState();
-      setGroups(r.groups as GroupView[]); setError('');
+      setGroups((r.groups ?? []) as GroupView[]); setError('');
     } catch (e) { setError(e instanceof Error ? e.message : 'Não consegui abrir a competição agora.'); }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -148,13 +148,13 @@ export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos'
         try { localStorage.setItem('frangada-resumo', v ? 'off' : 'on'); } catch { /* aparelho sem storage */ }
         return !v;
       })} />
-    {groups.length === 0 && <InfoText>Começa criando um grupo e mandando o código pra galera, ou entra com um código que te mandaram. Sozinho também dá pra testar o desafio.</InfoText>}
+    {groups.length === 0 && <p className="e-muted">Começa criando um grupo e mandando o código pra galera, ou entra com um código que te mandaram. Sozinho também dá pra testar o desafio.</p>}
 
     {groups.map(g => <article className="social-post competition-group" key={g.id}>
       <header><strong>{g.name}</strong>
         <span>{g.members.length} {g.members.length === 1 ? 'pessoa' : 'pessoas'} · {g.myRole === 'admin' ? 'você é admin' : 'grupo privado'}</span></header>
       {g.description && <p>{g.description}</p>}
-      {g.members.length === 1 && <InfoText>Grupo só seu por enquanto: gera o convite e manda pra quem treina com você. Desafio com plateia segura mais que força de vontade.</InfoText>}
+      {g.members.length === 1 && <p className="e-muted">Grupo só seu por enquanto: gera o convite e manda pra quem treina com você. Desafio com plateia segura mais que força de vontade.</p>}
       <div className="social-actions">
         {g.myRole === 'admin' && <Button variant="tool" size="touch" disabled={busy}
           onClick={() => void run(async () => {
@@ -224,8 +224,8 @@ function DigestCard({ groups, meId, today, on, toggle }: {
     const othersToday = c.recentCheckins.filter(k => k.userId !== meId && k.localDate === today && !k.invalidated).length;
     if (othersToday > 0) items.push({ id: `others-${c.id}`, priority: 5,
       text: `${othersToday} ${othersToday === 1 ? 'pessoa já fez' : 'pessoas já fizeram'} check-in hoje em ${c.title}.` });
-    if (mine && mine.achievements.length > 0 && c.status === 'rolando') {
-      const last = mine.achievements[mine.achievements.length - 1]!;
+    if (mine && (mine.achievements ?? []).length > 0 && c.status === 'rolando') {
+      const last = mine.achievements[(mine.achievements ?? []).length - 1]!;
       items.push({ id: `badge-${c.id}-${last.id}`, priority: 6,
         text: `Conquista em ${c.title}: ${last.label}. ${last.hint}` });
     }
@@ -239,8 +239,8 @@ function DigestCard({ groups, meId, today, on, toggle }: {
     {on
       ? digest.length
         ? <ul>{digest.map(i => <li key={i.id}>{i.text}</li>)}</ul>
-        : <InfoText>Nada pendente. Resumo agrupado aqui dentro, no máximo 3 avisos, sem spam e sem push novo.</InfoText>
-      : <InfoText>Resumo desligado neste aparelho. Os desafios continuam iguais.</InfoText>}
+        : <p className="e-muted">Nada pendente. Resumo agrupado aqui dentro, no máximo 3 avisos, sem spam e sem push novo.</p>
+      : <p className="e-muted">Resumo desligado neste aparelho. Os desafios continuam iguais.</p>}
   </div>;
 }
 
@@ -260,7 +260,7 @@ function NewChallenge({ groupId, today, busy, run }: {
         onClick={() => { setTitle(t.title); setMode(t.mode); setDuration(t.durationDays); }}>
         {t.label}</Button>)}
     </div>
-    <InfoText>Modelo pronto preenche nome, tipo e duração. Você ainda pode mudar tudo antes de criar.</InfoText>
+    <p className="e-muted">Modelo pronto preenche nome, tipo e duração. Você ainda pode mudar tudo antes de criar.</p>
     <label className="e-field">Nome do desafio<input value={title} maxLength={80}
       placeholder="ex.: 21 dias sem fugir" onChange={e => setTitle(e.target.value)} /></label>
     <label className="e-field">Tipo<select value={mode} onChange={e => setMode(e.target.value as ChallengeMode)}>
@@ -362,7 +362,7 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
             <span className="frangada-pos">{i + 1}º</span>
             <span><strong>{r.person.displayName}</strong>{r.teamName ? ` · ${r.teamName}` : ''}
               <small> {r.workouts}/{r.expected} treinos · meta {r.weeklyGoal}x/semana{r.restDays ? ` · ${r.restDays} descanso` : ''}{r.photos ? ` · ${r.photos} foto${r.photos > 1 ? 's' : ''} de prova (+${r.photoBonus})` : ''}{r.streak >= 2 ? ` · ${r.streak} dias seguidos` : ''}</small>
-              {r.achievements.length > 0 && <small className="competition-badges">{r.achievements.slice(-3).map(a =>
+              {(r.achievements ?? []).length > 0 && <small className="competition-badges">{(r.achievements ?? []).slice(-3).map(a =>
                 <span key={a.id} title={a.hint}>{a.label}</span>)}</small>}</span>
             <strong>{r.percent}%</strong>
             <span className="frangada-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, r.percent)}%` }} /></span>
