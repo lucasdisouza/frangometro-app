@@ -2925,3 +2925,7 @@ body:has(.workout-pill) .electric-app:is([data-page=hoje],[data-page=evolucao],[
 .nv-hold{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:999px;padding:10px;text-align:center;background:var(--card)}
 .nv-hold>span{position:absolute;inset:0;width:55%;background:var(--primary);opacity:.55}
 .nv-hold b{position:relative;display:flex;gap:6px;align-items:center;justify-content:center}
+
+/* Nutrientes zerados: dia sem refeição explica o zero, não parece dado perdido */
+.food-empty-notice{display:flex;align-items:center;gap:10px;padding:10px 2px 2px}
+.food-empty-notice p{margin:0;flex:1;font-size:14px;color:var(--muted-foreground)}
