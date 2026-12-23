@@ -1,11 +1,15 @@
 // Novidades do Rael: aparece UMA vez por pessoa a cada versão (a marca sincroniza entre aparelhos).
-// Regra do Lucas: TODA melhoria que muda o uso entra aqui, SEMPRE; ajustes e correções não.
+// Regra CONSTANTE do Lucas (reforçada em 23/12/2026: "essas novidades tem q ser constantes"):
+// TODA feature/melhoria que muda o uso entra aqui, SEMPRE, no mesmo lote em que a feature sobe;
+// só ajuste fino e correção de bug ficam fora. Feature sem novidade anunciada não está pronta.
+// A trava é automática: src/test/novidades-constantes.test.ts reprova id repetido, versão fora de
+// ordem, item sem tela de exemplo e item sem print nos dois temas (ou print/case órfão).
 // Para anunciar: acrescente os itens com uma `versao` nova (maior que a última). A pessoa vê só o que ainda não viu.
 // Regra do Lucas (23/12/2026): TODA novidade aparece com print/tela exemplificando (novidades-prints-claro.ts e
 // novidades-prints-escuro.ts, capturas reais da tela de exemplo em novidades-tela.tsx nos dois temas;
 // o slide mostra o tema atual do aparelho). Sem print nos dois temas, não anuncia.
 export type Novidade = { id: string; titulo: string; texto: string; onde: string; versao: string };
-const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2'; const v12 = '2026-12-23.3'; const v13 = '2026-12-23.4'; const v14 = '2026-12-23.5'; const v15 = '2026-12-23.6'; const v16 = '2026-12-23.7'; const v17 = '2026-12-23.8'; const v18 = '2026-12-23.9'; const v19 = '2026-12-23.9.1'; const v20 = '2026-12-23.9.2';
+const v1 = '2026-12-02'; const v2 = '2026-12-02.2'; const v3 = '2026-12-03'; const v4 = '2026-12-15'; const v5 = '2026-12-15.2'; const v6 = '2026-12-15.3'; const v7 = '2026-12-15.4'; const v8 = '2026-12-19'; const v9 = '2026-12-22'; const v10 = '2026-12-23'; const v11 = '2026-12-23.2'; const v12 = '2026-12-23.3'; const v13 = '2026-12-23.4'; const v14 = '2026-12-23.5'; const v15 = '2026-12-23.6'; const v16 = '2026-12-23.7'; const v17 = '2026-12-23.8'; const v18 = '2026-12-23.9'; const v19 = '2026-12-23.9.1'; const v20 = '2026-12-23.9.2'; const v21 = '2026-12-23.9.3';
 const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'falar', titulo: 'Falar a refeição', texto: 'Toca em Falar, diz o que comeu e toca em Parar. A IA separa os itens e você confere antes de lançar.', onde: 'Comer › Adicionar › Descrever ou falar' },
   { id: 'rotulo', titulo: 'Ler rótulo', texto: 'Foto da tabela nutricional da embalagem vira alimento seu, com os valores certos.', onde: 'Comer › Adicionar › Ler rótulo' },
@@ -64,24 +68,27 @@ const lista: Omit<Novidade, 'versao'>[][] = [[
   { id: 'origem-nutrientes', titulo: 'De onde veio esse nutriente?', texto: 'Toca em proteína, calorias ou ferro e eu mostro quais refeições trouxeram quanto, com a fatia de cada uma no dia.', onde: 'Comer › Refeições › tocar num nutriente' },
 ], [
   { id: 'loja-frango', titulo: 'Loja do Frango', texto: 'Whey, creatina e suplemento com preço conferido na aba Loja. Pelo meu link não custa mais e ajuda a manter o app.', onde: 'Barra de baixo › Loja' },
+], [
+  { id: 'calendario-granja', titulo: 'Calendário da Granja', texto: 'Cada dia do desafio mostra a foto de quem fez check-in e quem ainda não fez. Só o grupo privado vê.', onde: 'Barra de baixo › Granja › desafio' },
+  { id: 'nutrientes-estimados', titulo: 'Nutrientes estimados pela refeição', texto: 'Proteína, macros e micros saem da base TACO e da IA, até nos dias antigos. Estimativa vem marcada.', onde: 'Comer › Refeições' },
+  { id: 'prints-tema', titulo: 'Print no tema do seu aparelho', texto: 'A tela de exemplo das novidades agora vem clara ou escura, igual ao tema que você usa no app.', onde: 'Aqui mesmo, nas Novidades do Rael' },
 ]];
-const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20];
+const versoes = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21];
 export const novidades: Novidade[] = lista.flatMap((l, i) => l.map(n => ({ ...n, versao: versoes[i]! })));
 export const NOVIDADES_VERSAO = versoes.at(-1)!;
 /** O que a pessoa ainda não viu: tudo das versões depois da marca dela. */
-const versaoMaior = (a: string, b: string) => {
+/** Compara versões por número, nunca como texto: '2026-12-23.9.3' > '2026-12-23.9.2' > '2026-12-23.9'. */
+export const comparaVersaoNovidades = (a: string, b: string): number => {
   const pa = a.split(/[.-]/), pb = b.split(/[.-]/);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const d = (Number(pa[i]) || 0) - (Number(pb[i]) || 0);
-    if (d) return d > 0;
-  }
-  return false;
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (Number(pa[i]) || 0) - (Number(pb[i]) || 0); if (d) return d; }
+  return 0;
 };
+const versaoMaior = (a: string, b: string) => comparaVersaoNovidades(a, b) > 0;
 export const novidadesNovas = (seen: string) => novidades.filter(n => !seen || versaoMaior(n.versao, seen));
 
 // Quem acabou de chegar não vê "novidades": tudo é novo. Marca como visto sem mostrar.
 export function novidadesState(seen: string, onboardedAtStart: boolean, onboarded: boolean, consent: boolean): 'mostrar' | 'marcar' | 'nada' {
-  if (seen >= NOVIDADES_VERSAO) return 'nada'; // marca futura/estranha não vira beco de 0 novidades
+  if (seen && comparaVersaoNovidades(seen, NOVIDADES_VERSAO) >= 0) return 'nada'; // marca futura/estranha não vira beco de 0 novidades
   if (!onboardedAtStart) return onboarded ? 'marcar' : 'nada';
   return consent ? 'mostrar' : 'nada';
 }

@@ -33,7 +33,7 @@ export function lojaAvisoDoDia(now: number): string {
     new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000,
   );
   const i = ((dayIndex % LOJA_AVISOS.length) + LOJA_AVISOS.length) % LOJA_AVISOS.length;
-  return LOJA_AVISOS[i];
+  return LOJA_AVISOS[i]!;
 }
 
 export const LOJA_REMINDER_MIN_GAP_MS = 3 * 24 * 60 * 60 * 1000;
