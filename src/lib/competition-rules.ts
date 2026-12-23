@@ -21,7 +21,7 @@ export const WEEKLY_GOAL_MAX = 7;
 export const GROUP_NAME_MAX = 60;
 export const CHALLENGE_TITLE_MAX = 80;
 export const TEAM_NAME_MAX = 30;
-export const POINTS = { treino: 10, descanso: 5, metaSemana: 15 } as const;
+export const POINTS = { treino: 10, descanso: 5, metaSemana: 15, foto: 2 } as const;
 
 export type Challenge = {
   id: string; groupId: string; title: string; mode: ChallengeMode;
@@ -33,6 +33,8 @@ export type Participant = {
 export type Checkin = {
   id: string; challengeId: string; userId: string; localDate: string;
   kind: CheckinKind; source: CheckinSource; invalidated: boolean;
+  /** Foto de prova visível (denunciada/oculta não conta bônus). */
+  hasPhoto?: boolean;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -69,6 +71,7 @@ export type Standing = {
   userId: string; teamName: string | null; weeklyGoal: number;
   workouts: number; countedWorkouts: number; expected: number;
   percent: number; points: number; restDays: number; lastCheckin: string | null;
+  photos: number; photoBonus: number;
 };
 
 /** Classificação de um desafio: % da meta pessoal (teto 100), desempate por
@@ -100,13 +103,19 @@ export function standings(challenge: Challenge, participants: Participant[], che
         const inWeek = days.filter(k => k.kind === 'treino' && k.localDate >= from && k.localDate <= to).length;
         if (inWeek >= p.weeklyGoal) weekBonuses++;
       }
+      // Bônus da foto de prova: +2 por treino contado com foto visível.
+      // Treino além da meta não soma (anti-excesso vale pra foto também).
+      const countedDays = days.filter(k => k.kind === 'treino')
+        .sort((a, b) => a.localDate.localeCompare(b.localDate)).slice(0, expected);
+      const photos = countedDays.filter(k => k.hasPhoto).length;
+      const photoBonus = photos * POINTS.foto;
       const points = Math.min(workouts, expected) * POINTS.treino
-        + restDays * POINTS.descanso + weekBonuses * POINTS.metaSemana;
+        + restDays * POINTS.descanso + weekBonuses * POINTS.metaSemana + photoBonus;
       return {
         userId: p.userId, teamName: p.teamName, weeklyGoal: p.weeklyGoal,
         workouts, countedWorkouts, expected,
         percent: expected ? Math.round((countedWorkouts / expected) * 100) : 0,
-        points, restDays,
+        points, restDays, photos, photoBonus,
         lastCheckin: days.length ? days.map(k => k.localDate).sort().at(-1)! : null,
       };
     });

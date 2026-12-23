@@ -13,8 +13,8 @@ const desafio: Challenge = {
 const part = (userId: string, weeklyGoal: number, teamName: string | null = null): Participant =>
   ({ challengeId: 'c1', userId, weeklyGoal, teamName });
 let seq = 0;
-const check = (userId: string, localDate: string, kind: 'treino' | 'descanso' = 'treino', invalidated = false): Checkin =>
-  ({ id: `k${seq++}`, challengeId: 'c1', userId, localDate, kind, source: 'app', invalidated });
+const check = (userId: string, localDate: string, kind: 'treino' | 'descanso' = 'treino', invalidated = false, hasPhoto = false): Checkin =>
+  ({ id: `k${seq++}`, challengeId: 'c1', userId, localDate, kind, source: 'app', invalidated, hasPhoto });
 const dias = (userId: string, ds: string[]) => ds.map(d => check(userId, d));
 
 describe('competição: período e meta pessoal', () => {
@@ -63,6 +63,21 @@ describe('competição: ranking por % da meta pessoal', () => {
     expect(rows[0]!.restDays).toBe(1);
     expect(rows[0]!.percent).toBe(25);
     expect(rows[0]!.points).toBe(10 + 5);
+  });
+});
+
+describe('competição: foto de prova', () => {
+  it('+2 por treino contado com foto; além da meta, oculta e descanso não somam', () => {
+    const rows = standings(desafio, [part('a', 1)], [
+      check('a', '2027-01-04', 'treino', false, true),
+      check('a', '2027-01-05', 'treino', false, true),
+      check('a', '2027-01-06', 'treino', false, true), // 3ª foto: além da meta do período (2)
+      check('a', '2027-01-11', 'treino', false, false), // foto oculta/ausente
+      check('a', '2027-01-12', 'descanso', false, true),
+    ]);
+    expect(rows[0]!.photos).toBe(2);
+    expect(rows[0]!.photoBonus).toBe(4);
+    expect(rows[0]!.points).toBe(2 * 10 + 5 + 2 * 15 + 4);
   });
 });
 
