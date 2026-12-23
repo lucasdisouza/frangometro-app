@@ -7,6 +7,7 @@ import {
 } from '@/components/frangometro/social-rules';
 import { REACTION_KINDS, REPORT_CATEGORIES, reactionSummary } from './social-store';
 import { isDuplicatePost, spamWarnings } from './social-retention';
+import { validCheckinPhotoPath } from '@/components/frangometro/frangada-rules';
 
 // Social fase 1 (amigos mútuos, feed privado opt-in) — Supabase direto, sem
 // Lovable. Tabelas + RLS na migration supabase/migrations/20261223000100:
@@ -50,7 +51,7 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
       .or(`user_a.eq.${me},user_b.eq.${me}`),
     s.from('blocks').select('blocked_id').eq('blocker_id', me),
     // RLS já filtra o feed: só meu post ou de amigo mútuo sem bloqueio/pausa.
-    s.from('social_posts').select('id, author_id, kind, text, created_at')
+    s.from('social_posts').select('id, author_id, kind, text, photo_path, created_at')
       .order('created_at', { ascending: false }).limit(50),
     s.from('social_reports').select('target_id').eq('reporter_id', me).eq('target_kind', 'post'),
   ]);
@@ -80,8 +81,14 @@ export const getSocialState = createServerFn({ method: 'GET' }).middleware([requ
     ? await s.from('social_reactions').select('post_id, user_id, kind')
         .in('post_id', visible.map((p: Db) => p.id))
     : { data: [] };
+  const photoPaths = visible.map((p: Db) => p.photo_path).filter(Boolean);
+  const { data: signed } = photoPaths.length
+    ? await s.storage.from('social-media').createSignedUrls(photoPaths, 3600)
+    : { data: [] };
+  const photoUrlOf = new Map((signed ?? []).map((x: Db) => [x.path, x.signedUrl]));
   const feed = visible.map((p: Db) => ({
     id: p.id, authorId: p.author_id, kind: p.kind, text: p.text, createdAt: p.created_at,
+    photoUrl: p.photo_path ? (photoUrlOf.get(p.photo_path) ?? null) : null,
     author: p.author_id === me ? pub(profile) : byId.get(p.author_id) ?? null,
     reactions: reactionSummary(
       (reactions ?? []).map((r: Db) => ({ postId: r.post_id, userId: r.user_id, kind: r.kind, createdAt: '' })),
@@ -193,6 +200,7 @@ export const createSocialPost = createServerFn({ method: 'POST' }).middleware([r
   .inputValidator((d: unknown) => z.object({
     kind: z.enum(['treino', 'texto']), text: z.string().min(1).max(POST_TEXT_MAX),
     confirmSensitive: z.boolean().optional(),
+    photoPath: z.string().max(200).optional(),
   }).parse(d))
   .handler(async ({ data, context }) => {
     const me = context.userId; const s = db(context);
@@ -212,8 +220,11 @@ export const createSocialPost = createServerFn({ method: 'POST' }).middleware([r
     if (isDuplicatePost(text, (recent ?? []).map((r: Db) => r.text))) {
       throw new Error('Você já postou isso nas últimas 24h. Conta a novidade de hoje.');
     }
+    if (data.photoPath && !validCheckinPhotoPath(data.photoPath, me)) {
+      throw new Error('Foto inválida. Escolha a foto de novo.');
+    }
     const { data: row, error } = await s.from('social_posts')
-      .insert({ author_id: me, kind: data.kind, text })
+      .insert({ author_id: me, kind: data.kind, text, photo_path: data.photoPath ?? null })
       .select('id, author_id, kind, text, created_at').single();
     if (error) throw new Error(rateMsg(error, 'Não consegui postar agora.'));
     return { post: { id: row.id, authorId: row.author_id, kind: row.kind, text: row.text, createdAt: row.created_at } };

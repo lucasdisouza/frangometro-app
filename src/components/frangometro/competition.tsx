@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Ban, Bell, Camera, Check, Copy, Flag, LogOut, Plus, Share2, Trophy, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CheckinMeme } from './checkin-meme';
+import { initialsOf } from './frangada-rules';
 import { CHALLENGE_DURATIONS, CHALLENGE_MODE_LABELS, type ChallengeMode } from '@/lib/competition-rules';
 import { raelPhrase } from '@/lib/rael-phrases';
 import { CHALLENGE_TEMPLATES, challengePace, socialDigest, type Achievement, type DigestItem } from '@/lib/social-retention';
@@ -66,8 +67,8 @@ async function uploadCheckinPhoto(meId: string, file: File): Promise<string> {
   return path;
 }
 
-export function CompetitionPanel({ meId, today, trainedToday }: {
-  meId: string; today: string; trainedToday: boolean;
+export function CompetitionPanel({ meId, today, trainedToday, section = 'grupos' }: {
+  meId: string; today: string; trainedToday: boolean; section?: 'grupos' | 'ranking';
 }) {
   const [groups, setGroups] = useState<GroupView[] | null>(null);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
@@ -100,6 +101,25 @@ export function CompetitionPanel({ meId, today, trainedToday }: {
         <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => void load()}>Tentar de novo</Button></>
       : <p className="e-muted">Abrindo a Frangada…</p>}
   </section>;
+
+  if (section === 'ranking') {
+    const withChallenges = groups.filter(g => g.challenges.length > 0);
+    return <section aria-label="Ranking" className="competition-panel">
+      <span className="e-label">RANKING DA FRANGADA</span>
+      {error && <p role="alert" className="e-auth-error">{error}</p>}
+      {withChallenges.length === 0 && <div className="social-explain">
+        <p><strong>Nenhum desafio rolando ainda.</strong></p>
+        <p>Vai na aba Grupos, cria um grupo (ou entra com código), convida a galera e o admin abre o desafio. O ranking aparece aqui: % da meta de cada um, descanso conta, carga não manda.</p>
+      </div>}
+      {withChallenges.map(g => <article className="social-post competition-group" key={g.id}>
+        <header><span className="frangada-who"><strong>{g.name}</strong>
+          <span>{g.members.length} {g.members.length === 1 ? 'pessoa' : 'pessoas'} · grupo privado</span></span></header>
+        {g.challenges.map(c => <ChallengeCard key={c.id} challenge={c} meId={meId}
+          today={today} trainedToday={trainedToday} busy={busy} run={run}
+          isAdmin={g.myRole === 'admin'} rankingOnly />)}
+      </article>)}
+    </section>;
+  }
 
   return <section aria-label="Grupos e desafios" className="competition-panel">
     <span className="e-label">FRANGADA · GRUPOS E DESAFIOS</span>
@@ -254,9 +274,9 @@ function NewChallenge({ groupId, today, busy, run }: {
   </div>;
 }
 
-function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isAdmin }: {
+function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isAdmin, rankingOnly = false }: {
   challenge: ChallengeView; meId: string; today: string; trainedToday: boolean;
-  busy: boolean; isAdmin: boolean;
+  busy: boolean; isAdmin: boolean; rankingOnly?: boolean;
   run: (fn: () => Promise<unknown>, after?: () => void) => Promise<void>;
 }) {
   const [goal, setGoal] = useState(c.myParticipation?.weeklyGoal ?? 3);
@@ -319,15 +339,28 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
 
     {c.standings.length === 0
       ? <p className="e-muted">Ninguém dentro ainda. Entra escolhendo sua meta semanal aqui embaixo: é ela que manda no ranking, não a carga nem o peso.</p>
-      : <ol className="competition-ranking" aria-label="Ranking do desafio">
+      : <>
+        {c.standings.length >= 2 && <div className="frangada-podium" aria-hidden="true">
+          {[c.standings[1], c.standings[0], c.standings[2]].map((r, i) => r
+            ? <div key={r.userId}>
+                <span className="frangada-avatar">{initialsOf(r.person.displayName)}</span>
+                <b>{r.person.displayName}</b><span>{r.percent}% da meta</span>
+                <span className="frangada-step" style={{ height: i === 1 ? 56 : i === 0 ? 40 : 28 }}>{i === 1 ? 1 : i === 0 ? 2 : 3}º</span>
+              </div>
+            : <div key={`vazio-${i}`} />)}
+        </div>}
+        <ol className="competition-ranking" aria-label="Ranking do desafio">
           {c.standings.map((r, i) => <li key={r.userId} data-me={r.userId === meId || undefined}>
-            <span>{i + 1}º {r.person.displayName}{r.teamName ? ` · ${r.teamName}` : ''}
+            <span className="frangada-pos">{i + 1}º</span>
+            <span><strong>{r.person.displayName}</strong>{r.teamName ? ` · ${r.teamName}` : ''}
               <small> {r.workouts}/{r.expected} treinos · meta {r.weeklyGoal}x/semana{r.restDays ? ` · ${r.restDays} descanso` : ''}{r.photos ? ` · ${r.photos} foto${r.photos > 1 ? 's' : ''} de prova (+${r.photoBonus})` : ''}{r.streak >= 2 ? ` · ${r.streak} dias seguidos` : ''}</small>
               {r.achievements.length > 0 && <small className="competition-badges">{r.achievements.slice(-3).map(a =>
                 <span key={a.id} title={a.hint}>{a.label}</span>)}</small>}</span>
             <strong>{r.percent}%</strong>
+            <span className="frangada-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, r.percent)}%` }} /></span>
           </li>)}
-        </ol>}
+        </ol>
+        </>}
 
     {c.status !== 'encerrado' && (!c.myParticipation || c.status === 'aguardando') && <div className="competition-form">
       <p className="e-muted">Sua meta é quantos treinos por semana você promete. O ranking compara a % dessa meta: meta 2x cumprida vale igual a meta 6x cumprida. Depois que o desafio começa, a meta trava.</p>
@@ -397,10 +430,11 @@ function ChallengeCard({ challenge: c, meId, today, trainedToday, busy, run, isA
         Sair do desafio</Button>
     </div>}
 
-    {c.recentCheckins.length > 0 && <details className="competition-checkins">
+    {c.recentCheckins.length > 0 && <details className="competition-checkins" open={rankingOnly || undefined}>
       <summary>Check-ins recentes</summary>
       {c.recentCheckins.map(k => <div className="social-person" key={k.id}>
-        <div><strong>{k.person.displayName}</strong>
+        {!k.photoUrl && <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(k.person.displayName)}</span>}
+        <div style={{ flex: 1, minWidth: 0 }}><strong>{k.person.displayName}</strong>
           <span>{fmtDay(k.localDate)} · {k.kind === 'treino' ? 'treino' : 'descanso'}
             {k.source !== 'manual' ? ` · ${k.source}` : ''}
             {k.hasPhoto && !k.photoHidden ? ' · foto de prova (+2)' : ''}

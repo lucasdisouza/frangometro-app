@@ -1,0 +1,97 @@
+/* Frangada: aba social estilo GymRats — feed com foto, grupos, ranking.
+   Arquivo próprio para não mexer no styles.css gigante. Importado no app.tsx
+   porque também ajusta a navegação inferior para 6 abas. */
+
+.e-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.e-nav .nav-button{font-size:11px!important;padding-left:0!important;padding-right:0!important}
+.e-nav .nav-button span{white-space:nowrap}
+
+.frangada{display:grid;gap:14px;min-width:0;padding-bottom:8px}
+.frangada-hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 16px;
+  background:linear-gradient(135deg,#F6E58D 0%,#f3d95c 55%,#e9c93f 100%);color:#14130e;
+  box-shadow:0 10px 24px rgba(20,19,14,.18)}
+.frangada-hero::after{content:"";position:absolute;right:-34px;top:-34px;width:150px;height:150px;
+  border-radius:50%;background:rgba(255,253,242,.45)}
+.frangada-hero h2{font-family:var(--font-display);font-size:34px;line-height:1;margin:0;letter-spacing:.5px}
+.frangada-hero p{margin:8px 0 0;font-size:14px;font-weight:600;max-width:30ch;position:relative;z-index:1}
+.frangada-hero .frangada-hero-tag{display:inline-block;background:#14130e;color:#F6E58D;font-weight:800;
+  font-size:11px;letter-spacing:1.2px;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+
+.frangada-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;
+  background:var(--card);border:1px solid var(--border);border-radius:999px;position:sticky;top:8px;z-index:5}
+.frangada-tabs button{border:0;background:transparent;color:var(--foreground);font:inherit;font-weight:700;
+  font-size:13px;min-height:44px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.frangada-tabs button[data-active=true]{background:#14130e;color:#F6E58D}
+.frangada-tabs button svg{width:16px;height:16px}
+
+.frangada .social-panel{display:grid;gap:14px}
+.frangada .social-me{display:flex;align-items:center;gap:10px}
+.frangada-avatar{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:#14130e;color:#F6E58D;font-weight:800;font-size:15px;border:2px solid #F6E58D}
+.frangada-avatar[data-size=sm]{width:36px;height:36px;font-size:13px}
+
+.frangada .social-post{border-radius:20px;padding:0;overflow:hidden;gap:0;
+  box-shadow:0 4px 14px rgba(20,19,14,.08)}
+.frangada .social-post>header{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.frangada .social-post>header .frangada-who{display:grid;min-width:0}
+.frangada .social-post>header strong{font-size:15px;line-height:1.2}
+.frangada .social-post>header span{font-size:12px;color:var(--muted-foreground)}
+.frangada .social-post>p{padding:2px 14px 10px;font-size:15px;line-height:1.45;margin:0}
+.frangada-post-photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#14130e}
+.frangada .social-post>.social-actions{padding:8px 10px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.frangada .social-actions .tool-button{border:1px solid var(--border);border-radius:999px;padding:6px 12px;min-height:40px}
+.frangada .social-actions .tool-button[data-active=true]{background:#F6E58D;color:#14130e;border-color:#14130e;font-weight:800}
+
+.frangada-checkin{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;
+  display:grid;gap:10px;box-shadow:0 4px 14px rgba(20,19,14,.08)}
+.frangada-checkin h3{margin:0;font-size:16px}
+.frangada-checkin textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--border);
+  border-radius:14px;padding:10px;background:var(--background);color:var(--foreground);resize:vertical}
+.frangada-photo-pick{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;
+  border:2px dashed var(--border);border-radius:14px;font-weight:700;cursor:pointer;padding:10px;text-align:center}
+.frangada-photo-pick input{position:absolute;opacity:0;width:1px;height:1px}
+.frangada-photo-preview{position:relative;border-radius:14px;overflow:hidden}
+.frangada-photo-preview img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.frangada-photo-preview button{position:absolute;top:8px;right:8px;background:#14130e;color:#fffdf2;
+  border:0;border-radius:999px;min-height:40px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
+
+.frangada .competition-group{padding:14px!important}
+.frangada .competition-challenge{border-top:1px solid var(--border);padding-top:12px;margin-top:12px;display:grid;gap:10px}
+.frangada .competition-ranking{display:grid;gap:8px}
+.frangada .competition-ranking li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;
+  background:var(--background);border:1px solid var(--border);border-radius:14px;padding:10px 12px;position:relative;overflow:hidden}
+.frangada .competition-ranking li[data-me=true]{border-color:#14130e;box-shadow:inset 0 0 0 1px #14130e}
+.frangada .competition-ranking .frangada-pos{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:var(--muted);font-weight:800;font-size:13px}
+.frangada .competition-ranking li:nth-child(1) .frangada-pos{background:#f3d95c;color:#14130e}
+.frangada .competition-ranking li:nth-child(2) .frangada-pos{background:#e8e8e8;color:#14130e}
+.frangada .competition-ranking li:nth-child(3) .frangada-pos{background:#e0a878;color:#14130e}
+.frangada .competition-ranking small{display:block;color:var(--muted-foreground);font-size:12px}
+.frangada-bar{grid-column:1/-1;height:8px;border-radius:999px;background:var(--muted);overflow:hidden}
+.frangada-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e9c93f,#f6e58d)}
+.frangada-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:4px 0 2px}
+.frangada-podium>div{text-align:center;display:grid;gap:4px;justify-items:center}
+.frangada-podium .frangada-avatar{width:52px;height:52px;font-size:17px}
+.frangada-podium>div:nth-child(2) .frangada-avatar{width:64px;height:64px;font-size:20px}
+.frangada-podium b{font-size:13px;line-height:1.15}
+.frangada-podium span{font-size:12px;color:var(--muted-foreground)}
+.frangada-podium .frangada-step{width:100%;border-radius:12px 12px 0 0;background:#14130e;color:#F6E58D;
+  font-family:var(--font-display);display:grid;place-items:center}
+.frangada-checkin-photo{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:0 0 auto}
+.frangada .social-person{align-items:center}
+.frangada .social-explain{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
+.frangada .social-explain ol{margin:8px 0;padding-left:20px;display:grid;gap:6px}
+
+/* Check-in ao finalizar treino: confirmação, foto opcional e meme do Rael. */
+.finish-checkin-targets{display:grid;gap:8px;margin:10px 0}
+.finish-checkin-target{align-items:center;gap:10px;border:1px solid var(--border);
+  border-radius:14px;padding:10px 12px;background:var(--card)}
+.finish-checkin-target span{display:grid;min-width:0}
+.finish-checkin-target small{color:var(--muted-foreground)}
+.finish-checkin-meme{display:grid;gap:10px;margin:10px 0}
+.finish-checkin-meme .frangada-photo-preview{position:relative}
+.finish-checkin-caption{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;
+  background:rgba(20,19,14,.82);color:#fffdf2;font-weight:800;font-size:17px;line-height:1.25;
+  border-radius:12px;padding:8px 10px;overflow-wrap:anywhere}
+.finish-checkin-caption-standalone{text-align:center;font-weight:800;font-size:17px;margin:0;overflow-wrap:anywhere}
+.competition-checkin-caption{font-weight:700;overflow-wrap:anywhere}

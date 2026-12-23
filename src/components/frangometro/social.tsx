@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Ban, Check, Flag, Search, Trash2, UserPlus, Users, X } from 'lucide-react';
+import { Ban, Camera, Check, Flag, Search, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCloud } from './cloud-provider';
 import { useComplete } from './complete-state';
 import { shareableWorkoutPost, sensitiveWarnings } from './social-rules';
 import { CompetitionPanel } from './competition';
+import { initialsOf, type FrangadaView } from './frangada-rules';
+import { uploadCheckinPhoto } from './frangada-photo';
 import { REACTION_KINDS, REACTION_LABELS } from '@/lib/social-store';
 import { raelPostPhrase } from '@/lib/rael-phrases';
 import {
@@ -17,6 +19,7 @@ import {
 type Person = { userId: string; username: string; displayName: string; bio: string; discoverable: boolean; paused: boolean };
 type FeedPost = {
   id: string; authorId: string; kind: string; text: string; createdAt: string;
+  photoUrl?: string | null;
   author: Person; reactions: { counts: Record<string, number>; mine: string | null };
 };
 type SocialState = {
@@ -28,7 +31,7 @@ const REPORT_LABELS: Record<string, string> = {
   assedio: 'Assédio', spam: 'Spam', 'conteudo-inadequado': 'Conteúdo inadequado', outro: 'Outro',
 };
 
-export function SocialPanel() {
+export function SocialPanel({ view = 'feed' }: { view?: FrangadaView }) {
   const cloud = useCloud(); const c = useComplete();
   const [state, setState] = useState<SocialState | null>(null);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
@@ -38,6 +41,8 @@ export function SocialPanel() {
   const [search, setSearch] = useState(''); const [found, setFound] = useState<Person | null>(null);
   const [searched, setSearched] = useState(false);
   const [postText, setPostText] = useState('');
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState('');
   const [raelPhraseIndex, setRaelPhraseIndex] = useState(0);
   const [reporting, setReporting] = useState<string | null>(null);
 
@@ -79,7 +84,7 @@ export function SocialPanel() {
         <li><b>Cria seu @</b> aqui embaixo. É assim que amigo te acha.</li>
         <li><b>Amizade é mútua:</b> um pede, o outro aceita. Só então vocês veem o feed um do outro.</li>
         <li><b>Você posta quando quiser</b> — nada sai automático. Dá pra usar o treino de hoje com um toque.</li>
-        <li><b>Na Frangada</b> (logo abaixo do feed) você cria grupo, convida por código e disputa desafio de constância.</li>
+        <li><b>Na aba Grupos</b> você cria grupo, convida por código e disputa desafio de constância. O ranking fica na aba Ranking.</li>
       </ol>
       <p>Sem algoritmo, sem plateia e sem feed público. Peso, dieta, carga e localização nunca aparecem. Pode pausar ou apagar o social quando quiser, sem tocar em treino e dieta.</p>
     </div>
@@ -105,26 +110,36 @@ export function SocialPanel() {
     void run(() => socialFriendAction({ data: { targetUserId, action } }), () => setFound(null));
 
   const personRow = (p: Person, actions: React.ReactNode) => <div className="social-person" key={p.userId}>
-    <div><strong>{p.displayName}</strong><span>@{p.username}</span>{p.bio && <small>{p.bio}</small>}</div>
+    <span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(p.displayName)}</span>
+    <div style={{ flex: 1, minWidth: 0 }}><strong>{p.displayName}</strong><span> @{p.username}</span>{p.bio && <small style={{ display: 'block' }}>{p.bio}</small>}</div>
     <div className="social-actions">{actions}</div>
   </div>;
 
   return <div className="ph-screen social-panel">
-    <div className="social-me"><strong>{me.displayName}</strong><span>@{me.username}</span>
-      {me.paused && <small>Social pausado: ninguém vê seu feed.</small>}</div>
+    <div className="social-me">
+      <span className="frangada-avatar" aria-hidden="true">{initialsOf(me.displayName)}</span>
+      <div style={{ display: 'grid' }}><strong>{me.displayName}</strong><span>@{me.username} · {state.friends.length} {state.friends.length === 1 ? 'amigo' : 'amigos'}</span>
+      {me.paused && <small>Social pausado: ninguém vê seu feed.</small>}</div></div>
     {error && <p role="alert" className="e-auth-error">{error}</p>}
 
-    {state.incoming.length > 0 && <section aria-label="Pedidos recebidos"><span className="e-label">PEDIDOS PRA VOCÊ</span>
+    {(view === 'feed' || view === 'amigos') && state.incoming.length > 0 && <section aria-label="Pedidos recebidos"><span className="e-label">PEDIDOS PRA VOCÊ</span>
       {state.incoming.map(p => personRow(p, <>
         <Button variant="app" size="touch" disabled={busy} onClick={() => friendAction(p.userId, 'aceitar')}><Check />Aceitar</Button>
         <Button variant="tool" size="touch" disabled={busy} onClick={() => friendAction(p.userId, 'recusar')}><X />Recusar</Button>
         <Button variant="tool" size="touch" disabled={busy} aria-label={`Bloquear @${p.username}`} onClick={() => friendAction(p.userId, 'bloquear')}><Ban /></Button>
       </>))}</section>}
 
-    <section aria-label="Compartilhar">
-      <span className="e-label">COMPARTILHAR COM AMIGOS</span>
-      <p className="e-muted">Só seus amigos aceitos veem. Nada é postado automático: você escreve ou usa o treino de hoje e toca em postar.</p>
-      <label className="e-field">Post<textarea value={postText} maxLength={280} placeholder="Treino feito, sofá derrotado." onChange={e => setPostText(e.target.value)} /></label>
+    {view === 'feed' && <>
+    <section aria-label="Check-in de hoje" className="frangada-checkin">
+      <h3>Check-in de hoje</h3>
+      <p className="e-muted" style={{ margin: 0 }}>Foto prova, frase provoca. Só seus amigos aceitos veem — nada posta automático.</p>
+      <label className="e-field">Como foi?<textarea value={postText} maxLength={280} rows={2} placeholder="Treino feito, sofá derrotado." onChange={e => setPostText(e.target.value)} /></label>
+      {photoPreview
+        ? <div className="frangada-photo-preview"><img src={photoPreview} alt="Foto do seu check-in" />
+            <button type="button" onClick={() => { setPhoto(null); setPhotoPreview(''); }}>Trocar foto</button></div>
+        : <label className="frangada-photo-pick"><Camera aria-hidden="true" />Adicionar foto do treino
+            <input type="file" accept="image/*" capture="environment" aria-label="Foto do check-in"
+              onChange={e => { const f = e.target.files?.[0]; if (f) { setPhoto(f); setPhotoPreview(URL.createObjectURL(f)); } }} /></label>}
       {workoutText && postText !== workoutText && <Button variant="tool" size="touch" className="e-wide e-outline" onClick={() => setPostText(workoutText)}>Usar meu treino de hoje: “{workoutText}”</Button>}
       <Button variant="tool" size="touch" className="e-wide e-outline"
         onClick={() => { setPostText(raelPostPhrase(raelPhraseIndex)); setRaelPhraseIndex(i => i + 1); }}>
@@ -132,18 +147,24 @@ export function SocialPanel() {
       </Button>
       {warnings.length > 0 && <p className="social-warn" role="alert">Isso parece conter {warnings.join(', ')}. Seus amigos vão ver. Se postar de novo, vai assim mesmo.</p>}
       <Button variant="app" size="touch" className="e-wide" disabled={busy || !postText.trim() || me.paused}
-        onClick={() => void run(() => createSocialPost({ data: { kind: postText === workoutText ? 'treino' : 'texto', text: postText, confirmSensitive: warnings.length > 0 } }), () => setPostText(''))}>
-        Postar só para amigos
+        onClick={() => void run(async () => {
+          const photoPath = photo ? await uploadCheckinPhoto(photo) : undefined;
+          await createSocialPost({ data: { kind: postText === workoutText ? 'treino' : 'texto', text: postText, confirmSensitive: warnings.length > 0, photoPath } });
+        }, () => { setPostText(''); setPhoto(null); setPhotoPreview(''); })}>
+        <Camera />Postar check-in
       </Button>
     </section>
 
     <section aria-label="Feed de amigos">
       <span className="e-label">FEED DE AMIGOS</span>
       {state.feed.length === 0 && <div className="social-explain"><p>{state.friends.length === 0
-        ? 'Ainda sem amigos por aqui. Vai em “Buscar pelo @ exato” aqui embaixo, acha o @ da pessoa e manda o pedido. Quando ela aceitar, os posts dela aparecem aqui e os seus aparecem pra ela.'
-        : 'Nenhum post ainda. O primeiro pode ser o seu, ali em cima: o sofá já está nervoso.'}</p></div>}
+        ? 'Ainda sem amigos por aqui. Vai na aba Amigos, acha o @ da pessoa e manda o pedido. Quando ela aceitar, os check-ins dela aparecem aqui e os seus aparecem pra ela.'
+        : 'Nenhum check-in ainda. O primeiro pode ser o seu, ali em cima: o sofá já está nervoso.'}</p></div>}
       {state.feed.map(post => <article className="social-post" key={post.id}>
-        <header><strong>{post.author.displayName}</strong><span>@{post.author.username} · {new Date(post.createdAt).toLocaleDateString('pt-BR')}</span></header>
+        <header><span className="frangada-avatar" data-size="sm" aria-hidden="true">{initialsOf(post.author.displayName)}</span>
+          <span className="frangada-who"><strong>{post.author.displayName}</strong>
+          <span>@{post.author.username} · {new Date(post.createdAt).toLocaleDateString('pt-BR')}{post.kind === 'treino' ? ' · check-in de treino' : ''}</span></span></header>
+        {post.photoUrl && <img className="frangada-post-photo" src={post.photoUrl} alt={`Foto do check-in de ${post.author.displayName}`} loading="lazy" />}
         <p>{post.text}</p>
         <div className="social-actions" role="group" aria-label="Reações">
           {REACTION_KINDS.map(kind => <Button key={kind} variant="tool" size="touch" disabled={busy}
@@ -161,8 +182,12 @@ export function SocialPanel() {
       </article>)}
     </section>
 
-    {!me.paused && <CompetitionPanel meId={me.userId} today={c.today} trainedToday={!!todayWorkout} />}
+    </>}
+    {(view === 'grupos' || view === 'ranking') && (me.paused
+      ? <div className="social-explain"><p>Seu social está pausado. Despause na aba Amigos para voltar aos grupos e ao ranking.</p></div>
+      : <CompetitionPanel meId={me.userId} today={c.today} trainedToday={!!todayWorkout} section={view} />)}
 
+    {view === 'amigos' && <>
     <section aria-label="Amigos">
       <span className="e-label">AMIGOS ({state.friends.length})</span>
       {state.friends.map(p => personRow(p, <>
@@ -212,5 +237,6 @@ export function SocialPanel() {
         <Trash2 />Apagar meu social
       </Button>
     </section>
+    </>}
   </div>;
 }
