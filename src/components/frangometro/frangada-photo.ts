@@ -35,7 +35,7 @@ export async function uploadCheckinPhoto(file: File): Promise<string> {
 // Foto do perfil social: quadrada, recriada no aparelho (sem EXIF/GPS),
 // bucket privado na pasta da própria pessoa. Só sobe com toque explícito
 // em "Foto do perfil social"; quem vê é a trava de privacidade do perfil.
-export async function uploadSocialAvatar(file: File): Promise<string> {
+export async function uploadSocialAvatar(file: File): Promise<{ path: string; dataUrl: string }> {
   if (!file.type.startsWith('image/')) throw new Error('Isso não parece uma foto.');
   const { data } = await supabase.auth.getUser();
   const uid = data.user?.id;
@@ -58,7 +58,8 @@ export async function uploadSocialAvatar(file: File): Promise<string> {
   const { error } = await supabase.storage.from('social-media')
     .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
   if (error) throw new Error('A foto não subiu. Tente de novo.');
-  return path;
+  // dataUrl volta pra gravar a MESMA foto no aparelho (Perfil = Granja).
+  return { path, dataUrl: canvas.toDataURL('image/jpeg', 0.85) };
 }
 
 /** Foto de perfil social: o data URL já nasceu de canvas 320px no aparelho

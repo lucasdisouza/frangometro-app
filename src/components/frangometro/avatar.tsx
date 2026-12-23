@@ -11,7 +11,7 @@ import { updateSocialAvatar } from '@/lib/social.functions';
 const KEY = 'frangometro:avatar';
 const EVENT = 'frango-avatar';
 export function readAvatar(): string { try { return localStorage.getItem(KEY) ?? ''; } catch { return ''; } }
-function writeAvatar(v: string) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch { /* storage blocked */ } window.dispatchEvent(new Event(EVENT)); }
+export function writeAvatar(v: string) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch { /* storage blocked */ } window.dispatchEvent(new Event(EVENT)); }
 export function useAvatar() {
   const [url, setUrl] = useState('');
   useEffect(() => { const u = () => setUrl(readAvatar()); u(); window.addEventListener(EVENT, u); window.addEventListener('storage', u); return () => { window.removeEventListener(EVENT, u); window.removeEventListener('storage', u); }; }, []);
@@ -61,19 +61,23 @@ function Editor({ fallback, done }: { fallback: string; done: () => void }) {
     const dx = (e.clientX - drag.current.x) / r.width, dy = (e.clientY - drag.current.y) / r.height; drag.current = { x: e.clientX, y: e.clientY };
     setPan(p => ({ x: p.x - dx * 4, y: p.y - dy * 4 }));
   }
-  async function syncSocial(dataUrl: string | null) {
-    // Melhor esforço: sem perfil social (ou sem internet), a foto fica
-    // local e sobe na próxima abertura da Granja.
+  async function syncSocial(dataUrl: string | null): Promise<boolean> {
+    // Foto única Perfil = Granja. Sem perfil social (ou sem internet),
+    // fica local e sobe na próxima abertura da Granja — mas nunca em
+    // silêncio: quem salvou fica sabendo.
     try {
       const path = dataUrl ? await uploadAvatarPhoto(dataUrl) : null;
       await updateSocialAvatar({ data: { avatarPath: path } });
-    } catch { /* fica só local por enquanto */ }
+      return true;
+    } catch { return false; }
   }
-  function save() {
+  async function save() {
     const el = canvas.current; if (!el || !img) return;
     try {
       const dataUrl = el.toDataURL('image/jpeg', .85);
-      writeAvatar(dataUrl); void syncSocial(dataUrl); done();
+      writeAvatar(dataUrl);
+      if (await syncSocial(dataUrl)) done();
+      else setError('Foto salva neste aparelho. Ela sobe pra Granja na próxima abertura dela (confere a internet e o perfil social ativo).');
     } catch { setError('Não consegui guardar a foto neste aparelho.'); }
   }
   return <div className="avatar-editor">
@@ -82,10 +86,10 @@ function Editor({ fallback, done }: { fallback: string; done: () => void }) {
     {img && <label className="wp-range">Zoom<input type="range" min="1" max="3" step=".05" value={zoom} onChange={e => setZoom(Number(e.target.value))} /></label>}
     <label className="wp-pick"><Camera />{img ? 'Trocar foto' : 'Tirar ou escolher foto'}<input type="file" accept="image/*" onChange={pick} /></label>
     {error && <p role="alert" className="wp-error">{error}</p>}
-    <p className="wp-hint">Com perfil social ativo, amigos e sua granja veem essa foto. Sem social, fica só neste aparelho.</p>
+    <p className="wp-hint">É a mesma foto do Perfil e da Granja: trocou aqui ou lá, muda nos dois. Com perfil social ativo, amigos e sua granja veem essa foto. Sem social, fica só neste aparelho.</p>
     <div className="wp-actions">
-      <Button variant="tool" size="touch" className="e-outline e-wide" disabled={!current} onClick={() => { writeAvatar(''); void syncSocial(null); done(); }}><Trash2 />Usar o Rael</Button>
-      <Button variant="app" size="touch" className="e-wide" disabled={!img} onClick={save}>Salvar foto</Button>
+      <Button variant="tool" size="touch" className="e-outline e-wide" disabled={!current} onClick={() => { writeAvatar(''); void syncSocial(null).then(ok => { if (ok) done(); else setError('Foto tirada deste aparelho. Na Granja ela sai na próxima abertura dela.'); }); }}><Trash2 />Usar o Rael</Button>
+      <Button variant="app" size="touch" className="e-wide" disabled={!img} onClick={() => void save()}>Salvar foto</Button>
     </div>
   </div>;
 }

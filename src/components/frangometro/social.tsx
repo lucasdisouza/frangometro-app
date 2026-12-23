@@ -9,7 +9,7 @@ import { CompetitionPanel } from './competition';
 import { FRIEND_REQUEST_REFRESH_EVENT } from './friend-request-notice';
 import type { FrangadaView } from './frangada-rules';
 import { uploadAvatarPhoto, uploadCheckinPhoto, uploadSocialAvatar } from './frangada-photo';
-import { readAvatar } from './avatar';
+import { readAvatar, writeAvatar } from './avatar';
 import { PersonAvatar, PersonTap, SocialProfileSheet } from './social-profile';
 import { REACTION_KINDS, REACTION_LABELS } from '@/lib/social-store';
 import { raelPostPhrase } from '@/lib/rael-phrases';
@@ -89,6 +89,16 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
           const r2 = await getSocialState({ data: { today: c.today } }) as Partial<SocialState>;
           if (r2.profile) r.profile = r2.profile;
         } catch { setPhotoSyncFailed(true); }
+      } else if (r.profile?.avatarUrl && !local) {
+        // Foto única: a que está no servidor desce pro aparelho, pra o
+        // Perfil mostrar a mesma foto da Granja em qualquer celular.
+        try {
+          const blob = await (await fetch(r.profile.avatarUrl)).blob();
+          const dataUrl = await new Promise<string>((ok, no) => {
+            const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = no; fr.readAsDataURL(blob);
+          });
+          if (dataUrl.startsWith('data:image/')) writeAvatar(dataUrl);
+        } catch { /* sem foto local por enquanto; iniciais no Perfil */ }
       }
       setState({ profile: r.profile ?? null, friends: r.friends ?? [], incoming: r.incoming ?? [], outgoing: r.outgoing ?? [], blocked: r.blocked ?? [], feed: r.feed ?? [], nudgesSentToday: r.nudgesSentToday ?? [], nudgesReceived: r.nudgesReceived ?? [] });
       window.dispatchEvent(new Event(FRIEND_REQUEST_REFRESH_EVENT));
@@ -330,18 +340,22 @@ function SocialPanelInner({ view = 'feed' }: { view?: FrangadaView }) {
       <div className="social-avatar-edit">
         <PersonAvatar person={me} size="lg" />
         <div>
-          <strong>Foto do perfil social</strong>
-          <p className="e-muted">Aparece pra amigo, quem divide grupo com você e quem te achar pelo @. Sem foto, vão suas iniciais. A foto é recriada no aparelho, sem localização.</p>
+          <strong>Foto do usuário</strong>
+          <p className="e-muted">É a mesma foto do Perfil e da Granja: trocou aqui ou lá, muda nos dois. Aparece pra amigo, quem divide grupo com você e quem te achar pelo @. Sem foto, vão suas iniciais. A foto é recriada no aparelho, sem localização.</p>
           <div className="social-actions">
             <label className="frangada-photo-pick"><Camera aria-hidden="true" />{me.avatarUrl ? 'Trocar foto' : 'Pôr foto'}
-              <input type="file" accept="image/*" aria-label="Foto do perfil social" disabled={busy}
+              <input type="file" accept="image/*" aria-label="Foto do usuário" disabled={busy}
                 onChange={e => { const f = e.target.files?.[0]; e.target.value = '';
                   if (f) void run(async () => {
-                    const path = await uploadSocialAvatar(f);
+                    const { path, dataUrl } = await uploadSocialAvatar(f);
                     await updateSocialAvatar({ data: { avatarPath: path } });
+                    writeAvatar(dataUrl);
                   }); }} /></label>
             {me.avatarUrl && <Button variant="tool" size="touch" disabled={busy}
-              onClick={() => void run(() => updateSocialAvatar({ data: { avatarPath: null } }))}>
+              onClick={() => void run(async () => {
+                await updateSocialAvatar({ data: { avatarPath: null } });
+                writeAvatar('');
+              })}>
               Tirar foto</Button>}
           </div>
         </div>

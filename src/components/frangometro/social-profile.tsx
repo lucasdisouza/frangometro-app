@@ -3,6 +3,7 @@ import { Award, Ban, Check, Flag, Share2, Trophy, UserPlus, Users, X } from 'luc
 import { Button } from '@/components/ui/button';
 import { Sheet } from './electric-parts';
 import { initialsOf } from './frangada-rules';
+import { readAvatar } from './avatar';
 import { PROFILE_RELATION_LABELS, STATUS_LABELS, type ProfileRelation, type StatusKind } from '@/lib/social-profile-rules';
 import { getSocialProfile, reportSocial, socialFriendAction } from '@/lib/social.functions';
 import { createGroupInvite } from '@/lib/competition.functions';
@@ -134,7 +135,8 @@ export function SocialProfileSheet({ userId, today, onClose, onChanged }: {
     </div>}
     {state === 'ok' && profile && <div className="social-profile">
       <div className="social-profile-head">
-        <PersonAvatar person={profile} size="lg" />
+        <PersonAvatar person={profile.relation === 'eu' && !profile.avatarUrl
+          ? { ...profile, avatarUrl: readAvatar() || null } : profile} size="lg" />
         <div className="social-profile-who">
           <strong>{profile.displayName}</strong>
           <span>@{profile.username}</span>
